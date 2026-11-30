@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ob_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <title>Own Beauty — Authentic K-Beauty in Bangladesh</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Own Beauty — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.">
@@ -2794,6 +2795,21 @@ body.admin-mode{padding-bottom:0;background:#F7F2F4}
  .ptable td[colspan]{grid-column:1/-1}
 }
 #drawer{z-index:95}.scrim{z-index:94}#drawer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.themebtn{cursor:pointer}.nd-lang svg{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+button.adm-a{font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+@media (max-width:760px){header.site .hicons .themebtn{display:none}}
+.navdrawer{z-index:97}
+/* dark mode: light "cards" keep dark text, logos on white */
+:root[data-theme="dark"] :is(.hero3,.acp,.sh-case,.shi-in,.rt2,.combo2,.combo-wide .combo2,.rx-in,.cxb,.fxh,.fci-in,.cb-card,.tbp-card,.pz-card,.pol,.nas-photo,.stc,.club-card,.pd-stage,.brf-logo,.mag-cover){--ink:#2B1824;--muted:#7A6571;--surface:#ffffff;--line:#EEDFE6;color:#2B1824;color-scheme:light}
+:root[data-theme="dark"] .combo-wide .combo2{background:linear-gradient(160deg,#FFF1F5,#FFE3EB)}
+:root[data-theme="dark"] .cxb{background:radial-gradient(circle at 30% 24%,#ffffffee 0 7%,#ffffff00 8%),radial-gradient(circle at 50% 50%,#FFE9F0 55%,#FFD0DD 100%)}
+:root[data-theme="dark"] .cxw .t10eye,:root[data-theme="dark"] .t10eye{color:#FF8FAA}
+:root[data-theme="dark"] .brp{background:#fff}:root[data-theme="dark"] .brp img{opacity:.85}
+:root[data-theme="dark"] .tabbar{background:#241821ee;border-top-color:#3A2833}
+:root[data-theme="dark"] .menubtn,:root[data-theme="dark"] .adm-menu{background:#3A2430}:root[data-theme="dark"] .menubtn span{background:#FF8FAA}
+:root[data-theme="dark"] .nd-sec a.on,:root[data-theme="dark"] .nd-grid a{background:#3A2430}
+:root[data-theme="dark"] .adm-side a.on{background:#3A2430;color:#FF8FAA}:root[data-theme="dark"] .adm-side a:hover{background:#2E1C27}
+:root[data-theme="dark"] .pd-price,:root[data-theme="dark"] .pd-facts div,:root[data-theme="dark"] .pd-tabbar{background:#2E1C27}
 </style>
 
 <div class="promobar"><div class="wrap">
@@ -2815,6 +2831,7 @@ body.admin-mode{padding-bottom:0;background:#F7F2F4}
       <div class="suggest" id="suggest" hidden></div>
     </form>
     <div class="hicons">
+      <button class="hi themebtn" type="button" data-act="theme" aria-label="Switch light or dark mode"><i class="si" data-ic="moon"></i><span>Dark</span></button>
       <a class="hi" href="#account"><i class="si" data-ic="user"></i><span>Account</span></a>
       <a class="hi" href="#wishlist"><i class="si" data-ic="heart"></i><b class="count" id="wishCount">0</b><span>Wishlist</span></a>
       <button class="hi" id="cartBtn" type="button" aria-label="Open cart"><i class="si" data-ic="bag"></i><b class="count" id="cartCount">0</b><span>Cart</span></button>
@@ -3089,7 +3106,8 @@ function chrome(){
    <h6>${lang==="bn"?"ক্যাটাগরি":"Categories"}</h6><div class="nd-grid">${CATS.map(c=>`<a href="#cat-${slug(c)}">${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span></a>`).join("")}</div>
    <h6>Skin concerns</h6><div class="nd-grid">${CONCERNS.map(([n])=>`<a href="#shop" data-concern="${n}">${CONCERN_ICONS[n]}<span>${esc(n)}</span></a>`).join("")}</div>
    <div class="nd-sec">${S.pages.filter(p=>p.menu&&p.title).map(p=>nl("#page-"+esc(p.id),esc(p.title))).join("")}${nl("#edit","Own Beauty Edit",IC.leaf)}${nl("#track",t("track"),IC.truck)}${nl("#wishlist","Wishlist",IC.heart)}${nl("#contact",t("contact"),IC.phone)}${S.admin?nl("#admin-dashboard","⚙ "+t("admin")):""}</div>
-   <button type="button" class="nd-lang" data-act="lang">${lang==="en"?"বাংলায় দেখুন":"View in English"}</button>`;
+   <button type="button" class="nd-lang" data-act="lang">${lang==="en"?"বাংলায় দেখুন":"View in English"}</button><button type="button" class="nd-lang" data-act="theme">${isDark()?IC.sun+" Light mode":IC.moon+" Dark mode"}</button>`;
+  document.querySelectorAll(".themebtn").forEach(b=>{b.innerHTML=(isDark()?IC.sun:IC.moon)+`<span>${isDark()?"Light":"Dark"}</span>`});
   document.querySelectorAll("#tabbar [data-tab-r]").forEach(a=>a.classList.toggle("on",a.dataset.tabR===r.name||(a.dataset.tabR==="shop"&&["cat","brand","type","bestsellers","new"].includes(r.name))));
   document.body.classList.toggle("admin-mode",r.name.startsWith("admin")&&!!S.admin);
   updateCounts();
@@ -3705,7 +3723,7 @@ const IC={camera:_i('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13"
  shield:_i('<path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),truck:_i('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'),card:_i('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>'),
  ret:_i('<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>'),spark:_i('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),tag:_i('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'),
  leaf:_i('<path d="M5 19c0-8 5-13 14-14-.4 9-5.5 14-14 14z"/><path d="M5 19l8-8"/>'),chat:_i('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>'),headset:_i('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
- check:_i('<path d="M5 12l4 4 10-10"/>'),home:_i('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),grid:_i('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),phone:_i('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'),mail:_i('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),pin:_i('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+ check:_i('<path d="M5 12l4 4 10-10"/>'),moon:_i('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),sun:_i('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),home:_i('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),grid:_i('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),phone:_i('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'),mail:_i('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),pin:_i('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
  cash:_i('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
  facebook:_i('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>'),instagram:_i('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>'),
  tiktok:_i('<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.8 2.4 4.6 5 4.8"/>'),youtube:_i('<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')};
@@ -4069,7 +4087,7 @@ function adminShell(tab,body){
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
     <a class="adm-logo" href="#admin-dashboard"><img src="logo.png" alt=""><span><b>Own Beauty</b><small>Store admin</small></span></a>
     <span class="adm-cur">${esc(cur)}</span>
-    <span class="adm-acts"><a class="adm-a" href="#home" title="View shop">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
+    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="#home" title="View shop">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
    ${S.mode!=="live"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="adm-body"><nav class="adm-side ${S.admNav?"open":""}" aria-label="Admin sections"><div class="adm-sidehead"><b>Menu</b><button type="button" class="close" data-act="admNav" aria-label="Close menu">✕</button></div>${nav}</nav>
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
@@ -4417,6 +4435,7 @@ function tick(){const n=new Date();let m=new Date(n);m.setHours(24,0,0,0);if(S.f
   set("[data-th]",p(Math.floor(s/3600)));set("[data-tm]",p(Math.floor(s%3600/60)));set("[data-ts]",p(s%60));ringTick(s)}
 setInterval(tick,1000);
 
+const isDark=()=>document.documentElement.dataset.theme==="dark";
 /* ---------- compact pager ---------- */
 function pagerHtml(cur,pages,attr){if(pages<2)return "";const set=new Set([1,pages,cur-1,cur,cur+1].filter(n=>n>=1&&n<=pages));const ns=[...set].sort((a,b)=>a-b);let out=[],prev=0;
   ns.forEach(n=>{if(n-prev>1)out.push(`<span class="pg-gap">…</span>`);out.push(`<button type="button" ${attr}="${n}" aria-current="${cur===n}">${n}</button>`);prev=n});
@@ -4478,6 +4497,7 @@ document.addEventListener("click",async e=>{
     refresh();toast("New option: set its label, price and stock, then save")}
   else if(d.pkadd){const [k,id]=d.pkadd.split(":");const ids=pickIds(k);if(!ids.includes(id))ids.push(id);S.pq[k]="";refresh()}
   else if(d.pkrm){const [k,id]=d.pkrm.split(":");const ids=pickIds(k);const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);refresh()}
+  else if(d.act==="theme"){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("ob_theme",n)}catch(e){}const y=scrollY;render();scrollTo(0,y)}
   else if(d.act==="admNav"){S.admNav=!S.admNav;document.querySelector(".adm-side")?.classList.toggle("open",S.admNav);const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=!S.admNav}
   else if(d.act==="lang"){$("langBtn").click()}
   else if(d.act==="catAdd"){const v=($("cat_new").value||"").trim().slice(0,40);if(!v){toast("Type a category name first");return}const C=hd().cats;if(C.some(x=>x.id.toLowerCase()===v.toLowerCase())){toast("That category already exists");return}C.push({id:v,name:"",on:true,img:""});refresh();toast("Added. Remember to save.")}
