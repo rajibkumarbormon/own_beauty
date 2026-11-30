@@ -1,0 +1,118 @@
+{
+  "best": {
+    "ids": [],
+    "title": "Bestsellers"
+  },
+  "flash": {
+    "ends": "",
+    "ids": [],
+    "on": true,
+    "title": "Flash sale"
+  },
+  "newArr": {
+    "ids": [],
+    "title": "New arrivals & combos"
+  },
+  "order": [
+    "hero",
+    "cats",
+    "flash",
+    "best",
+    "concern",
+    "promo",
+    "quiz",
+    "routine",
+    "newArr",
+    "combo",
+    "brands",
+    "reviews",
+    "stories"
+  ],
+  "promo": {
+    "big": "",
+    "btn": "Shop the sale",
+    "eyebrow": "K-Beauty",
+    "img": "",
+    "link": "#offers",
+    "on": true,
+    "text": "Limited time only!",
+    "title": "Winter Glow Fest"
+  },
+  "quiz": {
+    "ai": true,
+    "low": 3000,
+    "mid": 6000,
+    "on": true,
+    "picks": {
+      "acne": {},
+      "calm": {},
+      "glow": {},
+      "hydrate": {},
+      "pores": {},
+      "spots": {}
+    },
+    "sub": "Answer three quick questions and we'll match products to your skin type, concern and budget.",
+    "title": "Find your perfect routine in 30 seconds"
+  },
+  "sec": {
+    "best": {
+      "ids": [],
+      "on": true
+    },
+    "brands": {
+      "ids": [],
+      "on": true
+    },
+    "cats": {
+      "ids": [],
+      "on": true
+    },
+    "combo": {
+      "ids": [],
+      "on": true
+    },
+    "concern": {
+      "ids": [],
+      "on": true
+    },
+    "flash": {
+      "ids": [],
+      "on": true
+    },
+    "hero": {
+      "ids": [
+        "e35983",
+        "p2119",
+        "p8857",
+        "e34796"
+      ],
+      "on": true
+    },
+    "newArr": {
+      "ids": [],
+      "on": true
+    },
+    "promo": {
+      "ids": [],
+      "on": true
+    },
+    "quiz": {
+      "ids": [],
+      "on": true
+    },
+    "reviews": {
+      "ids": [],
+      "on": true
+    },
+    "routine": {
+      "ids": [],
+      "on": true
+    },
+    "stories": {
+      "ids": [],
+      "on": true
+    }
+  },
+  "slides": [],
+  "testimonials": []
+}

@@ -1,0 +1,2 @@
+# Pictures are served through api.php; never run scripts from this folder
+Require all denied

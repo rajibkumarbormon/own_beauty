@@ -1,0 +1,54 @@
+Own Beauty — cPanel-এ site live করার নিয়ম
+=========================================
+
+যা লাগবে: cPanel hosting (PHP 8.0 বা নতুন, MySQL), আর আপনার domain hosting-এর সাথে যুক্ত থাকা।
+
+ধাপ ১ — ডাটাবেস বানান
+  cPanel → "MySQL® Databases"
+  • Create New Database: নাম দিন ownbeauty  (পুরো নাম হবে যেমন myacc_ownbeauty)
+  • Add New User: একটা user আর শক্ত password বানান (যেমন myacc_obuser)
+  • "Add User To Database": user আর database বেছে "ALL PRIVILEGES" দিন
+  এই ৩টা জিনিস লিখে রাখুন: database নাম, user নাম, password।
+
+ধাপ ২ — ফাইল আপলোড করুন
+  cPanel → "File Manager" → public_html ফোল্ডার খুলুন
+  (domain-এর মূল ফোল্ডার। আগের কোনো index.php / index.html থাকলে সরিয়ে দিন)
+  • Upload → own-beauty-live.zip আপলোড করুন
+  • zip-এর উপর ডান ক্লিক → Extract → public_html
+  • ফাইলগুলো যেন সরাসরি public_html-এর ভিতরে থাকে (index.html, api.php ...)।
+    আলাদা ফোল্ডারে গেলে সব ফাইল public_html-এ সরিয়ে আনুন।
+  • File Manager-এর Settings থেকে "Show Hidden Files" চালু করুন, দেখুন .htaccess আছে কিনা।
+
+ধাপ ৩ — config.php বানান
+  • config.sample.php-এর নাম বদলে config.php করুন
+  • Edit করে ৩টা লাইন বদলান:
+      dbname=CPANELUSER_ownbeauty      → আপনার database নাম
+      'CPANELUSER_obuser'              → আপনার database user
+      'PUT-THE-DATABASE-PASSWORD-HERE' → database password
+  • Save করুন।
+
+ধাপ ৪ — install চালান
+  ব্রাউজারে খুলুন:  https://আপনার-domain.com/install.php
+  • Admin username আর password (কমপক্ষে ১০ অক্ষর) দিয়ে "Set up my store" চাপুন
+  • এতে আপনার সব প্রোডাক্ট, সেটিংস আর কুপন ডাটাবেসে চলে যাবে
+  • খুবই জরুরি: এরপর File Manager থেকে install.php মুছে দিন।
+
+ধাপ ৫ — SSL (https) চালু করুন
+  cPanel → "SSL/TLS Status" → "Run AutoSSL"  (বেশিরভাগ hosting-এ ফ্রি)
+
+এখন site live:
+  • দোকান:      https://আপনার-domain.com/
+  • Admin login: https://আপনার-domain.com/login.php
+  • Admin-এ ঢুকলে উপরে "Log out" বাটন থাকবে।
+
+প্রথমেই admin থেকে যা ঠিক করবেন
+  • Store settings: আসল হটলাইন নম্বর, ঠিকানা, bKash/Nagad নম্বর, ইমেইল, Facebook লিংক
+  • WhatsApp & Messenger: আসল WhatsApp নম্বর
+  • এখনকার নম্বরগুলো (01700-000000, 09600-000000) শুধু নমুনা।
+
+জানা জরুরি
+  • আপলোড করা ছবিগুলো public_html/uploads ফোল্ডারে থাকে। ব্যাকআপ নেওয়ার সময় এই ফোল্ডার আর ডাটাবেস দুটোই নেবেন।
+    (cPanel → Backup → "Download a MySQL Database Backup" + uploads ফোল্ডার)
+  • Admin password ভুলে গেলে: install.php আবার আপলোড করে phpMyAdmin থেকে ob_meta টেবিলের
+    admin_hash লাইনটা মুছে দিন, তারপর install.php খুলে নতুন password দিন, শেষে install.php আবার মুছে দিন।
+  • কোনো ধাপে সমস্যা হলে কোন ধাপে, আর স্ক্রিনে কী লেখা আসছে, তার screenshot পাঠাবেন।
