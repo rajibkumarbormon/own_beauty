@@ -2890,7 +2890,7 @@ body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
   <a href="#account" data-tab-r="account"><i class="si" data-ic="user"></i><span>Account</span></a>
 </nav>
 
-<script src="ob-runtime.js"></script>
+<script src="ob-runtime.js?v=6b6f348"></script>
 <script>
 /* ---------- data ---------- */
 const BASE_CATS=["Skincare","Sunscreen","Makeup","Hair care","Body care","Combo"];const CATS=BASE_CATS.slice();let CAT_CFG={};
@@ -4270,7 +4270,7 @@ V["admin-import"]=()=>{const I=S.imp||(S.imp={url:"",p:null});const P0=I.p;
      <div class="imp-vars">${v.map((x,i)=>`<div class="imp-var ${x.on?"":"off"}"><input type="checkbox" data-imp="p.variants.${i}.on" ${x.on?"checked":""} aria-label="Use this option"><input class="in" data-imp="p.variants.${i}.label" value="${esc(x.label)}" aria-label="Option name"><input class="in" type="number" data-imp="p.variants.${i}.price" value="${esc(x.price)}" aria-label="Price"><input class="in" type="number" data-imp="p.variants.${i}.old" value="${esc(x.old||"")}" placeholder="Old price" aria-label="Old price">${x.available===false?`<span class="tag out">Sold out there</span>`:""}</div>`).join("")}</div></div>`:""}
     <div class="row"><button class="btn" type="button" data-act="impSave" ${I.busy?"disabled":""}>${I.busy?esc(I.busy):"Save to shop"}</button><button class="btn ghost" type="button" data-act="impClear">Start again</button></div></div>`)};
 async function impFetch(url){const I=S.imp;I.url=url;I.err="";I.busy="Reading…";I.p=null;refresh();
-  try{const r=await window.obCall("import",{url});const p=r.product;
+  try{const r=await obApi("import",{url});const p=r.product;
     p.cat=guessCat(p.type+" "+p.name);p.k="";p.stock=20;p.pick=p.images.map(()=>true);p.variants=(p.variants||[]).map(x=>({...x,on:true}));I.p=p}
   catch(e){I.err=e.message==="permission-denied"?"Please log in to the admin again.":(e.message||"Could not read that page.")}
   I.busy="";refresh()}
@@ -4278,8 +4278,8 @@ async function impSave(){const I=S.imp,p=I.p;if(!p||I.busy)return;if(!p.name.tri
   const urls=p.images.filter((_,i)=>p.pick[i]);const vars=(p.variants||[]).filter(x=>x.on);
   if(!vars.length&&!num(p.price)){toast("Add a price");return}
   const ids={};try{
-    for(let i=0;i<urls.length;i++){I.busy=`Saving photo ${i+1} of ${urls.length}…`;refresh();try{ids[urls[i]]=(await window.obCall("importimg",{url:urls[i]})).id}catch(e){}}
-    for(const x of vars)if(x.img&&!ids[x.img]){try{ids[x.img]=(await window.obCall("importimg",{url:x.img})).id}catch(e){}}
+    for(let i=0;i<urls.length;i++){I.busy=`Saving photo ${i+1} of ${urls.length}…`;refresh();try{ids[urls[i]]=(await obApi("importimg",{url:urls[i]})).id}catch(e){}}
+    for(const x of vars)if(x.img&&!ids[x.img]){try{ids[x.img]=(await obApi("importimg",{url:x.img})).id}catch(e){}}
     const gallery=urls.map(u=>ids[u]).filter(Boolean);
     const base={b:p.brand.trim()||p.name.split(" ")[0],c:p.cat,k:p.k,stock:num(p.stock),sold:0,tag:(p.tag||"").trim(),d:p.desc.trim(),use:(p.use||"").trim(),ing:(p.ing||"").trim(),flash:false,sh:"tube",col:"#FDE7EC",cap:"#E5436A",imgs:gallery,src:p.source};
     const mk=()=>"pi"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -4491,6 +4491,9 @@ function tick(){const n=new Date();let m=new Date(n);m.setHours(24,0,0,0);if(S.f
 setInterval(tick,1000);
 
 const isDark=()=>document.documentElement.dataset.theme==="dark";
+async function obApi(a,body){if(typeof window.obCall==="function")return window.obCall(a,body);
+  const r=await fetch("api.php?a="+encodeURIComponent(a),{method:"POST",credentials:"same-origin",headers:{"X-OB":"1","Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.code=j.error;throw e}return j}
 /* ---------- compact pager ---------- */
 function pagerHtml(cur,pages,attr){if(pages<2)return "";const set=new Set([1,pages,cur-1,cur,cur+1].filter(n=>n>=1&&n<=pages));const ns=[...set].sort((a,b)=>a-b);let out=[],prev=0;
   ns.forEach(n=>{if(n-prev>1)out.push(`<span class="pg-gap">…</span>`);out.push(`<button type="button" ${attr}="${n}" aria-current="${cur===n}">${n}</button>`);prev=n});

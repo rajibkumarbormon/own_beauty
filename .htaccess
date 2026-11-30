@@ -26,3 +26,10 @@ ExpiresByType image/jpeg "access plus 30 days"
 ExpiresByType image/png "access plus 30 days"
 ExpiresByType image/webp "access plus 30 days"
 </IfModule>
+
+# Always check for a newer page and app script
+<FilesMatch "^(index\.html|ob-runtime\.js)$">
+  <IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  </IfModule>
+</FilesMatch>
