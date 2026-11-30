@@ -2814,6 +2814,13 @@ button.adm-a{font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html{background:var(--bg)}
 body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
 :root[data-theme="dark"]:has(body.admin-mode),:root[data-theme="dark"] body.admin-mode{background:#1A1117}
+.imp-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
+.imp-img{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;opacity:.45;transition:opacity .2s,box-shadow .2s}
+.imp-img.on{opacity:1;box-shadow:inset 0 0 0 3px #E5436A}.imp-img img{width:100%;height:100%;object-fit:contain}.imp-img input{position:absolute;left:8px;top:8px;width:20px;height:20px;accent-color:#E5436A}
+.imp-vars{display:grid;gap:8px}.imp-var{display:grid;grid-template-columns:24px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}.imp-var.off{opacity:.5}.imp-var input[type=checkbox]{width:20px;height:20px;accent-color:#E5436A}
+@media (max-width:760px){.imp-var{grid-template-columns:24px 1fr 1fr;}.imp-var .in:nth-of-type(1){grid-column:2/-1}}
+.pd-thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pd-thumbs button{flex:none;width:66px;height:66px;border-radius:14px;border:0;padding:6px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer}
+.pd-thumbs button.on{box-shadow:inset 0 0 0 2.5px #E5436A}.pd-thumbs img{width:100%;height:100%;object-fit:contain}
 </style>
 
 <div class="promobar"><div class="wrap">
@@ -3928,8 +3935,9 @@ V.product=id=>{
   <div class="pd2">
    <div class="pd-gal"><div class="pd-stage" id="pdStage"><span class="pd-ring" aria-hidden="true"></span>
      ${off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
-     <div class="pd-disc"><div class="pd-zoom">${imgOf(x,200)}</div></div>
+     <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
+    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="/_blob/${esc(g)}" alt=""></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
@@ -4078,7 +4086,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"]]],["Catalog",[["products","Products"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
@@ -4098,7 +4106,7 @@ function adminShell(tab,body){
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
 const ADM_IC={dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
- products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
+ products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
 function IC_(d){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -4239,6 +4247,49 @@ V["admin-quiz"]=()=>{const Q=hd().quiz;const GOALS=QUIZ[1].opts;
    <div class="tablewrap"><table class="pins"><thead><tr><th>Concern</th>${QSTEPS.map(([st])=>`<th>${st}</th>`).join("")}</tr></thead><tbody>
    ${GOALS.map(([g,l])=>`<tr><td><b>${esc(l)}</b></td>${QSTEPS.map(([st])=>`<td><select class="in" data-hd="quiz.picks.${g}.${st}" aria-label="${esc(l)} ${st}"><option value="">Auto</option>${lists[st].map(p=>`<option value="${esc(p.id)}" ${Q.picks[g]?.[st]===p.id?"selected":""}>${esc(p.b)} · ${esc(p.n.slice(0,48))}</option>`).join("")}</select></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
   ${saveBar("Save quiz settings")}`)};
+function guessCat(t){t=String(t).toLowerCase();if(/sun ?screen|spf|sun (cream|serum|stick|gel)/.test(t))return "Sunscreen";if(/shampoo|conditioner|hair|scalp/.test(t))return "Hair care";
+  if(/lip(stick| tint| gloss)|foundation|cushion|mascara|eyeliner|blush|concealer|palette|tint|powder|primer/.test(t))return "Makeup";if(/body|lotion|shower|hand cream|deodorant/.test(t))return "Body care";if(/set|kit|combo|bundle/.test(t))return "Combo";return CATS.includes("Skincare")?"Skincare":CATS[0]}
+V["admin-import"]=()=>{const I=S.imp||(S.imp={url:"",p:null});const P0=I.p;
+  const head=`<div class="panel stack"><h3>Import a product from a link</h3><p class="muted" style="font-size:14px">Paste the link of one product page (Shopify, WooCommerce and most shops work). We read the name, price, description, every photo and the size or colour options, then you check everything and save. Only import from websites that allow you to use their photos and text.</p>
+    <form id="impForm" class="row" style="flex-wrap:nowrap;gap:8px"><input class="in" id="impUrl" type="url" required placeholder="https://shop.com/products/..." value="${esc(I.url)}" style="flex:1;min-width:0"><button class="btn" type="submit" ${I.busy?"disabled":""}>${I.busy?"Reading…":"Fetch"}</button></form>
+    ${I.err?`<p class="aierr">${esc(I.err)}</p>`:""}</div>`;
+  if(!P0)return adminShell("import",head);
+  const v=P0.variants||[];
+  return adminShell("import",head+`<div class="panel stack imp">
+    <div class="row between"><h3 style="margin:0">Check and save</h3><a class="link" href="${esc(P0.source)}" target="_blank" rel="noopener">Open original page ↗</a></div>
+    <div class="grid2"><label class="f">Product name<input class="in" data-imp="p.name" value="${esc(P0.name)}"></label><label class="f">Brand<input class="in" data-imp="p.brand" value="${esc(P0.brand)}" list="brandList2"><datalist id="brandList2">${brands().map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label></div>
+    <div class="grid2"><label class="f">Category<select class="in" data-imp="p.cat">${CATS.map(c=>`<option ${P0.cat===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+     <label class="f">Skin concern<select class="in" data-imp="p.k"><option value="">None</option>${CONCERNS.map(([n])=>`<option ${P0.k===n?"selected":""}>${n}</option>`).join("")}</select></label></div>
+    ${v.length?"":`<div class="grid2"><label class="f">Price (৳)<input class="in" type="number" data-imp="p.price" value="${esc(P0.price)}"></label><label class="f">Old price (৳) <span class="h">optional</span><input class="in" type="number" data-imp="p.old" value="${esc(P0.old||"")}"></label></div>`}
+    <div class="grid2"><label class="f">Stock${v.length?" for each option":""}<input class="in" type="number" min="0" data-imp="p.stock" value="${esc(P0.stock)}"></label><label class="f">Tag <span class="h">optional, e.g. New</span><input class="in" data-imp="p.tag" value="${esc(P0.tag||"")}"></label></div>
+    <label class="f">Description<textarea class="in" rows="5" data-imp="p.desc">${esc(P0.desc)}</textarea></label>
+    <div class="grid2"><label class="f">How to use <span class="h">optional</span><textarea class="in" rows="2" data-imp="p.use">${esc(P0.use||"")}</textarea></label><label class="f">Ingredients <span class="h">optional</span><textarea class="in" rows="2" data-imp="p.ing">${esc(P0.ing||"")}</textarea></label></div>
+    <div><b>Photos (${P0.images.filter((_,i)=>P0.pick[i]).length} of ${P0.images.length} chosen)</b> <span class="muted" style="font-size:13px">The first chosen photo is the main one.</span>
+     <div class="imp-imgs">${P0.images.map((u,i)=>`<label class="imp-img ${P0.pick[i]?"on":""}"><input type="checkbox" data-imp="p.pick.${i}" ${P0.pick[i]?"checked":""}><img src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy"></label>`).join("")||`<p class="muted">No photos found on that page.</p>`}</div></div>
+    ${v.length?`<div class="stack" style="gap:8px"><div class="row between"><b>Options (${v.filter(x=>x.on).length} of ${v.length} chosen)</b><select class="in" style="width:auto" data-imp="p.vtype"><option value="size" ${P0.vtype!=="color"?"selected":""}>These are sizes</option><option value="color" ${P0.vtype==="color"?"selected":""}>These are colours / shades</option></select></div>
+     <div class="imp-vars">${v.map((x,i)=>`<div class="imp-var ${x.on?"":"off"}"><input type="checkbox" data-imp="p.variants.${i}.on" ${x.on?"checked":""} aria-label="Use this option"><input class="in" data-imp="p.variants.${i}.label" value="${esc(x.label)}" aria-label="Option name"><input class="in" type="number" data-imp="p.variants.${i}.price" value="${esc(x.price)}" aria-label="Price"><input class="in" type="number" data-imp="p.variants.${i}.old" value="${esc(x.old||"")}" placeholder="Old price" aria-label="Old price">${x.available===false?`<span class="tag out">Sold out there</span>`:""}</div>`).join("")}</div></div>`:""}
+    <div class="row"><button class="btn" type="button" data-act="impSave" ${I.busy?"disabled":""}>${I.busy?esc(I.busy):"Save to shop"}</button><button class="btn ghost" type="button" data-act="impClear">Start again</button></div></div>`)};
+async function impFetch(url){const I=S.imp;I.url=url;I.err="";I.busy="Reading…";I.p=null;refresh();
+  try{const r=await window.obCall("import",{url});const p=r.product;
+    p.cat=guessCat(p.type+" "+p.name);p.k="";p.stock=20;p.pick=p.images.map(()=>true);p.variants=(p.variants||[]).map(x=>({...x,on:true}));I.p=p}
+  catch(e){I.err=e.message==="permission-denied"?"Please log in to the admin again.":(e.message||"Could not read that page.")}
+  I.busy="";refresh()}
+async function impSave(){const I=S.imp,p=I.p;if(!p||I.busy)return;if(!p.name.trim()){toast("Add a product name");return}
+  const urls=p.images.filter((_,i)=>p.pick[i]);const vars=(p.variants||[]).filter(x=>x.on);
+  if(!vars.length&&!num(p.price)){toast("Add a price");return}
+  const ids={};try{
+    for(let i=0;i<urls.length;i++){I.busy=`Saving photo ${i+1} of ${urls.length}…`;refresh();try{ids[urls[i]]=(await window.obCall("importimg",{url:urls[i]})).id}catch(e){}}
+    for(const x of vars)if(x.img&&!ids[x.img]){try{ids[x.img]=(await window.obCall("importimg",{url:x.img})).id}catch(e){}}
+    const gallery=urls.map(u=>ids[u]).filter(Boolean);
+    const base={b:p.brand.trim()||p.name.split(" ")[0],c:p.cat,k:p.k,stock:num(p.stock),sold:0,tag:(p.tag||"").trim(),d:p.desc.trim(),use:(p.use||"").trim(),ing:(p.ing||"").trim(),flash:false,sh:"tube",col:"#FDE7EC",cap:"#E5436A",imgs:gallery,src:p.source};
+    const mk=()=>"pi"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    I.busy="Saving product…";refresh();
+    if(vars.length>1){const group="imp|"+slug(p.name)+"|"+Math.random().toString(36).slice(2,6);
+      for(const x of vars){const id=mk(),img=ids[x.img]||gallery[0]||"";
+        await db.doc("products/"+id).set({...base,n:p.vtype==="color"?`${p.name.trim()} #${x.label}`:`${p.name.trim()} (${x.label})`,p:num(x.price),o:num(x.old)||num(x.price),img,imgs:img&&!gallery.includes(img)?[img,...gallery]:gallery,group,vtype:p.vtype||"size",vlabel:x.label})}}
+    else{const x=vars[0];const id=mk();await db.doc("products/"+id).set({...base,n:p.name.trim()+(x&&x.label?` (${x.label})`:""),p:num(x?x.price:p.price),o:num(x?x.old:p.old)||num(x?x.price:p.price),img:(x&&ids[x.img])||gallery[0]||""})}
+    toast(`Saved ${Math.max(1,vars.length)} product${vars.length>1?"s":""} with ${gallery.length} photo${gallery.length===1?"":"s"}`);S.imp={url:"",p:null};go("admin-products")}
+  catch(e){toast("Couldn't save: "+(e.message||""));I.busy="";refresh()}}
 V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p.c]=(cnt[p.c]||0)+1});
   return adminShell("categories",`<div class="panel stack"><h3>Categories</h3><p class="muted" style="font-size:14px">Add, rename, hide, reorder or remove categories, and choose the picture used in "Shop by category". The order here is the order on the home page and in the menu. Put products in a category from Products → Edit → Category.</p>
     <div class="row"><input class="in" id="cat_new" maxlength="40" placeholder="New category name, e.g. Fragrance" style="flex:1;min-width:200px"><button class="btn" type="button" data-act="catAdd">+ Add category</button></div></div>
@@ -4504,6 +4555,9 @@ document.addEventListener("click",async e=>{
   else if(d.act==="theme"){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("ob_theme",n)}catch(e){}const y=scrollY;render();scrollTo(0,y)}
   else if(d.act==="admNav"){S.admNav=!S.admNav;document.querySelector(".adm-side")?.classList.toggle("open",S.admNav);const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=!S.admNav}
   else if(d.act==="lang"){$("langBtn").click()}
+  else if(d.pgi!==undefined){S.pdp.gi=+d.pgi;const y=scrollY;render();scrollTo(0,y)}
+  else if(d.act==="impSave"){impSave()}
+  else if(d.act==="impClear"){S.imp={url:"",p:null};refresh()}
   else if(d.act==="catAdd"){const v=($("cat_new").value||"").trim().slice(0,40);if(!v){toast("Type a category name first");return}const C=hd().cats;if(C.some(x=>x.id.toLowerCase()===v.toLowerCase())){toast("That category already exists");return}C.push({id:v,name:"",on:true,img:""});refresh();toast("Added. Remember to save.")}
   else if(d.catmv){const [i,dir]=d.catmv.split(":").map(Number),C=hd().cats,j=i+dir;if(j>=0&&j<C.length){[C[i],C[j]]=[C[j],C[i]];refresh()}}
   else if(d.catdel!==undefined){const C=hd().cats,x=C[+d.catdel],n=S.products.filter(p=>p.c===x.id).length;if(!confirm(n?`Remove "${x.id}"? Its ${n} products will stay in your shop but won't be in any category until you move them.`:`Remove "${x.id}"?`))return;C.splice(+d.catdel,1);refresh();toast("Removed. Remember to save.")}
@@ -4596,6 +4650,7 @@ document.addEventListener("change",async e=>{
   else if(d.fnum){S.filter[d.fnum]=el.value;S.filter.page=1;refresh()}
   else if(d.fbool){S.filter[d.fbool]=el.checked;refresh()}
   else if(d.adm){S.adm[d.adm]=el.value;S.adm.page=1;refresh()}
+  else if(d.imp){setPath(S.imp,d.imp,el.type==="checkbox"?el.checked:el.value);if(el.type==="checkbox")refresh()}
   else if(d.hd){setPath(hd(),d.hd,el.type==="checkbox"?el.checked:el.value);if(el.type==="checkbox"||el.tagName==="SELECT")refresh()}
   else if(d.pd&&S.pd){S.pd[d.pd]=el.type==="checkbox"?el.checked:el.value}
   else if(d.repdate){S.rep[d.repdate]=el.value;S.rep.period="custom";refresh()}
@@ -4616,6 +4671,7 @@ document.addEventListener("change",async e=>{
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("g.hs");if(g){S.csel=g.dataset.csel;const y=window.scrollY;render();window.scrollTo(0,y)}});
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;
   if(d.hd)setPath(hd(),d.hd,el.value);
+  if(d.imp&&el.type!=="checkbox")setPath(S.imp,d.imp,el.value);
   else if(d.pd&&S.pd)S.pd[d.pd]=el.value;
   else if(d.pkq){S.pq[d.pkq]=el.value;const box=document.getElementById("pkres-"+d.pkq);if(box)box.innerHTML=pkResults(d.pkq)}
 });
@@ -4639,6 +4695,7 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="reviewForm")postReview();
   else if(f.id==="contactForm")sendMessage({name:$("ctName").value.trim(),phone:$("ctPhone").value.trim(),text:$("ctMsg").value.trim()},f);
   else if(f.id==="newsForm")sendMessage({name:"Newsletter sign-up",phone:$("newsPhone").value.trim(),text:"Wants offer updates."},f);
+  else if(f.id==="impForm"){impFetch($("impUrl").value.trim())}
   else if(f.id==="productForm")saveProduct();
   else if(f.id==="couponAdd"){const id=$("cp_id").value.trim().toUpperCase();
     try{await db.doc("coupons/"+id).set({type:$("cp_type").value,value:num($("cp_value").value),min:num($("cp_min").value),active:true});toast("Coupon "+id+" saved");f.reset();setTimeout(refresh,300)}catch(err){toast("Couldn't save coupon")}}

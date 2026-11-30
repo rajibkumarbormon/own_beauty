@@ -10,7 +10,7 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 </IfModule>
 
 # Settings, helpers, logs, backups and setup files are never downloadable
-<FilesMatch "^(config|config\.sample|lib)\.php$|^\.|^error_log$|\.(zip|txt|md|log|ini|cache|bak|sql|env|yml|yaml)$">
+<FilesMatch "^(config|config\.sample|lib|importer)\.php$|^\.|^error_log$|\.(zip|txt|md|log|ini|cache|bak|sql|env|yml|yaml)$">
   Require all denied
 </FilesMatch>
 

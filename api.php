@@ -82,6 +82,17 @@ try {
     ob_json(['id' => $id, 'url' => "/_blob/$id"]);
   }
 
+  if ($a === 'import' || $a === 'importimg') {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
+    require __DIR__ . '/importer.php';
+    $in = json_decode(file_get_contents('php://input'), true) ?: [];
+    try {
+      if ($a === 'import') ob_json(['ok' => true, 'product' => imp_product((string)($in['url'] ?? ''))]);
+      ob_json(['ok' => true, 'id' => imp_image((string)($in['url'] ?? ''), MAX_UPLOAD_MB + 3)]);
+    } catch (Throwable $e) { ob_json(['error' => $e->getMessage()], 422); }
+  }
+
   ob_json(['error' => 'unknown action'], 400);
 } catch (Throwable $e) {
   error_log('Own Beauty API: ' . $e->getMessage());
