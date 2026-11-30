@@ -1,4 +1,5 @@
-# Own Beauty — every push to the main branch uploads the site to cPanel over FTP.
+# Own Beauty — every push to the main branch copies the site to cPanel over SSH.
+# Needs these repository secrets: SSH_HOST, SSH_PORT, SSH_USER, SSH_KEY, SSH_PASSPHRASE (if the key has one), SITE_DIR
 name: Deploy to cPanel
 
 on:
@@ -17,22 +18,30 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v4.2.2
 
-      - name: Upload changed files to the hosting
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          server-dir: ./
-          # Never touch the live settings, uploaded pictures or setup files
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            config.php
-            uploads/**
-            install.php
-            seed/**
-            INSTALL-BANGLA.txt
-            README.md
+      - name: Prepare the SSH key
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_PASSPHRASE" ]; then ssh-keygen -p -P "$SSH_PASSPHRASE" -N "" -f ~/.ssh/deploy_key >/dev/null; fi
+          ssh-keyscan -p "${SSH_PORT:-22}" -T 20 "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Copy the site to the hosting
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SITE_DIR: ${{ secrets.SITE_DIR }}
+        run: |
+          # Live settings, uploaded pictures and setup files are never sent or removed
+          rsync -rltz --chmod=D755,F644 \
+            --exclude '.git' --exclude '.github' --exclude '.gitignore' \
+            --exclude 'config.php' --exclude 'uploads/' --exclude 'install.php' --exclude 'seed/' \
+            --exclude 'INSTALL-BANGLA.txt' --exclude 'README.md' \
+            -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22} -o StrictHostKeyChecking=yes" \
+            ./ "$SSH_USER@$SSH_HOST:${SITE_DIR}/"
+          echo "Deployed to ${SITE_DIR}"
