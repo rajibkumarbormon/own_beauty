@@ -3939,7 +3939,7 @@ const ATABS=ANAV.flatMap(g=>g[1]);
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
   const pend=S.allOrders.filter(o=>o.status==="Pending").length;
-  return `<div class="wrap"><div class="row between" style="margin:18px 0 14px"><h1 class="pagetitle" style="margin:0">Store admin</h1><span class="row" style="gap:8px"><a class="btn ghost sm" href="#home">View shop →</a><a class="btn ghost sm" href="login.php?logout=1">Log out</a></span></div>
+  return `<div class="wrap"><div class="row between" style="margin:18px 0 14px"><h1 class="pagetitle" style="margin:0">Store admin</h1><span class="row" style="gap:8px"><a class="btn ghost sm" href="#home">View shop →</a><a class="btn sm" href="update.php">Update website</a><a class="btn ghost sm" href="login.php?logout=1">Log out</a></span></div>
    ${S.mode!=="live"?`<div class="notice warn" style="margin:0 0 14px">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="admin"><nav class="side anav">${ANAV.map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${l}${k==="orders"&&pend?` <span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("")}</nav><div class="stack" style="min-width:0">${body}</div></div></div>`;
 }
