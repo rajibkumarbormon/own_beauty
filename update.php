@@ -8,7 +8,7 @@ require __DIR__ . '/lib.php';
 const OB_REPO   = 'rajibkumarbormon/own_beauty';
 const OB_BRANCH = 'main';
 const OB_KEEP   = ['config.php', 'install.php', 'update-key.txt'];
-const OB_SKIP_DIRS = ['uploads', 'seed', '.github', '.git'];
+const OB_SKIP_DIRS = ['uploads', 'seed', 'data', '.github', '.git'];
 const OB_SKIP_FILES = ['INSTALL-BANGLA.txt', 'README.md', '.gitignore', 'install.php', 'config.php'];
 
 $cli = PHP_SAPI === 'cli';
@@ -51,7 +51,33 @@ for ($i = 0; $i < $z->numFiles; $i++) {
   $old = is_file($dest) ? file_get_contents($dest) : null;
   if ($old !== $data) { file_put_contents("$dest.obnew", $data); rename("$dest.obnew", $dest); @chmod($dest, 0644); $n++; }
 }
+// ---- product data prepared in GitHub (data/products/<id>.json, data/delete-products.json) ----
+// Each file is applied once; it is applied again only if the file changes in GitHub.
+// Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
+$added = 0; $changed = 0; $removed = 0;
+for ($i = 0; $i < $z->numFiles; $i++) {
+  $rel = preg_replace('#^[^/]+/#', '', $z->getNameIndex($i));
+  if (preg_match('#^data/products/([A-Za-z0-9_-]{1,60})\.json$#', $rel, $m)) {
+    $raw = $z->getFromIndex($i); $sig = md5($raw);
+    if (ob_meta_get('imp_p_' . $m[1]) === $sig) continue;
+    $doc = json_decode($raw, true);
+    if (!is_array($doc) || empty($doc['n'])) continue;
+    $force = !empty($doc['forceStock']); unset($doc['forceStock'], $doc['id']);
+    $cur = ob_get('products', $m[1]);
+    if ($cur !== null) { if (!$force && array_key_exists('stock', $cur)) $doc['stock'] = $cur['stock']; if (array_key_exists('sold', $cur)) $doc['sold'] = $cur['sold']; $changed++; }
+    else { $doc += ['stock' => 0, 'sold' => 0]; $added++; }
+    ob_put('products', $m[1], $doc);
+    ob_meta_set('imp_p_' . $m[1], $sig);
+  }
+  if ($rel === 'data/delete-products.json') {
+    $raw = $z->getFromIndex($i); $sig = md5($raw);
+    if (ob_meta_get('imp_del') === $sig) continue;
+    foreach ((array) json_decode($raw, true) as $id) if (is_string($id) && preg_match('/^[A-Za-z0-9_-]{1,60}$/', $id) && ob_get('products', $id) !== null) { ob_del('products', $id); $removed++; }
+    ob_meta_set('imp_del', $sig);
+  }
+}
 $z->close(); @unlink($zipFile); @rmdir($tmp);
+$dataMsg = ($added || $changed || $removed) ? " Products: $added added, $changed updated, $removed removed." : '';
 ob_meta_set('last_update', date('c'));
-if ($cli) { echo "Updated $n files\n"; exit(0); }
-page('<p class="ok">Done. ' . $n . ' file(s) were updated.</p><a class="btn" href="./">Open the shop</a>');
+if ($cli) { echo "Updated $n files.$dataMsg\n"; exit(0); }
+page('<p class="ok">Done. ' . $n . ' file(s) were updated.' . htmlspecialchars($dataMsg) . '</p><a class="btn" href="./">Open the shop</a>');
