@@ -2845,8 +2845,27 @@ body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
 .acc-head{display:flex;align-items:center;gap:14px;margin:18px 0 20px}.acc-av{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#E5436A,#A8235A);color:#fff;font-weight:800;font-size:22px}.acc-av.sm{width:38px;height:38px;font-size:15px}
 .ulist{display:grid;gap:8px}.urow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.urow.off{opacity:.6}.urow-t{flex:1;min-width:0;display:grid}.urow-t small{color:var(--muted);font-size:12.5px}
 @media (max-width:760px){.urow{flex-wrap:wrap}.urow>.row{width:100%;justify-content:flex-end}}
+/* admin: SMS and tracking */
+.adm-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}.adm-grid>.stack:last-child{position:sticky;top:84px}
+.adm-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.sw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sw-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.sw-card b{display:block;font-size:14px}.sw-card small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:#D9C7CF;position:relative;cursor:pointer;transition:background .2s}
+input.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:transform .2s}
+input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX(20px)}
+.diag{margin:0;padding:12px;border-radius:12px;background:#1E1A1C;color:#FFD9E4;font-size:12px;white-space:pre-wrap;word-break:break-word;min-height:60px}
+.smslog{display:grid;gap:8px;max-height:460px;overflow-y:auto}.smslog>div{padding:10px 12px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.smslog .ok b{color:#1E7A4A}.smslog .no b{color:#B42318}
+.smslog small{float:right;color:var(--muted);font-size:11.5px}.smslog p{margin:4px 0 0;font-size:13px}.smslog em{display:block;font-style:normal;font-size:12px;color:#B42318;margin-top:3px}
+.trk-h{display:flex;gap:12px;align-items:center}.trk-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFE4EC;color:#A8235A;font-weight:800}
+.capi{display:grid;gap:10px;padding:12px;border-radius:14px;background:#FFF5F8}
+.otp-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+@media (max-width:1000px){.adm-grid,.adm-grid2{grid-template-columns:1fr}.adm-grid>.stack:last-child{position:static}}
+@media (max-width:680px){.sw-grid{grid-template-columns:1fr}}
 </style>
 
+</head>
+<body>
 <div class="promobar"><div class="wrap">
   <span class="pbi"><i class="si" data-ic="spark"></i><b id="announce">Winter Glow Fest</b></span>
   <span class="pbi hide-sm"><i class="si" data-ic="tag"></i>Up to 40% off on bestsellers</span>
@@ -3060,7 +3079,7 @@ async function initDb(){
   if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
-  try{S.user=userApi?.info?await userApi.info():(await obApi("me")).user||null}catch(e){S.user=null}
+  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
   if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
@@ -4082,14 +4101,19 @@ V.track=()=>`<div class="wrap" style="max-width:720px"><h1 class="pagetitle">${t
   ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>orderCard(o)).join("")}</div>`:""}</div>`;
 
 function authBox(){const m=S.authMode||"login";
-  return `<div class="auth"><div class="auth-card"><img src="logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
+  return `<div class="auth"><div class="auth-card"><img src="logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":m==="reset"?"Reset your password":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
    <div class="auth-tabs" role="tablist"><button type="button" class="${m==="login"?"on":""}" data-auth="login">Log in</button><button type="button" class="${m==="register"?"on":""}" data-auth="register">Create account</button></div>
    ${S.authErr?`<p class="aierr">${esc(S.authErr)}</p>`:""}
    ${m==="login"?`<form class="stack" id="loginForm"><label class="f">Mobile number or email<input class="in" id="lgId" required autocomplete="username" placeholder="01XXXXXXXXX"></label>
      <label class="f">Password<input class="in" id="lgPw" type="password" required autocomplete="current-password"></label>
-     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Log in"}</button><a class="link" href="reset.php">Forgot password?</a></form>`
+     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Log in"}</button>${S.otp&&S.otp.reset?`<button type="button" class="link" data-auth="reset" style="justify-self:center;background:none;border:0;cursor:pointer;font:inherit">Forgot password?</button>`:`<a class="link" href="reset.php">Forgot password?</a>`}</form>`
+   :m==="reset"?`<form class="stack" id="resetForm"><label class="f">Mobile number<div class="otp-row"><input class="in" id="rsPhone" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.rsPhone||"")}"><button type="button" class="btn ghost sm" data-act="otpRst">${S.otpSent?"Send again":"Send code"}</button></div></label>
+     <label class="f">6-digit code from SMS<input class="in" id="rsCode" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+     <label class="f">New password <span class="h">at least 6 characters</span><input class="in" id="rsPw" type="password" required minlength="6" autocomplete="new-password"></label>
+     <button class="btn" type="submit">Save new password</button><a class="link" href="reset.php">Reset by email instead</a></form>`
    :`<form class="stack" id="registerForm"><label class="f">Your name<input class="in" id="rgName" required maxlength="80" autocomplete="name"></label>
-     <label class="f">Mobile number<input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+     ${S.otp&&S.otp.register?`<label class="f">Mobile number<div class="otp-row"><input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"><button type="button" class="btn ghost sm" data-act="otpReg">${S.otpSent?"Send again":"Send code"}</button></div></label>
+     <label class="f">6-digit code from SMS<input class="in" id="rgCode" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>`:`<label class="f">Mobile number<input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>`}
      <label class="f">Email <span class="h">optional, needed to reset a forgotten password</span><input class="in" id="rgEmail" type="email" autocomplete="email"></label>
      <label class="f">Password <span class="h">at least 6 characters</span><input class="in" id="rgPw" type="password" required minlength="6" autocomplete="new-password"></label>
      <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Create account"}</button></form>`}
@@ -4134,7 +4158,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
 /* ---------- admin ---------- */
 const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
- ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"]]]];
+ ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["sms","SMS & OTP"],["tracking","Marketing & tracking"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
@@ -4152,7 +4176,7 @@ function adminShell(tab,body){
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
 const ADM_IC={dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
- products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
+ products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
 function IC_(d){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -4354,6 +4378,71 @@ V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div c
      <label class="f">Password <span class="h">10+ characters. Tell it to them; they can change it.</span><input class="in" id="auPw" type="text" required minlength="10" autocomplete="off"></label><button class="btn" type="submit" style="justify-self:start">Add admin</button></form></details></div>
    <div class="panel stack"><div class="row between"><h3 style="margin:0">Customers (${cust.length})</h3><input class="in" style="max-width:260px" placeholder="Search name or mobile" value="${esc(S.uq||"")}" data-uq="1" aria-label="Search customers"></div>
     <div class="ulist">${list.slice(0,200).map(row).join("")||`<p class="muted">No customer accounts yet.</p>`}</div></div>`)};
+const SMS_PROV={bulksmsbd:["BulkSMSBD (bulksmsbd.net)","Needs your API key and an approved Sender ID from bulksmsbd.net → API settings."],smsnetbd:["Alpha SMS (sms.net.bd)","Needs your API key from sms.net.bd. Sender ID is optional."],greenweb:["Greenweb (greenweb.com.bd)","Needs your token from greenweb.com.bd. No sender ID needed."],custom:["Any other gateway (custom URL)","Write the provider's send link and use {number}, {number88}, {message}, {apikey} and {sender} where they go."]};
+async function loadSms(){try{const r=await obApi("smscfg",{});S.sms=r}catch(e){S.sms={err:e.message}}if(route().name==="admin-sms")refresh()}
+V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="panel"><p class="muted">Loading…</p></div>`)}
+  if(S.sms.err)return adminShell("sms",`<div class="panel"><p class="aierr">${esc(S.sms.err)}</p><p class="muted">This page works on your own hosting only.</p></div>`);
+  const c=S.sms.cfg,log=S.sms.log||[],pv=SMS_PROV[c.provider]||SMS_PROV.custom;
+  const sw=(k,t,d)=>`<label class="sw-card"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" class="sw" data-smsc="${k}" ${c[k]?"checked":""}></label>`;
+  const tp=(k,t,h)=>`<label class="f">${t} <span class="h">${h}</span><textarea class="in" rows="2" data-smst="${k}">${esc(c.tpl[k])}</textarea></label>`;
+  return adminShell("sms",`<div class="adm-grid">
+   <div class="stack">
+    <div class="panel stack"><div class="row between"><h3 style="margin:0">Provider</h3><span class="tag ${c.on&&c.hasKey?"new":"out"}">${c.on&&(c.hasKey||c.provider==="custom")?"Gateway on":"Gateway off"}</span></div>
+     <label class="f">SMS company<select class="in" data-smsc="provider">${Object.entries(SMS_PROV).map(([k,[l]])=>`<option value="${k}" ${c.provider===k?"selected":""}>${l}</option>`).join("")}</select></label>
+     <p class="notice" style="margin:0">${pv[1]}</p>
+     ${c.provider==="custom"?`<label class="f">Send link<input class="in" data-smsc="url" value="${esc(c.url)}" placeholder="https://provider.com/send?key={apikey}&to={number88}&text={message}"></label>
+      <div class="grid2"><label class="f">Method<select class="in" data-smsc="method"><option ${c.method!=="POST"?"selected":""}>GET</option><option ${c.method==="POST"?"selected":""}>POST</option></select></label><label class="f">Success text <span class="h">optional, text the reply contains when sent</span><input class="in" data-smsc="okText" value="${esc(c.okText)}"></label></div>`:""}
+     <div class="grid2"><label class="f">API key ${c.hasKey?`<span class="h">saved ${esc(c.keyHint)} · leave empty to keep</span>`:""}<input class="in" type="password" autocomplete="off" data-smsc="key" placeholder="${c.hasKey?"••••••••":"Paste your API key"}"></label>
+      <label class="f">Sender ID <span class="h">approved masking name or number</span><input class="in" data-smsc="sender" value="${esc(c.sender)}"></label></div>
+     ${c.hasKey?`<label class="row" style="font-size:13px"><input type="checkbox" data-smsc="clearKey"> Remove the saved API key</label>`:""}</div>
+    <div class="panel stack"><h3 style="margin:0">When to send SMS</h3>
+     <div class="sw-grid">${sw("on","Master switch","Turns every SMS on or off")}${sw("otpRegister","Verify mobile on sign-up","Customers get a 6-digit code before their account is made")}${sw("otpReset","Forgot password by SMS","Customers reset their password with a code")}${sw("orderCustomer","Order received","SMS to the customer when they order")}${sw("adminAlert","New order alert to you","SMS to the numbers below for every new order")}</div>
+     ${c.adminAlert?`<label class="f">Your numbers for order alerts <span class="h">separate with commas</span><input class="in" data-smsc="adminNumbers" value="${esc(c.adminNumbers)}" placeholder="01934237130"></label>`:""}
+     <div><b style="font-size:14px">Order status SMS</b><div class="row" style="margin-top:8px;gap:14px">${Object.keys(c.status).map(st=>`<label class="row" style="gap:6px"><input type="checkbox" data-smss="${st}" ${c.status[st]?"checked":""}> ${st}</label>`).join("")}</div></div></div>
+    <div class="panel stack"><h3 style="margin:0">Message text</h3><p class="muted" style="font-size:13px;margin:0">You can use {name}, {order}, {total}, {status}, {phone}, {hotline}. Keep each message short: 1 SMS is 160 English or 70 Bangla letters.</p>
+     ${tp("otp","Verification code","must contain {code}")}${tp("order","Order received","to the customer")}${tp("status","Status change","Confirmed, Shipped…")}${tp("admin","New order alert","to you")}</div>
+    <button class="btn" type="button" data-act="smsSave" style="justify-self:start">Save SMS settings</button>
+   </div>
+   <div class="stack">
+    <div class="panel stack"><h3 style="margin:0">Send a test SMS</h3><label class="f">Mobile number<input class="in" id="smsTo" inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.smsTo||"")}"></label>
+     <label class="f">Message<textarea class="in" id="smsMsg" rows="2">Test SMS from Own Beauty</textarea></label>
+     <div class="row"><button class="btn" type="button" data-act="smsTest">Send test</button><button class="btn ghost" type="button" data-act="smsBal">Check balance</button></div>
+     <pre class="diag">${esc(S.smsOut||"Save your settings first, then send a test.")}</pre></div>
+    <div class="panel stack"><h3 style="margin:0">Last SMS (${log.length})</h3><div class="smslog">${log.slice(0,20).map(l=>`<div class="${l.ok?"ok":"no"}"><b>${l.ok?"✓":"✕"} ${esc(l.to)}</b><small>${new Date(l.t*1000).toLocaleString("en-GB")}</small><p>${esc(l.msg)}</p>${l.ok?"":`<em>${esc(l.info)}</em>`}</div>`).join("")||`<p class="muted">No SMS sent yet.</p>`}</div></div>
+   </div></div>`)};
+function smsCollect(){const c=JSON.parse(JSON.stringify(S.sms.cfg));document.querySelectorAll("[data-smsc]").forEach(el=>{c[el.dataset.smsc]=el.type==="checkbox"?el.checked:el.value});document.querySelectorAll("[data-smss]").forEach(el=>{c.status[el.dataset.smss]=el.checked});document.querySelectorAll("[data-smst]").forEach(el=>{c.tpl[el.dataset.smst]=el.value});return c}
+async function smsSave(){try{const r=await obApi("smscfg",{save:1,cfg:smsCollect()});S.sms=r;toast("SMS settings saved");refresh()}catch(e){toast(e.message)}}
+async function loadTrack(){try{S.trk=await obApi("trackcfg",{})}catch(e){S.trk={err:e.message}}if(route().name==="admin-tracking")refresh()}
+V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<div class="panel"><p class="muted">Loading…</p></div>`)}
+  const T=(S.settings.track||{}),C=S.trk.capi||{},f=(k,l,h,ph)=>`<label class="f">${l} ${h?`<span class="h">${h}</span>`:""}<input class="in" data-trk="${k}" value="${esc(T[k]||"")}" placeholder="${esc(ph||"")}"></label>`;
+  const card=(ic,t,d,body)=>`<div class="panel stack trk"><div class="trk-h"><span class="trk-ic">${ic}</span><div><h3 style="margin:0">${t}</h3><small class="muted">${d}</small></div></div>${body}</div>`;
+  return adminShell("tracking",`${S.trk.err?`<p class="aierr">${esc(S.trk.err)}</p>`:""}
+   <p class="muted" style="margin:0 0 4px">Paste only the ID from each tool. The shop adds the right code for you and sends page views, product views, add to cart, checkout and purchases automatically.</p>
+   <div class="adm-grid2">
+   ${card("G","Google","Tag Manager, Analytics 4 and Search Console",`${f("gtm","Google Tag Manager ID","","GTM-XXXXXXX")}${f("ga4","Google Analytics 4 Measurement ID","","G-XXXXXXXXXX")}${f("gsc","Search Console verification code",'from the "HTML tag" method: only the content="…" part',"abc123…")}`)}
+   ${card("f","Meta (Facebook & Instagram)","Pixel, domain verification and server-side Conversions API",`${f("pixel","Meta Pixel ID","","123456789012345")}${f("fbverify","Facebook domain verification code","from Business settings → Domains → Meta-tag","xxxxxxxxxxxxxxxx")}
+     <div class="capi"><label class="sw-card"><span><b>Conversions API (server-side)</b><small>Purchases and sign-ups are also sent from your server, so ad blockers and iPhone privacy don't lose them. Same events are de-duplicated with the Pixel.</small></span><input type="checkbox" class="sw" id="capiOn" ${C.on?"checked":""}></label>
+      <label class="f">Access token ${C.hasToken?`<span class="h">saved ${esc(C.tokenHint)} · leave empty to keep</span>`:`<span class="h">Events Manager → your Pixel → Settings → Generate access token</span>`}<input class="in" id="capiToken" type="password" autocomplete="off" placeholder="${C.hasToken?"••••••••":"EAAG…"}"></label>
+      <label class="f">Test event code <span class="h">optional, only while testing in Events Manager</span><input class="in" id="capiTest" value="${esc(C.test||"")}" placeholder="TEST12345"></label>
+      ${C.hasToken?`<label class="row" style="font-size:13px"><input type="checkbox" id="capiClear"> Remove the saved token</label>`:""}
+      <div class="row"><button class="btn ghost sm" type="button" data-act="capiTest">Send a test event</button>${S.trk.last?`<small class="muted">Last: ${esc(S.trk.last.event)} ${S.trk.last.ok?"✓ received":"✕ "+esc(String(S.trk.last.info).slice(0,120))}</small>`:""}</div></div>`)}
+   ${card("M","Microsoft","Clarity heatmaps & recordings, Bing Webmaster",`${f("clarity","Microsoft Clarity project ID","from clarity.microsoft.com → Settings","abcd1234ef")}${f("bing","Bing Webmaster verification code","msvalidate.01 content value","")}`)}
+   ${card("T","TikTok","TikTok Pixel for TikTok ads",f("tiktok","TikTok Pixel ID","","CXXXXXXXXXXXXXXXXXXX"))}
+   ${card("&lt;/&gt;","Other code","Any other tool's code, added to every page's &lt;head&gt;",`<label class="f">Custom head code <span class="h">only paste code from tools you trust</span><textarea class="in" rows="4" data-trk="head" style="font-family:monospace;font-size:12.5px">${esc(T.head||"")}</textarea></label>`)}
+   </div><button class="btn" type="button" data-act="trkSave" style="justify-self:start">Save marketing & tracking</button>`)};
+async function trkSave(){const t={...(S.settings.track||{})};document.querySelectorAll("[data-trk]").forEach(el=>{t[el.dataset.trk]=el.value.trim()});
+  try{await db.doc("config/store").set({...S.settings,track:t});S.settings.track=t;
+    S.trk=await obApi("trackcfg",{save:1,capi:{on:$("capiOn").checked,pixel:t.pixel||"",token:$("capiToken").value,test:$("capiTest").value,clearToken:$("capiClear")?.checked}});toast("Saved. Reload the shop to see the new tags.");refresh()}catch(e){toast("Couldn't save: "+e.message)}}
+/* ---------- tracking events (Pixel, GA4, GTM, TikTok) ---------- */
+function obTrack(ev,p={},eventId){const items=(p.items||[]).map(i=>({item_id:i.id,item_name:i.n,price:num(i.p),quantity:i.q||1}));
+  const ga={PageView:"page_view",ViewContent:"view_item",AddToCart:"add_to_cart",InitiateCheckout:"begin_checkout",Purchase:"purchase"}[ev];
+  try{if(window.fbq){ev==="PageView"?fbq("track","PageView",{},eventId?{eventID:eventId}:undefined):fbq("track",ev,{currency:"BDT",value:p.value||0,content_type:"product",content_ids:items.map(i=>i.item_id),contents:items.map(i=>({id:i.item_id,quantity:i.quantity})),num_items:items.reduce((a,i)=>a+i.quantity,0)},eventId?{eventID:eventId}:undefined)}}catch(e){}
+  try{if(window.gtag&&ga)gtag("event",ga,ev==="PageView"?{page_location:location.href,page_title:document.title}:{currency:"BDT",value:p.value||0,items,transaction_id:p.order})}catch(e){}
+  try{if(window.dataLayer&&ga){if(ev!=="PageView")dataLayer.push({ecommerce:null});dataLayer.push(ev==="PageView"?{event:"page_view",page_path:location.hash||"#home"}:{event:ga,ecommerce:{currency:"BDT",value:p.value||0,items,transaction_id:p.order}})}}catch(e){}
+  try{if(window.ttq){ev==="PageView"?ttq.page():ttq.track({ViewContent:"ViewContent",AddToCart:"AddToCart",InitiateCheckout:"InitiateCheckout",Purchase:"CompletePayment"}[ev],{currency:"BDT",value:p.value||0,contents:items.map(i=>({content_id:i.item_id,quantity:i.quantity,price:i.price}))})}}catch(e){}}
+function trackRoute(r){if(S._pv===location.hash)return;S._pv=location.hash;if(r.name.startsWith("admin"))return;obTrack("PageView");
+  if(r.name==="product"){const x=P(r.arg);if(x)obTrack("ViewContent",{value:num(x.p),items:[{id:x.id,n:x.n,p:x.p,q:1}]})}
+  if(r.name==="checkout"){const tt=totals();if(tt.lines.length)obTrack("InitiateCheckout",{value:tt.total,items:tt.lines.map(l=>({id:l.p.id,n:l.p.n,p:l.p.p,q:l.q}))})}}
 V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p.c]=(cnt[p.c]||0)+1});
   return adminShell("categories",`<div class="panel stack"><h3>Categories</h3><p class="muted" style="font-size:14px">Add, rename, hide, reorder or remove categories, and choose the picture used in "Shop by category". The order here is the order on the home page and in the menu. Put products in a category from Products → Edit → Category.</p>
     <div class="row"><input class="in" id="cat_new" maxlength="40" placeholder="New category name, e.g. Fragrance" style="flex:1;min-width:200px"><button class="btn" type="button" data-act="catAdd">+ Add category</button></div></div>
@@ -4536,7 +4625,7 @@ V["admin-store"]=()=>{const s=S.settings,f=(k,l,type="text")=>`<label class="f">
 /* ---------- render ---------- */
 let slideTimer=null;
 function render(){
-  const r=route();if(S._lastR!==location.hash){S.admNav=false;S._lastR=location.hash}
+  const r=route();setTimeout(()=>trackRoute(r),0);if(S._lastR!==location.hash){S.admNav=false;S._lastR=location.hash}
   const fn=V[r.name]||V.home;
   if(r.name==="cat"||r.name==="brand"||r.name==="type")S.filter.cats=[],S.filter.brands=[];
   $("view").innerHTML=fn(r.arg);
@@ -4585,7 +4674,7 @@ function addToCart(id,q=1,shade=""){
   if(inCart+q>num(p.stock)){toast(`Only ${num(p.stock)} in stock`);return false}
   const l=S.cart.find(l=>l.id===id&&(l.shade||"")===shade);
   l?l.q+=q:S.cart.push({id,q,shade});
-  saveCart();return true;
+  saveCart();obTrack("AddToCart",{value:num(p.p)*q,items:[{id:p.id,n:p.n,p:p.p,q}]});return true;
 }
 function refresh(){const y=window.scrollY;render();window.scrollTo(0,y);if($("drawer").classList.contains("open"))renderMini()}
 
@@ -4623,11 +4712,18 @@ document.addEventListener("click",async e=>{
   else if(d.act==="admNav"){S.admNav=!S.admNav;document.querySelector(".adm-side")?.classList.toggle("open",S.admNav);const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=!S.admNav}
   else if(d.act==="lang"){$("langBtn").click()}
   else if(d.pgi!==undefined){S.pdp.gi=+d.pgi;const y=scrollY;render();scrollTo(0,y)}
-  else if(d.auth){S.authMode=d.auth;S.authErr="";refresh()}
+  else if(d.auth){S.authMode=d.auth;S.authErr="";S.otpSent="";refresh()}
   else if(d.act==="logout"){try{await obApi("logout",{})}catch(e){}location.href="./#home";location.reload()}
   else if(d.udel){if(!confirm("Delete this account? This can't be undone."))return;try{await obApi("userdel",{id:+d.udel});toast("Deleted");loadUsers()}catch(e){toast(e.message)}}
   else if(d.uact){const [id,on]=d.uact.split(":");try{await obApi("useractive",{id:+id,active:on==="1"});loadUsers()}catch(e){toast(e.message)}}
   else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
+  else if(d.act==="smsSave")smsSave();
+  else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
+  else if(d.act==="smsBal"){S.smsOut="Checking balance…";refresh();try{S.smsOut="Balance: "+(await obApi("smsbalance",{})).info}catch(e){S.smsOut="✕ "+e.message}refresh()}
+  else if(d.act==="trkSave")trkSave();
+  else if(d.act==="capiTest"){try{const r=await obApi("capitest",{});toast(r.ok?"Test event received by Meta":"Not received: "+String(r.info).slice(0,120))}catch(e){toast(e.message)}S.trk=null;loadTrack()}
+  else if(d.act==="otpReg"){const ph=$("rgPhone").value.trim(),keep={n:$("rgName").value,e:$("rgEmail").value};try{await obApi("otpsend",{phone:ph,purpose:"register"});S.otpSent=ph;toast("Code sent by SMS");refresh();$("rgPhone").value=ph;$("rgName").value=keep.n;$("rgEmail").value=keep.e}catch(e){toast(e.message)}}
+  else if(d.act==="otpRst"){const ph=$("rsPhone").value.trim();try{await obApi("otpsend",{phone:ph,purpose:"reset"});S.rsPhone=ph;S.otpSent=ph;toast("If this number has an account, a code was sent");refresh()}catch(e){toast(e.message)}}
   else if(d.act==="impSave"){impSave()}
   else if(d.act==="impClear"){S.imp={url:"",p:null};refresh()}
   else if(d.act==="catAdd"){const v=($("cat_new").value||"").trim().slice(0,40);if(!v){toast("Type a category name first");return}const C=hd().cats;if(C.some(x=>x.id.toLowerCase()===v.toLowerCase())){toast("That category already exists");return}C.push({id:v,name:"",on:true,img:""});refresh();toast("Added. Remember to save.")}
@@ -4767,7 +4863,8 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="profileForm"){S.profile={...S.profile,name:$("pfName").value.trim(),phone:$("pfPhone").value.trim(),email:$("pfEmail").value.trim(),addr:$("pfAddr").value.trim()};store("profile",S.profile);toast("Details saved")}
   else if(f.id==="reviewForm")postReview();
   else if(f.id==="loginForm")authCall("login",{id:$("lgId").value.trim(),password:$("lgPw").value});
-  else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value});
+  else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value,code:$("rgCode")?.value.trim()||""});
+  else if(f.id==="resetForm")authCall("otpreset",{phone:$("rsPhone").value.trim(),code:$("rsCode").value.trim(),password:$("rsPw").value});
   else if(f.id==="accForm"){try{const r=await obApi("profile",{name:$("acName").value.trim(),email:$("acEmail").value.trim(),password:$("acPw").value,newPassword:$("acPw2").value});S.user=r.user;S.users=null;toast("Saved");refresh()}catch(e){toast(e.message)}}
   else if(f.id==="admAddForm"){try{await obApi("useradd",{name:$("auName").value.trim(),email:$("auEmail").value.trim(),password:$("auPw").value});toast("Admin added");f.reset();loadUsers()}catch(e){toast(e.message)}}
   else if(f.id==="contactForm")sendMessage({name:$("ctName").value.trim(),phone:$("ctPhone").value.trim(),text:$("ctMsg").value.trim()},f);
@@ -4799,6 +4896,7 @@ async function placeOrder(){
       await ref.set({list:[...list,o]});saved=true}catch(err){}
   }
   if(!saved){S.localOrders.push(o);store("orders",S.localOrders)}
+  if(saved)obTrack("Purchase",{value:o.total,order:o.id,items:o.items.map(i=>({id:i.id,n:i.n,p:i.p,q:i.q}))},"order_"+o.id);
   busy=false;S.cart=[];S.coupon=null;saveCart();go("done-"+id);toast(saved?"Order placed":"Order saved on this device");
 }
 async function setOrderStatus(docId,orderId,status){
@@ -4867,3 +4965,5 @@ fetch("pics.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object")
 fetch("products.json").then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;S.catalog=list;if(S.mode!=="live"){S.products=list;render()}}).catch(()=>{});
 initDb();
 </script>
+</body>
+</html>

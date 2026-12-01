@@ -2,6 +2,7 @@
 // Own Beauty — store API used by the website (ob-runtime.js).
 define('OB', 1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/notify.php';
 
 const OB_COLS = ['products', 'config', 'coupons', 'pages', 'orders', 'messages', 'reviews'];
 const OB_PRIVATE = ['orders', 'messages'];          // only the admin (or the owner of the document) can read these
@@ -34,7 +35,68 @@ try {
   $post = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_X_OB'] ?? '') === '1';
   $str = fn($k, $n = 200) => mb_substr(trim((string)($in[$k] ?? '')), 0, $n);
 
-  if ($a === 'me') ob_json(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me)]);
+  if ($a === 'me') { $sc = ob_sms_cfg(); ob_json(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]]); }
+
+  // ---- one-time codes by SMS ----
+  if ($a === 'otpsend' || $a === 'otpreset') {
+    if (!$post) ob_json(['error' => 'bad request'], 400);
+    $sc = ob_sms_cfg(); $phone = ob_norm_phone($str('phone', 30));
+    if (!$phone) ob_json(['error' => 'Please give a valid Bangladeshi mobile number, like 01712345678.'], 422);
+    if ($a === 'otpsend') {
+      $purpose = $str('purpose', 20);
+      if (!in_array($purpose, ['register', 'reset'], true) || !$sc['on'] || ($purpose === 'register' && !$sc['otpRegister']) || ($purpose === 'reset' && !$sc['otpReset'])) ob_json(['error' => 'SMS codes are turned off.'], 400);
+      if (ob_rate_hit('otp' . $phone, 3, 900) || ob_rate_hit('otpip' . ob_ip(), 8, 3600)) ob_json(['error' => 'Too many codes asked. Please wait 15 minutes.'], 429);
+      $u = ob_user_by('phone', $phone);
+      if ($purpose === 'register' && $u) ob_json(['error' => 'An account with this mobile number already exists. Please log in.'], 409);
+      if ($purpose === 'reset' && (!$u || !$u['active'])) ob_json(['ok' => true]); // same answer, so numbers can't be checked
+      [$ok] = ob_otp_send($phone, $purpose);
+      if (!$ok) ob_json(['error' => 'Could not send the SMS right now. Please try again or contact us.'], 502);
+      ob_json(['ok' => true]);
+    }
+    if (ob_rate_hit('otpchk' . ob_ip(), 15, 900)) ob_json(['error' => 'Too many tries. Please wait 15 minutes.'], 429);
+    $u = ob_user_by('phone', $phone); $pw = (string)($in['password'] ?? '');
+    if (!$u || !ob_otp_check($phone, 'reset', $str('code', 10))) ob_json(['error' => 'That code is wrong or has expired.'], 422);
+    if (strlen($pw) < (ob_is_staff($u) ? 10 : 6)) ob_json(['error' => 'Password needs at least 6 characters.'], 422);
+    ob_set_password((int)$u['id'], $pw); $u = ob_user((int)$u['id']); ob_merge_visitor($visitor, $u); ob_sign_in($u);
+    ob_json(['ok' => true]);
+  }
+
+  // ---- admin: SMS and tracking settings (secrets stay on the server) ----
+  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'trackcfg', 'capitest'], true)) {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if ($a === 'smscfg') {
+      $c = ob_sms_cfg();
+      if (!empty($in['save'])) {
+        $n = (array)($in['cfg'] ?? []);
+        foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert'] as $k) $c[$k] = !empty($n[$k]);
+        $c['provider'] = in_array($n['provider'] ?? '', ['bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
+        foreach (['sender' => 40, 'url' => 600, 'okText' => 60, 'adminNumbers' => 200] as $k => $len) $c[$k] = mb_substr(trim((string)($n[$k] ?? '')), 0, $len);
+        $c['method'] = ($n['method'] ?? '') === 'POST' ? 'POST' : 'GET';
+        if (trim((string)($n['key'] ?? '')) !== '') $c['key'] = trim((string)$n['key']);
+        if (!empty($n['clearKey'])) $c['key'] = '';
+        foreach (array_keys(OB_SMS_DEFAULT['status']) as $st) $c['status'][$st] = !empty($n['status'][$st]);
+        foreach (array_keys(OB_SMS_DEFAULT['tpl']) as $k) { $t = trim((string)($n['tpl'][$k] ?? '')); $c['tpl'][$k] = $t !== '' ? mb_substr($t, 0, 480) : OB_SMS_DEFAULT['tpl'][$k]; }
+        if (strpos($c['tpl']['otp'], '{code}') === false) ob_json(['error' => 'The OTP message must contain {code}.'], 422);
+        ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
+      }
+      $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
+      ob_json(['cfg' => $pub, 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: []]);
+    }
+    if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty', null, true); ob_json(['ok' => $ok, 'info' => $info]); }
+    if ($a === 'smsbalance') ob_json(['info' => ob_sms_balance(ob_sms_cfg())]);
+    if ($a === 'trackcfg') {
+      $c = ob_capi_cfg();
+      if (!empty($in['save'])) {
+        $n = (array)($in['capi'] ?? []);
+        $c['on'] = !empty($n['on']); $c['pixel'] = preg_replace('/\D/', '', (string)($n['pixel'] ?? '')); $c['test'] = mb_substr(trim((string)($n['test'] ?? '')), 0, 40);
+        if (trim((string)($n['token'] ?? '')) !== '') $c['token'] = trim((string)$n['token']);
+        if (!empty($n['clearToken'])) $c['token'] = '';
+        ob_meta_set('capi_cfg', json_encode($c));
+      }
+      ob_json(['capi' => ['on' => $c['on'], 'pixel' => $c['pixel'], 'test' => $c['test'], 'hasToken' => $c['token'] !== '', 'tokenHint' => $c['token'] ? str_repeat('•', 6) . substr($c['token'], -4) : ''], 'last' => json_decode((string)ob_meta_get('capi_last'), true)]);
+    }
+    if ($a === 'capitest') { [$ok, $info] = ob_capi('PageView', ['email' => 'test@example.com'], [], 'test_' . time()); ob_json(['ok' => $ok, 'info' => mb_substr($info, 0, 400)]); }
+  }
 
   // ---- customer accounts ----
   if (in_array($a, ['register', 'login', 'logout', 'profile', 'forgot'], true)) {
@@ -48,10 +110,12 @@ try {
       if ($email !== '' && !ob_valid_email($email)) ob_json(['error' => 'That email address does not look right.'], 422);
       if (strlen($pw) < 6) ob_json(['error' => 'Password needs at least 6 characters.'], 422);
       if (ob_user_by('phone', $phone)) ob_json(['error' => 'An account with this mobile number already exists. Please log in.'], 409);
+      $sc = ob_sms_cfg();
+      if ($sc['on'] && $sc['otpRegister'] && !ob_otp_check($phone, 'register', $str('code', 10))) ob_json(['error' => 'The SMS code is wrong or has expired.'], 422);
       if ($email !== '' && ob_user_by('email', $email)) ob_json(['error' => 'An account with this email already exists. Please log in.'], 409);
       ob_pdo()->prepare('INSERT INTO ob_users (role,name,email,phone,pass,created) VALUES (?,?,?,?,?,?)')->execute(['customer', $name, $email ?: null, $phone, password_hash($pw, PASSWORD_DEFAULT), ob_now()]);
       $u = ob_user_by('phone', $phone); ob_merge_visitor($visitor, $u); ob_sign_in($u);
-      ob_json(['ok' => true, 'user' => ob_public_user($u)]);
+      ob_json_then(['ok' => true, 'user' => ob_public_user($u)], fn() => ob_capi('CompleteRegistration', ['phone' => $phone, 'email' => $email, 'name' => $name, 'id' => $u['id']], ['status' => 'registered'], 'reg_' . $u['id']));
     }
     if ($a === 'login') {
       if (ob_rate_hit('login' . ob_ip(), 15, 900)) ob_json(['error' => 'Too many tries. Please wait 15 minutes.'], 429);
@@ -152,7 +216,9 @@ try {
     $data = json_decode($raw, true);
     if (!is_array($data)) ob_json(['error' => 'bad json'], 400);
     if ($a === 'update') { $cur = ob_get($c, $id); if ($cur === null) ob_json(['error' => 'not-found'], 404); $data = array_merge($cur, $data); }
+    $before = $c === 'orders' ? ob_get($c, $id) : null;
     ob_put($c, $id, $data);
+    if ($c === 'orders') ob_json_then(['ok' => true], fn() => ob_after_orders($before, $data, $admin));
     ob_json(['ok' => true]);
   }
 
