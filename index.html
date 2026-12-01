@@ -3017,6 +3017,13 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .psync-bar{height:12px;border-radius:99px;background:#F7DCE7;overflow:hidden}.psync-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E5436A,#A8235A);transition:width .5s}
 .psync.ok{display:flex;gap:12px;align-items:center}.psync.ok>svg{width:28px;height:28px;color:#2E7D4F;flex:none}.psync.ok p{margin:2px 0 0}
 .nopic-del{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #F3C4C0;background:#FFF6F5}
+.fbrand h4 small{font-weight:600;color:var(--muted);font-size:12px;margin-left:4px}
+.fb-search{position:relative;margin:6px 0 8px}.fb-search svg{position:absolute;left:10px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--muted)}.fb-search .in{padding:8px 10px 8px 32px;font-size:13px;width:100%}
+.fb-list{max-height:248px;overflow-y:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px;scrollbar-width:thin;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent);padding-bottom:16px}
+.fb-list label{display:flex;align-items:center;gap:8px}.fb-list label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fb-list label em{font-style:normal;font-size:11px;color:var(--muted);background:var(--blush,#F7DCE7);border-radius:99px;padding:1px 7px}
+.fb-list label[hidden]{display:none}.fb-clear{margin-top:6px;font-size:13px}
+.lowcard{align-content:start}.lowcard+.panel{align-content:start;align-self:start}.lowpills{display:flex;gap:6px;flex-wrap:wrap}.lp{border:0;border-radius:99px;padding:4px 10px;font:700 11.5px Poppins,sans-serif;cursor:pointer}.lp.low{background:#FFF1DC;color:#B7791F}.lp.out{background:#FDE4E4;color:#C0392B}
+.lowlist{display:grid;gap:2px}.lowrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}.lowrow:last-child{border-bottom:0}.lowrow .link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.lowrow .stock{flex:none;font-size:12px}
 </style>
 
 </head>
@@ -4110,6 +4117,12 @@ function filtered(base){
   const s={pop:(a,b)=>num(b.sold)-num(a.sold)||hasPic(b)-hasPic(a),low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,off:(a,b)=>off(b)-off(a),new:(a,b)=>(b.tag==="New")-(a.tag==="New")}[f.sort]||(()=>0);
   return collapse(list.sort(s));
 }
+function brandFilter(base){const f=S.filter,bc={};(base||S.products).forEach(p=>{if(p.b&&inShop(p))bc[p.b]=(bc[p.b]||0)+1});
+  const bl=Object.keys(bc).sort((a,b)=>(f.brands.includes(b)-f.brands.includes(a))||bc[b]-bc[a]||a.localeCompare(b)),q=String(S.fbq||"").toLowerCase();
+  if(!bl.length)return "";
+  return `<div class="fbrand"><h4>Brand <small>${bl.length}</small></h4>${bl.length>8?`<div class="fb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="fbQ" type="search" placeholder="Search ${bl.length} brands" value="${esc(S.fbq||"")}" autocomplete="off" aria-label="Search brands"></div>`:""}
+   <div class="fb-list">${bl.map(b=>`<label data-bn="${esc(b.toLowerCase())}" ${q&&!b.toLowerCase().includes(q)?"hidden":""}><input class="chk" type="checkbox" data-f="brands" value="${esc(b)}" ${f.brands.includes(b)?"checked":""}><span>${esc(b)}</span><em>${bc[b]}</em></label>`).join("")}</div>
+   ${f.brands.length?`<button type="button" class="link fb-clear" data-act="fbClear">Clear ${f.brands.length} selected</button>`:""}</div>`}
 function shopView(title,base,crumb){
   const f=S.filter,list=filtered(base),per=12,pages=Math.max(1,Math.ceil(list.length/per));
   if(f.page>pages)f.page=1;
@@ -4119,7 +4132,7 @@ function shopView(title,base,crumb){
   <h1 class="pagetitle">${esc(title)}</h1>
   <div class="shop"><aside class="filters" id="filters">
     <div><h4>Category</h4>${CATS.map(c=>chk("cats",c,catName(c))).join("")}</div>
-    <div><h4>Brand</h4>${brands().map(b=>chk("brands",b,b)).join("")}</div>
+    ${brandFilter(base)}
     <div><h4>Skin concern</h4><select class="in" data-fsel="concern" aria-label="Skin concern"><option value="">Any</option>${CONCERNS.map(([n])=>`<option ${f.concern===n?"selected":""}>${n}</option>`).join("")}</select></div>
     <div><h4>Price (৳)</h4><div class="grid2"><input class="in" type="number" min="0" placeholder="Min" data-fnum="min" value="${esc(f.min)}" aria-label="Minimum price"><input class="in" type="number" min="0" placeholder="Max" data-fnum="max" value="${esc(f.max)}" aria-label="Maximum price"></div></div>
     <label><input class="chk" type="checkbox" data-fbool="inStock" ${f.inStock?"checked":""}> In stock only</label>
@@ -4409,6 +4422,7 @@ document.addEventListener("input",e=>{if(!S.rvm)return;const id=e.target.id;
   else if(id==="rvmText"){S.rvm.t=e.target.value;const c=$("rvmCnt");if(c)c.textContent=e.target.value.length+"/600"}
   else if(id==="rvmName")S.rvm.name=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.rvm)closeRvm()});
+document.addEventListener("input",e=>{if(e.target.id!=="fbQ")return;S.fbq=e.target.value;const q=S.fbq.toLowerCase();document.querySelectorAll(".fb-list label").forEach(l=>l.hidden=!!q&&!l.dataset.bn.includes(q))});
 /* ---------- product page review section ---------- */
 function pdReviews(x){const revs=(S.reviews[x.id]||[]).filter(v=>v&&v.t).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))),n=revs.length,avg=n?revs.reduce((a,v)=>a+num(v.r),0)/n:0;
   const mine=S.uid&&revs.find(v=>v.uid===S.uid),dist=[5,4,3,2,1].map(s=>[s,revs.filter(v=>Math.round(num(v.r))===s).length]),id=esc(x.id);
@@ -4846,7 +4860,7 @@ V["admin-dashboard"]=()=>{
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d.toISOString().slice(0,10)});
   const byDay=days.map(d=>os.filter(o=>String(o.date).slice(0,10)===d).reduce((a,o)=>a+num(o.total),0));
   const mx=Math.max(1,...byDay);
-  const low=S.products.filter(p=>num(p.stock)<=10).sort((a,b)=>a.stock-b.stock);
+  const lowOnly=S.products.filter(p=>num(p.stock)>0&&num(p.stock)<=10).sort((a,b)=>num(a.stock)-num(b.stock)),outOnly=S.products.filter(p=>num(p.stock)<=0);
   const top={};os.forEach(o=>(o.items||[]).forEach(i=>top[i.n]=(top[i.n]||0)+num(i.q)));
   const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(!S.pp){S.pp={};setTimeout(ppStatus,0)}const ppl=S.pp&&S.pp.left;
@@ -4854,7 +4868,9 @@ V["admin-dashboard"]=()=>{
     <div class="kpi"><small>Revenue</small><b>${fmt(rev)}</b></div><div class="kpi"><small>Orders</small><b>${os.length}</b></div>
     <div class="kpi"><small>Pending</small><b style="color:var(--warn)">${S.allOrders.filter(o=>o.status==="Pending").length}</b></div><div class="kpi"><small>Products</small><b>${S.products.length}</b></div></div>
    <div class="panel"><h3>Sales, last 7 days</h3><div class="bars">${byDay.map((v,i)=>`<div><span class="num">${v?fmt(v):""}</span><i style="height:${v/mx*100}%"></i><span>${new Date(days[i]).toLocaleDateString("en-GB",{weekday:"short"})}</span></div>`).join("")}</div></div>
-   <div class="grid2"><div class="panel stack"><h3>Low stock</h3>${low.length?low.map(p=>`<div class="row between"><a class="link" href="#admin-products" data-editp="${esc(p.id)}">${esc(p.n)}</a><span class="stock ${num(p.stock)<=0?"out":"low"} num">${num(p.stock)}</span></div>`).join(""):`<p class="muted">All products are well stocked.</p>`}</div>
+   <div class="grid2"><div class="panel stack lowcard"><div class="row between"><h3 style="margin:0">Stock alerts</h3><span class="lowpills"><button type="button" class="lp low" data-act="admLow">${lowOnly.length} low</button><button type="button" class="lp out" data-act="admOut">${outOnly.length} out of stock</button></span></div>
+     ${lowOnly.length?`<div class="lowlist">${lowOnly.slice(0,8).map(p=>`<div class="lowrow"><a class="link" href="#admin-products" data-editp="${esc(p.id)}">${esc(p.n)}</a><span class="stock low num">${num(p.stock)} left</span></div>`).join("")}</div>`:`<p class="muted" style="margin:0">No product is running low.</p>`}
+     ${lowOnly.length>8||outOnly.length?`<div class="row" style="gap:8px">${lowOnly.length>8?`<button type="button" class="btn ghost sm" data-act="admLow">See all ${lowOnly.length} low stock</button>`:""}${outOnly.length?`<button type="button" class="btn ghost sm" data-act="admOut">See ${outOnly.length} out of stock</button>`:""}</div>`:""}</div>
     <div class="panel stack"><h3>Top sellers</h3>${topList.length?topList.map(([n,q])=>`<div class="row between"><span>${esc(n)}</span><b class="num">${q}</b></div>`).join(""):`<p class="muted">No orders yet.</p>`}</div></div>`);
 };
 V["admin-orders"]=()=>{
@@ -5066,6 +5082,8 @@ document.addEventListener("click",async e=>{
     for(const id of ids){try{await db.doc("products/"+id).delete()}catch(e){fail++}S.npDel.done++;if(S.npDel.done%10===0)refresh()}
     S.npDel=null;S.adm.view="all";toast(fail?`Deleted ${ids.length-fail}, ${fail} failed`:`Deleted ${ids.length} products`);setTimeout(refresh,300)}
   else if(d.act==="ppGo"){ppRun()}
+  else if(d.act==="fbClear"){S.filter.brands=[];S.filter.page=1;refresh()}
+  else if(d.act==="admLow"||d.act==="admOut"){S.adm.view=d.act==="admLow"?"low":"out";S.adm.page=1;go("admin-products")}
   else if(d.act==="pdLong"){S.pdLong=!S.pdLong;refresh();if(!S.pdLong){const el=document.querySelector(".pd-tabs");if(el)el.scrollIntoView({block:"start"})}}
   else if(d.torev){const el=$("pdReviews");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
   else if(d.rvmx){closeRvm()}
