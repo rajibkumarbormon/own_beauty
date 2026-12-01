@@ -4,6 +4,17 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# Let SSL certificate checks through untouched
+RewriteRule ^\.well-known/ - [L]
+# Main address is https://www.ownbeauty.com.bd: old address and the bare domain move there (keeps the page path)
+RewriteCond %{HTTP_HOST} ^ecom\.tecco\.com\.bd$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^ownbeauty\.com\.bd$ [NC]
+RewriteRule ^(.*)$ https://www.ownbeauty.com.bd/$1 [R=301,L]
+# Always use https on the main address
+RewriteCond %{HTTP_HOST} ^www\.ownbeauty\.com\.bd$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(.*)$ https://www.ownbeauty.com.bd/$1 [R=301,L]
 RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
 # Never serve hidden files (.env, .git ...) except the SSL check folder
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
