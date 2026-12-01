@@ -2951,7 +2951,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .rvm-stars{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rvm-stars button{border:0;background:none;padding:2px;font-size:38px;line-height:1;color:#F0D9C2;cursor:pointer;transition:transform .15s,color .15s}
 .rvm-stars button.on{color:#F4A62A}.rvm-stars button:hover{transform:scale(1.15)}.rvm-stars b{margin-left:8px;padding:4px 12px;border-radius:99px;background:#FFF4E2;color:#B7791F;font-size:13px}
 .rvm .f{position:relative}.rvm-cnt{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted)}
-.rvm-ok{display:flex;gap:8px;align-items:center;margin:0;padding:10px 12px;border-radius:12px;background:#E8F5EE;color:#2E7D4F;font-size:12.5px}.rvm-ok svg{flex:none;width:16px;height:16px}
+.rvm-ok .link{font-size:12.5px;padding:0;color:#A8235A;font-weight:600}.rvm-ok{display:flex;gap:8px;align-items:center;margin:0;padding:10px 12px;border-radius:12px;background:#E8F5EE;color:#2E7D4F;font-size:12.5px}.rvm-ok svg{flex:none;width:16px;height:16px}
 .rvm-go{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:8px}.rvm-go svg{width:16px;height:16px}
 .rvm-list{display:grid;gap:8px;max-height:46vh;overflow:auto}.rvm-lab{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.rvm-none{margin:0;color:var(--muted);font-size:14px}
 .rvm-pi{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:#FFF5F8;text-align:left;cursor:pointer;color:var(--ink);font:inherit;transition:background .2s}.rvm-pi:hover{background:#FFE4EC}
@@ -4314,7 +4314,7 @@ function renderRvm(){const m=S.rvm,box=$("rvModal");if(!m||!box)return;const p=m
    <div class="rvm-stars" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(i=>`<button type="button" data-rvmr="${i}" class="${i<=m.r?"on":""}" aria-label="${i} star${i>1?"s":""}" aria-checked="${i===m.r}" role="radio">★</button>`).join("")}<b id="rvmLbl">${RV_LBL[m.r]}</b></div>
    <label class="f">Your review<textarea class="in" id="rvmText" rows="4" maxlength="600" required placeholder="What did you like? How did your skin feel? Would you buy it again?">${esc(m.t)}</textarea><small class="rvm-cnt" id="rvmCnt">${m.t.length}/600</small></label>
    <label class="f">Name shown with your review<input class="in" id="rvmName" maxlength="40" required value="${esc(m.name)}"></label>
-   <p class="rvm-ok">${IC.shield} Posting from your verified account. Please share your honest experience.</p>
+   <p class="rvm-ok">${IC.shield}<span>Logged in as <b>${esc(S.user.name||"you")}</b>${S.user.phone?` (${esc(S.user.phone)})`:S.user.email?` (${esc(S.user.email)})`:""}. Your review is posted from this account. <button type="button" class="link" data-act="logout">Not you? Log out</button></span></p>
    <button class="btn rvm-go" type="submit" id="rvmGo">${m.edit?"Update review":"Post review"} ${IC.arrow}</button>`
    :`<label class="f">Search product<input class="in" id="rvmQ" value="${esc(m.q)}" placeholder="e.g. COSRX snail essence" autocomplete="off"></label><div class="rvm-list" id="rvmList">${rvmPicks()}</div>`}
   </form>`;box.classList.add("open")}
