@@ -56,7 +56,10 @@ if ($seg === '') {
     $n = (string)($p['n'] ?? ''); $b = (string)($p['b'] ?? '');
     $seo['url'] = $canon;
     $seo['title'] = trim((string)($p['seoTitle'] ?? '')) ?: $n . ($b !== '' && stripos($n, $b) === false ? ' — ' . $b : '') . ' Price in Bangladesh';
-    $plain = preg_replace('/<[^>]*>/', ' ', (string)($p['d'] ?? ''));
+    $full = (!empty($p['dk']) && $GLOBALS['seo_db']) ? (ob_get('pdesc', (string)$p['dk']) ?: []) : [];
+    $plain = preg_replace('/<[^>]*>/', ' ', (string)($full['d'] ?? $p['d'] ?? ''));
+    if (empty($p['use']) && !empty($full['use'])) $p['use'] = $full['use'];
+    if (!empty($full['ing'])) $p['ing'] = $full['ing'];
     $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty. ' . $plain);
     $seo['img'] = seo_img($id, $p); $seo['type'] = 'product';
     $price = seo_num($p['p'] ?? 0); $instock = (int)($p['stock'] ?? 0) > 0;
@@ -80,7 +83,8 @@ if ($seg === '') {
     $seo['ld'][] = $crumbs($cr);
     $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a>' . (count($cr) > 2 ? ' / <a href="' . seo_e($cr[1][1]) . '">' . seo_e($cr[1][0]) . '</a>' : '') . '</nav><h1>' . seo_e($n) . '</h1>'
       . '<p><b>৳' . seo_e($price) . '</b>' . ($instock ? ' — In stock' : ' — Out of stock') . ($b !== '' ? ' · Brand: <a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a>' : '') . '</p>'
-      . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '');
+      . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '')
+      . (!empty($full['h']) ? '<section>' . strip_tags((string)$full['h'], '<p><ul><ol><li><strong><b><em><i><br><h3><h4><h5><table><thead><tbody><tr><td><th>') . '</section>' : '');
   }
 } elseif ($kind === 'category' && $arg !== '') {
   $cat = null; foreach (seo_cats() as $c) if (seo_slug($c['id']) === $arg) $cat = $c;

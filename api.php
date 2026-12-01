@@ -4,7 +4,7 @@ define('OB', 1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/notify.php';
 
-const OB_COLS = ['products', 'config', 'coupons', 'pages', 'orders', 'messages', 'reviews'];
+const OB_COLS = ['products', 'config', 'coupons', 'pages', 'orders', 'messages', 'reviews', 'pdesc'];
 const OB_PRIVATE = ['orders', 'messages'];          // only the admin (or the owner of the document) can read these
 const OB_SELF_WRITE = ['orders', 'messages', 'reviews']; // a visitor may write only the document named after them
 
@@ -235,6 +235,14 @@ try {
     if (!is_dir(__DIR__ . '/uploads')) mkdir(__DIR__ . '/uploads', 0755, true);
     if (!move_uploaded_file($f['tmp_name'], __DIR__ . "/uploads/$id.$ext")) ob_json(['error' => 'could not save'], 500);
     ob_json(['id' => $id, 'url' => "/_blob/$id"]);
+  }
+
+  if ($a === 'imgsync') {               // copy product photos from the old website to this server
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
+    @set_time_limit(120);
+    require __DIR__ . '/imgsync.php';
+    ob_json(ob_imgsync());
   }
 
   if ($a === 'import' || $a === 'importimg') {

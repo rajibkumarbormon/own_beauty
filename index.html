@@ -2593,7 +2593,7 @@ button.rtn-step{font:inherit;cursor:pointer;border:1px solid #fff;z-index:1}
 
 /* ===== category accordion ===== */
 .acc{display:flex;gap:10px;height:400px}
-.acp{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:26px;text-decoration:none;color:#2B1824;background:linear-gradient(170deg,#FFF0F4,#FFD6E1);box-shadow:0 16px 30px -24px #A8235A88,inset 0 0 0 1px #ffffffaa;transition:flex-grow .8s cubic-bezier(.65,0,.25,1),box-shadow .5s}
+.acp{position:relative;flex:1 1 0;min-width:56px;overflow:hidden;border-radius:26px;text-decoration:none;color:#2B1824;background:linear-gradient(170deg,#FFF0F4,#FFD6E1);box-shadow:0 16px 30px -24px #A8235A88,inset 0 0 0 1px #ffffffaa;transition:flex-grow .8s cubic-bezier(.65,0,.25,1),box-shadow .5s}
 .acp:nth-child(even){background:linear-gradient(170deg,#FFF3EE,#FFDCCF)}
 .acp.on{flex-grow:4.2;box-shadow:0 26px 44px -26px #A8235Aaa}
 .acp.off{background:linear-gradient(170deg,#E5436A,#A8235A 70%,#7A1A44);color:#fff}
@@ -3004,6 +3004,18 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
  .qmir-glass{height:auto!important;border-radius:24px!important;padding:16px 14px!important;place-content:stretch!important}
  .qmir-glass ul{width:100%!important}.qmir-glass>small{font-size:10px!important}
 }
+
+.pd-long{position:relative;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.pd-long-in{max-height:320px;overflow:hidden;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.pd-long:not(.open) .pd-long-in{-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+.pd-long.open .pd-long-in{max-height:none}
+.pd-long-in h3{font-family:"Playfair Display",serif;font-size:21px;margin:18px 0 6px;color:#A8235A}.pd-long-in h4,.pd-long-in h5{font-size:15.5px;margin:14px 0 4px}
+.pd-long-in p{margin:0 0 10px}.pd-long-in ul,.pd-long-in ol{margin:0 0 12px;padding-left:20px}.pd-long-in li{margin:3px 0}
+.pd-long-in table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13.5px;display:block;overflow-x:auto}.pd-long-in td,.pd-long-in th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.pd-more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:9px 16px;border:1.5px solid #E5436A;border-radius:99px;background:transparent;color:#E5436A;font:600 13px Poppins,sans-serif;cursor:pointer}
+.pd-more:hover{background:#E5436A;color:#fff}.pd-more svg{width:14px;height:14px;transition:transform .2s}.pd-long.open .pd-more svg{transform:rotate(180deg)}
+.psync-bar{height:12px;border-radius:99px;background:#F7DCE7;overflow:hidden}.psync-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E5436A,#A8235A);transition:width .5s}
+.psync.ok{display:flex;gap:12px;align-items:center}.psync.ok>svg{width:28px;height:28px;color:#2E7D4F;flex:none}.psync.ok p{margin:2px 0 0}
 </style>
 
 </head>
@@ -3149,7 +3161,7 @@ function productSvg(x,w=120){
 }
 let PICS={};
 const hasPic=x=>x.img||PICS[x.id]?1:0;
-const picsReady=()=>Object.keys(PICS).length>0;
+let _prSrc=null,_prV=false;const picsReady=()=>{if(_prSrc!==PICS){_prSrc=PICS;_prV=false;for(const k in PICS){_prV=true;break}}return _prV};
 const inShop=x=>!picsReady()||!!hasPic(x);
 const shopProducts=()=>S.products.filter(inShop);
 let BRANDLOGO={};
@@ -3162,7 +3174,8 @@ const TYPES=[["Lip Balm",/lip balm|lip sleeping|lip mask|lip moistur/],["Sunscre
  ["Cleansing Oil",/cleansing oil|cleansing balm/],["Micellar Water",/micellar|cleansing water/],["Cleanser",/cleanser|foam|face wash|facewash|cleansing gel|gel wash/],
  ["Toner Pad",/toner pad|\bpads?\b/],["Toner",/toner/],["Face Mist",/\bmist\b/],["Sheet Mask",/sheet/],["Face Mask",/mask|nose pack|peel/],["Eye Cream",/eye cream|eye serum/],
  ["Serum",/serum|ampoule|essence|booster|\bshot\b|\bdrops?\b/],["Moisturizer",/cream|moistur|lotion|\bgel\b|emulsion|sleeping|balm/]];
-const typeOf=x=>{if(x.t)return x.t;const n=String(x.n||"").toLowerCase();for(const [l,re] of TYPES)if(re.test(n))return l;return catName(x.c)};
+const _typeC=new WeakMap();const typeOf=x=>{if(x.t)return x.t;const c=_typeC.get(x);if(c&&c[0]===lang)return c[1];const v=typeOf0(x);_typeC.set(x,[lang,v]);return v};
+const typeOf0=x=>{const n=String(x.n||"").toLowerCase();for(const [l,re] of TYPES)if(re.test(n))return l;return catName(x.c)};
 const COLOR_WORDS={"dark brown":"#4E2D1D","light pink":"#F2B6C6",red:"#C0262D",cherry:"#A3122F",berry:"#8E1E46",wine:"#6B1530",plum:"#5E2750",pink:"#E07A9B",rose:"#C4566F",coral:"#F2735F",peach:"#F4A582",orange:"#E8762B",nude:"#D9A58A",beige:"#E3C7A6",brown:"#7A4A2E",espresso:"#3E2518",mocha:"#7B5040",chocolate:"#4B2A1A",caramel:"#B5713A",purple:"#7A4A9A",lilac:"#B79AD1",lavender:"#B9A6DA",blue:"#3F72B5",green:"#4F8F5B",mint:"#8FD3B6",yellow:"#E8C33A",black:"#1F1A1D",white:"#F2F2F2",gold:"#C99A3A",silver:"#B8B8B8",ivory:"#F1E6CF",vanilla:"#F0DDB5",honey:"#D49B4A",sand:"#D8B98C",mauve:"#9A5B7A",fig:"#6E3B4E",tan:"#C08A5B",cinnamon:"#9C5A33",apricot:"#F3A86B",fuchsia:"#C2287A",magenta:"#B0257A",maroon:"#6A1B2A",grey:"#8A8A8A",gray:"#8A8A8A"};
 const CW_KEYS=Object.keys(COLOR_WORDS).sort((a,b)=>b.length-a.length);
 const PALETTE=["#B5546B","#8E2F25","#9A5B7A","#D9826B","#A3122F","#C98A6B","#6E3B4E","#E07A9B"];
@@ -3190,9 +3203,10 @@ function buildGroups(){
     g.kind=new Set(g.map(m=>m.shade)).size>1?"shade":"size";
     g.sort((a,b)=>g.kind==="size"?(parseFloat(a.size)||0)-(parseFloat(b.size)||0):num(P(a.id)?.p)-num(P(b.id)?.p));}
 }
-function collapse(list){buildGroups();const seen=new Map(),out=[];
-  for(const x of list){const k=GKEY[x.id]||x.id;if(seen.has(k))continue;seen.set(k,1);
-    const sel=S.sel[k],sp=sel&&P(sel);const pick=(sp&&GKEY[sel]===k&&inShop(sp)?sp:null)||list.filter(y=>GKEY[y.id]===k).sort((a,b)=>hasPic(b)-hasPic(a))[0]||x;out.push(pick)}
+function collapse(list){buildGroups();const seen=new Set(),out=[],by=new Map();
+  for(const y of list){const k=GKEY[y.id];if(k){const a=by.get(k);if(a)a.push(y);else by.set(k,[y])}}
+  for(const x of list){const k=GKEY[x.id]||x.id;if(seen.has(k))continue;seen.add(k);
+    const sel=S.sel[k],sp=sel&&P(sel);const grp=by.get(k);const pick=(sp&&GKEY[sel]===k&&inShop(sp)?sp:null)||(grp&&(grp.find(hasPic)||grp[0]))||x;out.push(pick)}
   return out}
 function variantChips(x,asLinks){
   buildGroups();const g0=GROUPS[GKEY[x.id]];if(!g0||g0.length<2)return "";
@@ -3203,7 +3217,9 @@ function variantChips(x,asLinks){
     return `<div class="vars">${g.map(m=>el(m,"sw","",`style="background:${m.color&&/^#[0-9a-fA-F]{6}$/.test(m.color)?m.color:shadeHex(m.shade)}"`)).join("")}<span class="varname">Shade: ${esc(cur?.shade||"")}</span></div>`}
   return `<div class="vars">${g.map(m=>el(m,"sz",esc(m.size||"Standard"))).join("")}</div>`;
 }
-const imgOf=(x,w)=>x.img&&/^[A-Za-z0-9_-]+$/.test(x.img)?`<img src="/_blob/${x.img}" alt="${esc(x.n)}" loading="lazy">`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+const bsrc=v=>/^https:\/\/[^"<>\s]+$/.test(String(v))?String(v):"/_blob/"+v;
+const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
+const imgOf=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(x.n)}" loading="lazy" decoding="async"${/^https:/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 const tint=x=>`background:${hex(x.col)}66`;
 
 /* ---------- state ---------- */
@@ -3233,7 +3249,7 @@ async function initDb(){
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
     err=>{clearTimeout(timer);S.why="The store database refused the connection ("+(err&&err.code||"unknown")+"). Please refresh the page.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;render()});
   db.collection("coupons").onSnapshot(snap=>{S.coupons=docsToArr(snap)},()=>{});
-  db.doc("config/home").onSnapshot(d=>{S.home=d.exists?(d.data()||{}):{};applyCats();const r=route().name;if(r==="home"||r.startsWith("admin"))render()},()=>{});
+  db.doc("config/home").onSnapshot(d=>{S.home=d.exists?(d.data()||{}):{};applyCats();const r=route().name;if(r!=="product")render()},()=>{});
   db.collection("pages").onSnapshot(snap=>{S.pages=docsToArr(snap);chrome();const r=route().name;if(r==="page"||r.startsWith("admin"))render()},()=>{});
   db.doc("config/store").onSnapshot(d=>{S.settings={...DEFAULT_SETTINGS,...(d.exists?d.data():{})};chrome()},()=>{});
   db.collection("reviews").onSnapshot(snap=>{const r={};snap.docs.forEach(d=>{const items=(d.data()||{}).items||{};for(const pid in items){(r[pid]=r[pid]||[]).push({...items[pid],uid:d.id})}});S.reviews=r;if(route().name==="product")render();else if($("reviewsSec")){const t=document.createElement("div");t.innerHTML=reviewsSection(homeCfg());if(t.firstElementChild)$("reviewsSec").replaceWith(t.firstElementChild)}},()=>{});
@@ -3248,7 +3264,7 @@ async function initDb(){
 }
 
 /* ---------- derived ---------- */
-const P=id=>S.products.find(p=>p.id===id);
+let _pm=null,_pmSrc=null,_pmN=-1;const P=id=>{const L=S.products;if(_pmSrc!==L||_pmN!==L.length){_pmSrc=L;_pmN=L.length;_pm=new Map();for(const p of L)_pm.set(p.id,p)}return _pm.get(id)};
 const brands=()=>[...new Set(shopProducts().map(p=>p.b).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function ratingOf(p){const r=S.reviews[p.id]||[];if(!r.length)return {avg:null,n:0};return {avg:r.reduce((a,b)=>a+num(b.r),0)/r.length,n:r.length}}
 const starStr=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
@@ -4017,7 +4033,7 @@ function catItems(){const sp=shopProducts();
 const ARCH={"Skincare":["#FFE4EC","#FFB8CB","#B8204F"],"Sunscreen":["#FFF3D1","#FFD27A","#9A5A00"],"Makeup":["#FDE2E7","#F5A9BB","#9B1B45"],"Hair care":["#EFE6FB","#C9B2F0","#5B3A96"],
  "Body care":["#E2F4EA","#A9DCC2","#22684A"],"Combo":["#E2EEFA","#AACBEE","#1F5A92"],"Offers":["#4A1530","#8E1E4E","#FFFFFF"]};
 const BENTO=[["#FFE1EA","#FFC2D3"],["#FFEDE6","#FFD3C4"],["#FCE4EE","#F6C4D8"],["#FFF0F3","#FBD0DB"],["#F9E3EA","#EFC0CF"],["#FFE8EE","#F9C7D5"]];
-function catArches(){const items=catItems();if(!items.length)return "";const maxOff=Math.max(0,...shopProducts().map(off)),oi=(S.accI||0)%items.length;
+function catArches(){const all0=catItems(),items=all0.filter(x=>x.c!=="Offers").slice(0,7).concat(all0.filter(x=>x.c==="Offers"));if(!items.length)return "";const maxOff=Math.max(0,...shopProducts().map(off)),oi=(S.accI||0)%items.length;
   return `<section class="s wrap" id="catArch"><div class="archhead"><div><span class="t10eye">${IC.spark} ${SX("cats","eyebrow")}</span><h2>${SX("cats","title")}</h2><p class="cpw-sub">${SX("cats","sub")}</p></div><a class="viewall" href="#shop">All products ${IC.arrow}</a></div>
    <div class="acc">${items.map((x,k)=>{const isOff=x.c==="Offers",all=collapse(x.list),pics=all.slice().sort((a,b)=>off(b)-off(a)).slice(0,3);
      const name=isOff?(lang==="bn"?"অফার":"Offers"):catName(x.c),href=isOff?"#offers":"#cat-"+slug(x.c),from=all.length?Math.min(...all.map(p=>num(p.p))):0;
@@ -4149,9 +4165,18 @@ V.offers=()=>{const H=homeCfg(),pr=H.promo,ps=shopProducts().filter(p=>off(p)>0)
    <div class="ofbar"><div class="chiprow">${cats.map(c=>{const n=collapse(ps.filter(p=>inShop(p)&&tf(p)&&(c==="All"||p.c===c))).length;return `<button type="button" class="ochip soft ${F.cat===c?"on":""}" data-offc="${esc(c)}">${esc(c==="All"?"All categories":catName(c))} <i class="num">${n}</i></button>`}).join("")}</div><span class="ofbar-n"><b class="num">${list.length}</b> deals</span></div>
    ${list.length?`<div class="grid">${list.slice(0,F.n||24).map(card).join("")}</div>${list.length>(F.n||24)?`<div style="text-align:center;margin-top:18px"><button class="btn ghost" type="button" data-offmore="1">Show more deals (${list.length-(F.n||24)} more)</button></div>`:""}`:`<div class="panel"><p class="muted">No deals in this filter right now. Try another.</p></div>`}</div>`};
 
+/* full product details (long description, how to use, ingredients) load only on the product page */
+S.pdesc={};S.pdescBusy={};
+function withDesc(x){const f=x.dk&&S.pdesc[x.dk];
+  if(x.dk&&!f&&!S.pdescBusy[x.dk]&&db&&S.mode==="live"){const k=x.dk;S.pdescBusy[k]=1;db.doc("pdesc/"+k).get().then(d=>{S.pdesc[k]=d.exists?(d.data()||{}):{};const r=route();if(r.name==="product"&&(P(r.arg)||{}).dk===k)refresh()}).catch(()=>{S.pdesc[k]={}})}
+  if(!f)return x;const short=String(x.d||"").replace(/…$/,"").slice(0,60);
+  return {...x,d:f.d&&(!x.d||String(f.d).startsWith(short))?f.d:x.d,use:x.use||f.use||"",ing:f.ing&&(!x.ing||/^Key ingredients:/.test(x.ing))?f.ing:x.ing}}
+function safeHtml(h){const doc=new DOMParser().parseFromString("<div>"+String(h||"")+"</div>","text/html"),OK=new Set(["P","UL","OL","LI","STRONG","B","EM","I","BR","H3","H4","H5","TABLE","THEAD","TBODY","TR","TD","TH","BLOCKQUOTE"]);
+  const walk=n=>{let o="";for(const c of n.childNodes){if(c.nodeType===3)o+=esc(c.nodeValue);else if(c.nodeType===1){const t=c.tagName;if(OK.has(t))o+=t==="BR"?"<br>":`<${t.toLowerCase()}>${walk(c)}</${t.toLowerCase()}>`;else if(!/^(SCRIPT|STYLE|IFRAME|SVG|NOSCRIPT)$/.test(t))o+=walk(c)}}return o};
+  return walk(doc.body.firstChild||doc.body)}
 V.product=id=>{
-  const x=P(id);
-  if(S.pdp.id!==id)S.pdp={id,shade:0,qty:1,tab:"desc",rating:5};
+  let x=P(id);if(x)x=withDesc(x);const full=x&&x.dk?S.pdesc[x.dk]:null;
+  if(S.pdp.id!==id){S.pdp={id,shade:0,qty:1,tab:"desc",rating:5};S.pdLong=false}
   if(!x)return S.mode==="loading"?storeNotice():`<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Product not found</h2><p class="muted">It may have been removed. <a class="link" href="#shop">Browse all products</a></p></div></div>`;
   const pd=S.pdp,stock=num(x.stock),r=ratingOf(x),revs=S.reviews[x.id]||[];
   const shades=Array.isArray(x.shades)?x.shades:[];
@@ -4178,7 +4203,7 @@ V.product=id=>{
   const hi=[["Best for",x.k?(CONCERN_LABEL[x.k]||x.k):"All skin types",CONCERN_ICONS[x.k]||IC.leaf],["Product type",typeOf(x),IC.tag],size?["Size",size,IC.bag]:null,keyIngs[0]?["Key ingredient",cap(keyIngs[0]),IC.spark]:["Origin","Authentic import",IC.shield]].filter(Boolean);
   tabBody.use=`<ol class="pd-steps">${steps.map((st,i)=>`<li><span class="num">${i+1}</span><p>${esc(st)}</p></li>`).join("")}</ol><p class="pd-note">${IC.shield} Patch test on your inner arm 24 hours before first use.</p>`;
   tabBody.ing=`${keyIngs.length?`<div class="pd-ings">${keyIngs.map(g=>`<span>${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>`:""}<p class="pd-txt">${esc(x.ing||"Full ingredient list printed on the pack.")}</p>`;
-  tabBody.desc=`<p class="pd-txt">${esc(x.d||"")}</p><div class="pd-facts"><div><small>Brand</small><b>${esc(x.b)}</b></div><div><small>Category</small><b>${esc(catName(x.c))}</b></div>${x.k?`<div><small>Best for</small><b>${esc(x.k)}</b></div>`:""}<div><small>Pack</small><b>100% authentic, sealed</b></div></div>`;
+  tabBody.desc=`<p class="pd-txt">${esc(x.d||"")}</p><div class="pd-facts"><div><small>Brand</small><b>${esc(x.b)}</b></div><div><small>Category</small><b>${esc(catName(x.c))}</b></div>${x.k?`<div><small>Best for</small><b>${esc(x.k)}</b></div>`:""}<div><small>Pack</small><b>100% authentic, sealed</b></div></div>${full&&full.h?`<div class="pd-long ${S.pdLong?"open":""}"><div class="pd-long-in prose">${safeHtml(full.h)}</div><button type="button" class="pd-more" data-act="pdLong">${S.pdLong?"Show less":"Read full details"} ${IC.chev}</button></div>`:""}`;
   const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");
   return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / <a href="#cat-${slug(x.c)}">${esc(catName(x.c))}</a> / ${esc(x.n)}</div>
   <div class="pd2">
@@ -4186,7 +4211,7 @@ V.product=id=>{
      ${off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
      <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
-    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="/_blob/${esc(g)}" alt=""></button>`).join("")}</div>`:""}
+    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^https:/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
@@ -4587,8 +4612,18 @@ V["admin-quiz"]=()=>{const Q=hd().quiz;const GOALS=QUIZ[1].opts;
   ${saveBar("Save quiz settings")}`)};
 function guessCat(t){t=String(t).toLowerCase();if(/sun ?screen|spf|sun (cream|serum|stick|gel)/.test(t))return "Sunscreen";if(/shampoo|conditioner|hair|scalp/.test(t))return "Hair care";
   if(/lip(stick| tint| gloss)|foundation|cushion|mascara|eyeliner|blush|concealer|palette|tint|powder|primer/.test(t))return "Makeup";if(/body|lotion|shower|hand cream|deodorant/.test(t))return "Body care";if(/set|kit|combo|bundle/.test(t))return "Combo";return CATS.includes("Skincare")?"Skincare":CATS[0]}
+function photoSyncPanel(){const remote=S.products.filter(p=>/^https:/.test(p.img||"")||(p.imgs||[]).some(u=>/^https:/.test(u))).length,Y=S.psync||{};
+  const total=S.products.length,pct=total?Math.round((total-(Y.left??remote))/total*100):100;
+  if(!remote&&!Y.run&&!Y.left)return Y.doneMsg?`<div class="panel psync ok">${IC.check}<div><b>All product photos are on this server.</b><p class="muted">${esc(Y.doneMsg)}</p></div></div>`:"";
+  return `<div class="panel stack psync"><div class="row between"><div><h3 style="margin:0">Copy product photos to this server</h3><p class="muted" style="font-size:14px;margin:4px 0 0"><b>${Y.left??remote}</b> of ${total} products still load their photos from the old website. Copy them here so the shop stays fast and never shows broken pictures. Keep this page open while it runs; you can stop and continue later.</p></div></div>
+   <div class="psync-bar"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0;font-size:13px">${Y.run?`Copying… ${Y.photos||0} photos copied so far${Y.failed?`, ${Y.failed} could not be copied (they keep the old address)`:""}.`:Y.err?`<span class="aierr">${esc(Y.err)}</span>`:`${pct}% done`}</p>
+   <div class="row"><button class="btn" type="button" data-act="${Y.run?"psyncStop":"psyncGo"}">${Y.run?"Pause":(Y.photos?"Continue copying":"Start copying photos")}</button></div></div>`}
+async function photoSync(){const Y=S.psync=S.psync||{};if(Y.run)return;Y.run=true;Y.err="";refresh();
+  try{while(S.psync.run){const r=await obApi("imgsync",{});Y.photos=(Y.photos||0)+r.photos;Y.failed=(Y.failed||0)+r.failed;Y.left=r.left;if(route().name==="admin-import")refresh();if(!r.left||(!r.done&&!r.photos))break}
+    Y.run=false;if(!Y.left)Y.doneMsg=`${Y.photos||0} photos copied.`;toast(Y.left?"Paused":"All photos copied");refresh()}
+  catch(e){Y.run=false;Y.err="Stopped: "+(e.message||"network error")+". Press Continue to try again.";refresh()}}
 V["admin-import"]=()=>{const I=S.imp||(S.imp={url:"",p:null});const P0=I.p;
-  const head=`<div class="panel stack"><h3>Import a product from a link</h3><p class="muted" style="font-size:14px">Paste the link of one product page (Shopify, WooCommerce and most shops work). We read the name, price, description, every photo and the size or colour options, then you check everything and save. Only import from websites that allow you to use their photos and text.</p>
+  const head=photoSyncPanel()+`<div class="panel stack"><h3>Import a product from a link</h3><p class="muted" style="font-size:14px">Paste the link of one product page (Shopify, WooCommerce and most shops work). We read the name, price, description, every photo and the size or colour options, then you check everything and save. Only import from websites that allow you to use their photos and text.</p>
     <form id="impForm" class="row" style="flex-wrap:nowrap;gap:8px"><input class="in" id="impUrl" type="url" required placeholder="https://shop.com/products/..." value="${esc(I.url)}" style="flex:1;min-width:0"><button class="btn" type="submit" ${I.busy?"disabled":""}>${I.busy?"Reading…":"Fetch"}</button></form>
     ${I.err?`<p class="aierr">${esc(I.err)}</p>`:""}</div>`;
   if(!P0)return adminShell("import",head);
@@ -5020,6 +5055,9 @@ document.addEventListener("click",async e=>{
   else if(d.nai!==undefined){S.naI=+d.nai;S.naHold=Date.now();updateNa()}
   else if(d.wrev!==undefined){writeReview(d.wrev||"")}
   else if(d.rw){const tr=$(d.trk||"rwTrack");if(tr){S.rwHold=Date.now();rwStep(tr,+d.rw)}}
+  else if(d.act==="psyncGo"){photoSync()}
+  else if(d.act==="psyncStop"){if(S.psync)S.psync.run=false;refresh()}
+  else if(d.act==="pdLong"){S.pdLong=!S.pdLong;refresh();if(!S.pdLong){const el=document.querySelector(".pd-tabs");if(el)el.scrollIntoView({block:"start"})}}
   else if(d.torev){const el=$("pdReviews");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
   else if(d.rvmx){closeRvm()}
   else if(d.rvmr){S.rvm.r=+d.rvmr;document.querySelectorAll("[data-rvmr]").forEach(b=>{b.classList.toggle("on",+b.dataset.rvmr<=S.rvm.r);b.setAttribute("aria-checked",+b.dataset.rvmr===S.rvm.r)});const l=$("rvmLbl");if(l)l.textContent=RV_LBL[S.rvm.r]}
