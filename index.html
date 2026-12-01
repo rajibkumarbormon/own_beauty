@@ -2822,6 +2822,29 @@ body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
 @media (max-width:760px){.imp-var{grid-template-columns:24px 1fr 1fr;}.imp-var .in:nth-of-type(1){grid-column:2/-1}}
 .pd-thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pd-thumbs button{flex:none;width:66px;height:66px;border-radius:14px;border:0;padding:6px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer}
 .pd-thumbs button.on{box-shadow:inset 0 0 0 2.5px #E5436A}.pd-thumbs img{width:100%;height:100%;object-fit:contain}
+/* buttons: clear hover everywhere, official WhatsApp colour */
+.btn,.pd-add,.pd-now,.pd-wish,.qtybox button,.chatbtn{transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
+.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 10px 20px -12px #A8235Aaa}
+.btn:not(.ghost):not(.soft):not(.chatbtn):not(:disabled):hover{background:#C42F62;border-color:#C42F62;color:#fff}
+.btn.ghost:not(:disabled):hover{background:#E5436A;border-color:#E5436A;color:#fff}
+.btn.soft:not(:disabled):hover{background:#FFD9E4}
+.btn:not(:disabled):active{transform:translateY(0);box-shadow:none}
+.btn:focus-visible,.pd-wish:focus-visible{outline:3px solid #E5436A66;outline-offset:2px}
+.pd-wish:hover{background:#FFE4EC;border-color:#E5436A;transform:translateY(-1px)}
+.qtybox button:hover{background:#FFE4EC;color:#E5436A}
+.btn.chatbtn.wa-c{display:flex;align-items:center;justify-content:center;gap:9px;background:#25D366;border-color:#25D366;color:#fff}
+.btn.chatbtn.wa-c::before{content:"";width:20px;height:20px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.5z'/%3E%3C/svg%3E")}
+.btn.chatbtn.wa-c:not(:disabled):hover{background:#1EBE5B;border-color:#1EBE5B;color:#fff;box-shadow:0 10px 20px -10px #25D366}
+.btn.chatbtn.ms-c{background:#0866FF;border-color:#0866FF;color:#fff}.btn.chatbtn.ms-c:not(:disabled):hover{background:#0656D6;border-color:#0656D6;color:#fff}
+#waBtn{background:#25D366!important;transition:transform .2s,background .2s}#waBtn:hover{background:#1EBE5B!important;transform:translateY(-2px)}
+/* account pages */
+.auth{display:grid;place-items:center;padding:24px 0 40px}.auth-card{width:100%;max-width:430px;padding:28px;border-radius:24px;background:var(--surface);box-shadow:0 24px 50px -30px #A8235A88,inset 0 0 0 1px var(--line);display:grid;gap:12px}
+.auth-logo{height:54px;justify-self:center}.auth-card h1{margin:0;text-align:center;font-family:"Playfair Display",serif;font-size:28px}.auth-card>p{margin:0;text-align:center;font-size:14px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:#FFF0F4}.auth-tabs button{border:0;background:none;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:#7A5363;cursor:pointer}.auth-tabs button.on{background:#fff;color:#A8235A;box-shadow:0 4px 10px -6px #A8235A88}
+.auth-card .btn{justify-content:center;width:100%}.auth-card .link{justify-self:center;font-size:14px}
+.acc-head{display:flex;align-items:center;gap:14px;margin:18px 0 20px}.acc-av{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#E5436A,#A8235A);color:#fff;font-weight:800;font-size:22px}.acc-av.sm{width:38px;height:38px;font-size:15px}
+.ulist{display:grid;gap:8px}.urow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.urow.off{opacity:.6}.urow-t{flex:1;min-width:0;display:grid}.urow-t small{color:var(--muted);font-size:12.5px}
+@media (max-width:760px){.urow{flex-wrap:wrap}.urow>.row{width:100%;justify-content:flex-end}}
 </style>
 
 <div class="promobar"><div class="wrap">
@@ -2891,7 +2914,7 @@ body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
   <a href="#account" data-tab-r="account"><i class="si" data-ic="user"></i><span>Account</span></a>
 </nav>
 
-<script src="ob-runtime.js?v=6b6f348"></script>
+<script src="ob-runtime.js?v=acct1"></script>
 <script>
 /* ---------- data ---------- */
 const BASE_CATS=["Skincare","Sunscreen","Makeup","Hair care","Body care","Combo"];const CATS=BASE_CATS.slice();let CAT_CFG={};
@@ -2900,7 +2923,7 @@ function applyCats(){const H=normHome(S.home);CAT_CFG={};H.cats.forEach(x=>{CAT_
 const CONCERNS=[["Acne","AC","#DDEFF0","#2E8A8F"],["Dark spots","DS","#FFE3C7","#B5600F"],["Dry skin","DR","#E3EDE6","#3F6E5C"],["Oily skin","OS","#FFE9B8","#A06A10"],["Hair fall","HF","#F3E2C9","#6B3D1E"],["Sensitive","SN","#F1ECF5","#6D4C9A"]];
 const STATUSES=["Pending","Confirmed","Shipped","Delivered","Cancelled"];
 const DISTRICTS={inside:["Dhaka City"],sub:["Gazipur","Narayanganj","Savar","Keraniganj","Tongi"],outside:["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dinajpur","Faridpur","Feni","Gaibandha","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"]};
-const DEFAULT_SETTINGS={hotline:"09600-000000",whatsapp:"8801700000000",email:"hello@ownbeauty.com.bd",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,freeOver:2000,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty! I want to order:",announcement:"Free delivery on orders over ৳2,000 · Cash on Delivery all over Bangladesh"};
+const DEFAULT_SETTINGS={hotline:"01934-237130",whatsapp:"8801934237130",email:"ownbeautybd@gmail.com",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,freeOver:2000,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"instagram.com/ownbeauty.com.bd",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty! I want to order:",announcement:"Free delivery on orders over ৳2,000 · Cash on Delivery all over Bangladesh"};
 const DEMO=[
  {id:"p1",n:"Rice Water Brightening Cleanser 150ml",b:"Seoul Dew",c:"Skincare",k:"Dark spots",p:950,o:1250,stock:40,col:"#F4E3C3",cap:"#B8862E",sh:"tube",flash:true,sold:212,d:"A low-pH gel cleanser with fermented rice water that lifts sunscreen and dust without leaving skin tight.",use:"Massage onto damp skin morning and night, then rinse.",ing:"Rice water, glycerin, niacinamide, centella extract."},
  {id:"p2",n:"Niacinamide 10% + Zinc Serum 30ml",b:"Lab Pure",c:"Skincare",k:"Acne",p:780,o:990,stock:55,col:"#E5EEF2",cap:"#3F6E80",sh:"dropper",flash:true,sold:540,d:"Controls oil, calms breakouts and visibly reduces large pores.",use:"Apply 3–4 drops after cleansing, before moisturiser.",ing:"Niacinamide 10%, zinc PCA 1%, hyaluronic acid."},
@@ -3037,6 +3060,8 @@ async function initDb(){
   if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
+  try{S.user=userApi?.info?await userApi.info():(await obApi("me")).user||null}catch(e){S.user=null}
+  if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
     err=>{clearTimeout(timer);S.why="The store database refused the connection ("+(err&&err.code||"unknown")+"). Please refresh the page.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;render()});
@@ -3122,6 +3147,7 @@ function chrome(){
   document.querySelectorAll(".themebtn").forEach(b=>{b.innerHTML=(isDark()?IC.sun:IC.moon)+`<span>${isDark()?"Light":"Dark"}</span>`});
   document.querySelectorAll("#tabbar [data-tab-r]").forEach(a=>a.classList.toggle("on",a.dataset.tabR===r.name||(a.dataset.tabR==="shop"&&["cat","brand","type","bestsellers","new"].includes(r.name))));
   document.body.classList.toggle("admin-mode",r.name.startsWith("admin")&&!!S.admin);
+  const ha=document.querySelector('header.site a.hi[href="#account"] span');if(ha)ha.textContent=S.user?(S.user.name||"Account").split(" ")[0]:(lang==="bn"?"লগইন":"Log in");
   updateCounts();
 }
 function updateCounts(){const c=S.cart.reduce((a,l)=>a+l.q,0);$("cartCount").textContent=c;$("tabCartCount").textContent=c;$("tabCartCount").hidden=!c;$("wishCount").textContent=S.wish.length}
@@ -3916,11 +3942,11 @@ V.product=id=>{
     use:`<div class="prose"><p>${esc(x.use||"Follow the instructions on the pack.")}</p><p class="muted">Patch test on your inner arm 24 hours before first use.</p></div>`,
     ing:`<div class="prose"><p>${esc(x.ing||"Full ingredient list printed on the pack.")}</p></div>`,
     rev:`<div class="stack">${revs.length?revs.map(v=>`<div class="rv"><span class="stars">${starStr(num(v.r))}</span><b>${esc(v.name||"Customer")}</b><p>${esc(v.t)}</p><small class="muted">${dateStr(v.date)}</small></div>`).join(""):`<p class="muted">No reviews yet. Be the first to review this product.</p>`}
-      ${S.mode==="live"&&S.uid&&S.canWrite?`<form class="panel stack" id="reviewForm" style="max-width:520px"><h3>${myRev?"Edit your review":"Write a review"}</h3>
+      ${S.mode==="live"&&S.user?`<form class="panel stack" id="reviewForm" style="max-width:520px"><h3>${myRev?"Edit your review":"Write a review"}</h3>
         <div class="rating-in" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(i=>`<button type="button" data-rate="${i}" class="${i<=pd.rating?"on":""}" aria-label="${i} stars">★</button>`).join("")}</div>
-        <label class="f">Your name<input class="in" id="rvName" required maxlength="40" value="${esc(myRev?.name||S.profile.name||"")}"></label>
+        <label class="f">Your name<input class="in" id="rvName" required maxlength="40" value="${esc(myRev?.name||S.user?.name||S.profile.name||"")}"></label>
         <label class="f">Review<textarea class="in" id="rvText" required rows="3" maxlength="600">${esc(myRev?.t||"")}</textarea></label>
-        <button class="btn" type="submit">Post review</button></form>`:`<p class="muted">Reviews are closed right now.</p>`}</div>`
+        <button class="btn" type="submit">Post review</button></form>`:`<div class="panel stack" style="max-width:520px"><b>Want to write a review?</b><p class="muted" style="margin:0">Please log in with your mobile number first. It only takes a moment and keeps reviews real.</p><a class="btn" href="#account" style="justify-self:start">Log in or create account</a></div>`}</div>`
   };
   const km=String(x.ing||"").match(/Key ingredients:\s*([^.]+)/),seen=new Set();
   const keyIngs=(km?km[1].split(",").map(v=>v.trim().replace(/\s*\(.*?\)/g,"")).filter(v=>{const k=v.toLowerCase();if(!v||seen.has(k))return false;seen.add(k);return true}):[]).slice(0,5);
@@ -4055,18 +4081,37 @@ V.track=()=>`<div class="wrap" style="max-width:720px"><h1 class="pagetitle">${t
    <button class="btn" type="submit">Track</button></form><div id="trackOut" style="margin-top:16px"></div>
   ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>orderCard(o)).join("")}</div>`:""}</div>`;
 
+function authBox(){const m=S.authMode||"login";
+  return `<div class="auth"><div class="auth-card"><img src="logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
+   <div class="auth-tabs" role="tablist"><button type="button" class="${m==="login"?"on":""}" data-auth="login">Log in</button><button type="button" class="${m==="register"?"on":""}" data-auth="register">Create account</button></div>
+   ${S.authErr?`<p class="aierr">${esc(S.authErr)}</p>`:""}
+   ${m==="login"?`<form class="stack" id="loginForm"><label class="f">Mobile number or email<input class="in" id="lgId" required autocomplete="username" placeholder="01XXXXXXXXX"></label>
+     <label class="f">Password<input class="in" id="lgPw" type="password" required autocomplete="current-password"></label>
+     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Log in"}</button><a class="link" href="reset.php">Forgot password?</a></form>`
+   :`<form class="stack" id="registerForm"><label class="f">Your name<input class="in" id="rgName" required maxlength="80" autocomplete="name"></label>
+     <label class="f">Mobile number<input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+     <label class="f">Email <span class="h">optional, needed to reset a forgotten password</span><input class="in" id="rgEmail" type="email" autocomplete="email"></label>
+     <label class="f">Password <span class="h">at least 6 characters</span><input class="in" id="rgPw" type="password" required minlength="6" autocomplete="new-password"></label>
+     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Create account"}</button></form>`}
+  </div></div>`}
 V.account=()=>{
-  const pf=S.profile,orders=allMine();
-  return `<div class="wrap"><h1 class="pagetitle">My account</h1><div class="cartgrid">
-   <div class="stack"><h3>Order history</h3>${orders.length?orders.map(o=>orderCard(o,true)).join(""):`<div class="panel"><p class="muted">No orders yet.</p><p style="margin-top:10px"><a class="btn" href="#shop">${t("shopNow")}</a></p></div>`}</div>
-   <form class="panel stack" id="profileForm"><h3>Saved details</h3><p class="muted" style="font-size:14px">Used to fill checkout faster. Saved on this device.</p>
-    <label class="f">Name<input class="in" id="pfName" value="${esc(pf.name||"")}"></label>
-    <label class="f">Mobile<input class="in" id="pfPhone" inputmode="tel" value="${esc(pf.phone||"")}"></label>
-    <label class="f">Email<input class="in" id="pfEmail" type="email" value="${esc(pf.email||"")}"></label>
-    <label class="f">Address<textarea class="in" id="pfAddr" rows="2">${esc(pf.addr||"")}</textarea></label>
-    <button class="btn" type="submit">Save details</button>
-    <a class="link" href="#wishlist">♡ My wishlist (${S.wish.length})</a></form></div></div>`;
+  if(!S.user)return `<div class="wrap">${authBox()}</div>`;
+  const u=S.user,orders=allMine();
+  return `<div class="wrap"><div class="acc-head"><span class="acc-av">${esc((u.name||"?").charAt(0).toUpperCase())}</span><div><h1 class="pagetitle" style="margin:0">Hi, ${esc(u.name||"there")}</h1><p class="muted" style="margin:2px 0 0">${esc(u.phone||u.email||"")}</p></div>
+   <button type="button" class="btn ghost sm" data-act="logout" style="margin-left:auto">Log out</button></div>
+   <div class="cartgrid"><div class="stack"><h3>Order history</h3>${orders.length?orders.map(o=>orderCard(o,true)).join(""):`<div class="panel"><p class="muted">No orders yet.</p><p style="margin-top:10px"><a class="btn" href="#shop">${t("shopNow")}</a></p></div>`}</div>
+   <div class="stack"><form class="panel stack" id="accForm"><h3>My details</h3>
+    <label class="f">Name<input class="in" id="acName" required value="${esc(u.name||"")}"></label>
+    <label class="f">Mobile number<input class="in" value="${esc(u.phone||"")}" disabled></label>
+    <label class="f">Email <span class="h">for password resets</span><input class="in" id="acEmail" type="email" value="${esc(u.email||"")}"></label>
+    <details><summary class="link">Change password</summary><div class="stack" style="margin-top:10px"><label class="f">Current password<input class="in" id="acPw" type="password" autocomplete="current-password"></label><label class="f">New password<input class="in" id="acPw2" type="password" autocomplete="new-password"></label></div></details>
+    <button class="btn" type="submit">Save</button></form>
+    <form class="panel stack" id="profileForm"><h3>Delivery address</h3><p class="muted" style="font-size:14px">Used to fill checkout faster.</p>
+    <label class="f">Address<textarea class="in" id="pfAddr" rows="2">${esc(S.profile.addr||"")}</textarea></label>
+    <input type="hidden" id="pfName" value="${esc(u.name||"")}"><input type="hidden" id="pfPhone" value="${esc(u.phone||"")}"><input type="hidden" id="pfEmail" value="${esc(u.email||"")}">
+    <button class="btn ghost" type="submit">Save address</button><a class="link" href="#wishlist">♡ My wishlist (${S.wish.length})</a></form></div></div></div>`;
 };
+async function authCall(a,body){S.authErr="";S.authBusy=true;refresh();try{await obApi(a,body);location.reload()}catch(e){S.authErr=e.message;S.authBusy=false;refresh()}}
 V.wishlist=()=>{const list=S.wish.map(P).filter(Boolean);
   return `<div class="wrap"><h1 class="pagetitle">${t("wishlist")}</h1>${list.length?gridHtml(list):`<div class="panel"><p class="muted">Tap ♡ on any product to save it here.</p></div>`}</div>`};
 
@@ -4089,7 +4134,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
 /* ---------- admin ---------- */
 const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
- ["Customers",[["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"]]]];
+ ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
@@ -4107,7 +4152,7 @@ function adminShell(tab,body){
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
 const ADM_IC={dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
- products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
+ products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
 function IC_(d){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -4291,6 +4336,24 @@ async function impSave(){const I=S.imp,p=I.p;if(!p||I.busy)return;if(!p.name.tri
     else{const x=vars[0];const id=mk();await db.doc("products/"+id).set({...base,n:p.name.trim()+(x&&x.label?` (${x.label})`:""),p:num(x?x.price:p.price),o:num(x?x.old:p.old)||num(x?x.price:p.price),img:(x&&ids[x.img])||gallery[0]||""})}
     toast(`Saved ${Math.max(1,vars.length)} product${vars.length>1?"s":""} with ${gallery.length} photo${gallery.length===1?"":"s"}`);S.imp={url:"",p:null};go("admin-products")}
   catch(e){toast("Couldn't save: "+(e.message||""));I.busy="";refresh()}}
+async function loadUsers(){try{const r=await obApi("users",{});S.users=r.users;S.usersMe=r.me}catch(e){S.users=[];toast(e.message)}if(route().name==="admin-users")refresh()}
+V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div class="panel"><p class="muted">Loading…</p></div>`)}
+  const U=S.users,staff=U.filter(u=>u.role!=="customer"),cust=U.filter(u=>u.role==="customer"),me=U.find(u=>u.id===S.usersMe),q=(S.uq||"").toLowerCase();
+  const list=cust.filter(u=>!q||[u.name,u.phone,u.email].join(" ").toLowerCase().includes(q));
+  const row=u=>`<div class="urow ${u.active?"":"off"}"><span class="acc-av sm">${esc((u.name||"?").charAt(0).toUpperCase())}</span><div class="urow-t"><b>${esc(u.name||"—")}${u.role==="owner"?` <span class="tag">Owner</span>`:u.role==="admin"?` <span class="tag new">Admin</span>`:""}${u.active?"":` <span class="tag out">Turned off</span>`}</b><small>${esc([u.phone,u.email||(u.role!=="customer"?"no email yet":"")].filter(Boolean).join(" · "))} · joined ${dateStr(u.created)}</small></div>
+    ${u.role==="owner"||u.id===S.usersMe?"":`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn ghost sm" type="button" data-upass="${u.id}">Set password</button><button class="btn ghost sm" type="button" data-uact="${u.id}:${u.active?0:1}">${u.active?"Turn off":"Turn on"}</button><button class="rm" type="button" data-udel="${u.id}">Delete</button></div>`}</div>`;
+  return adminShell("users",`
+   ${me?`<form class="panel stack" id="accForm"><h3>My account</h3>${!me.email?`<p class="notice warn" style="margin:0">Please add your email address. You will log in with it, and it is needed to reset your password.</p>`:""}
+    <div class="grid2"><label class="f">Name<input class="in" id="acName" required value="${esc(me.name||"")}"></label><label class="f">Email <span class="h">you log in with this</span><input class="in" id="acEmail" type="email" required value="${esc(me.email||"")}"></label></div>
+    <div class="grid2"><label class="f">Current password <span class="h">only to change it</span><input class="in" id="acPw" type="password" autocomplete="current-password"></label><label class="f">New password <span class="h">10+ characters</span><input class="in" id="acPw2" type="password" autocomplete="new-password"></label></div>
+    <button class="btn" type="submit" style="justify-self:start">Save my account</button></form>`:""}
+   <div class="panel stack"><h3>Admins (${staff.length})</h3><p class="muted" style="font-size:14px;margin:0">Admins can manage products, orders and settings. Each admin logs in at <b>/login.php</b> with their own email.</p>
+    <div class="ulist">${staff.map(row).join("")}</div>
+    <details ${staff.length<2?"open":""}><summary class="btn soft sm" style="display:inline-flex">+ Add an admin</summary>
+     <form class="stack" id="admAddForm" style="margin-top:12px"><div class="grid2"><label class="f">Name<input class="in" id="auName" required maxlength="80"></label><label class="f">Email <span class="h">must be valid, they log in with it</span><input class="in" id="auEmail" type="email" required></label></div>
+     <label class="f">Password <span class="h">10+ characters. Tell it to them; they can change it.</span><input class="in" id="auPw" type="text" required minlength="10" autocomplete="off"></label><button class="btn" type="submit" style="justify-self:start">Add admin</button></form></details></div>
+   <div class="panel stack"><div class="row between"><h3 style="margin:0">Customers (${cust.length})</h3><input class="in" style="max-width:260px" placeholder="Search name or mobile" value="${esc(S.uq||"")}" data-uq="1" aria-label="Search customers"></div>
+    <div class="ulist">${list.slice(0,200).map(row).join("")||`<p class="muted">No customer accounts yet.</p>`}</div></div>`)};
 V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p.c]=(cnt[p.c]||0)+1});
   return adminShell("categories",`<div class="panel stack"><h3>Categories</h3><p class="muted" style="font-size:14px">Add, rename, hide, reorder or remove categories, and choose the picture used in "Shop by category". The order here is the order on the home page and in the menu. Put products in a category from Products → Edit → Category.</p>
     <div class="row"><input class="in" id="cat_new" maxlength="40" placeholder="New category name, e.g. Fragrance" style="flex:1;min-width:200px"><button class="btn" type="button" data-act="catAdd">+ Add category</button></div></div>
@@ -4560,6 +4623,11 @@ document.addEventListener("click",async e=>{
   else if(d.act==="admNav"){S.admNav=!S.admNav;document.querySelector(".adm-side")?.classList.toggle("open",S.admNav);const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=!S.admNav}
   else if(d.act==="lang"){$("langBtn").click()}
   else if(d.pgi!==undefined){S.pdp.gi=+d.pgi;const y=scrollY;render();scrollTo(0,y)}
+  else if(d.auth){S.authMode=d.auth;S.authErr="";refresh()}
+  else if(d.act==="logout"){try{await obApi("logout",{})}catch(e){}location.href="./#home";location.reload()}
+  else if(d.udel){if(!confirm("Delete this account? This can't be undone."))return;try{await obApi("userdel",{id:+d.udel});toast("Deleted");loadUsers()}catch(e){toast(e.message)}}
+  else if(d.uact){const [id,on]=d.uact.split(":");try{await obApi("useractive",{id:+id,active:on==="1"});loadUsers()}catch(e){toast(e.message)}}
+  else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
   else if(d.act==="impSave"){impSave()}
   else if(d.act==="impClear"){S.imp={url:"",p:null};refresh()}
   else if(d.act==="catAdd"){const v=($("cat_new").value||"").trim().slice(0,40);if(!v){toast("Type a category name first");return}const C=hd().cats;if(C.some(x=>x.id.toLowerCase()===v.toLowerCase())){toast("That category already exists");return}C.push({id:v,name:"",on:true,img:""});refresh();toast("Added. Remember to save.")}
@@ -4676,6 +4744,7 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;
   if(d.hd)setPath(hd(),d.hd,el.value);
   if(d.imp&&el.type!=="checkbox")setPath(S.imp,d.imp,el.value);
+  if(d.uq){S.uq=el.value;clearTimeout(S._uqT);S._uqT=setTimeout(()=>{const y=scrollY;refresh();scrollTo(0,y);const n=document.querySelector("[data-uq]");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)}
   else if(d.pd&&S.pd)S.pd[d.pd]=el.value;
   else if(d.pkq){S.pq[d.pkq]=el.value;const box=document.getElementById("pkres-"+d.pkq);if(box)box.innerHTML=pkResults(d.pkq)}
 });
@@ -4697,6 +4766,10 @@ document.addEventListener("submit",async e=>{
     $("trackOut").innerHTML=o?orderCard(o,true):`<div class="panel"><p><b>We couldn't find that order.</b></p><p class="muted">Check the order number and phone, or call ${esc(S.settings.hotline)}. You can track orders placed from this account.</p></div>`}
   else if(f.id==="profileForm"){S.profile={...S.profile,name:$("pfName").value.trim(),phone:$("pfPhone").value.trim(),email:$("pfEmail").value.trim(),addr:$("pfAddr").value.trim()};store("profile",S.profile);toast("Details saved")}
   else if(f.id==="reviewForm")postReview();
+  else if(f.id==="loginForm")authCall("login",{id:$("lgId").value.trim(),password:$("lgPw").value});
+  else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value});
+  else if(f.id==="accForm"){try{const r=await obApi("profile",{name:$("acName").value.trim(),email:$("acEmail").value.trim(),password:$("acPw").value,newPassword:$("acPw2").value});S.user=r.user;S.users=null;toast("Saved");refresh()}catch(e){toast(e.message)}}
+  else if(f.id==="admAddForm"){try{await obApi("useradd",{name:$("auName").value.trim(),email:$("auEmail").value.trim(),password:$("auPw").value});toast("Admin added");f.reset();loadUsers()}catch(e){toast(e.message)}}
   else if(f.id==="contactForm")sendMessage({name:$("ctName").value.trim(),phone:$("ctPhone").value.trim(),text:$("ctMsg").value.trim()},f);
   else if(f.id==="newsForm")sendMessage({name:"Newsletter sign-up",phone:$("newsPhone").value.trim(),text:"Wants offer updates."},f);
   else if(f.id==="impForm"){impFetch($("impUrl").value.trim())}

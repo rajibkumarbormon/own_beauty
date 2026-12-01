@@ -2,21 +2,22 @@
 // Own Beauty — admin login / logout.
 define('OB', 1);
 require __DIR__ . '/lib.php';
+ob_schema();
 ob_session();
-if (isset($_GET['logout'])) { $_SESSION = []; session_destroy(); header('Location: ./'); exit; }
+if (isset($_GET['logout'])) { ob_sign_out(); header('Location: ./'); exit; }
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $_SESSION['tries'] = ($_SESSION['tries'] ?? 0) + 1;
-  if ($_SESSION['tries'] > 8) { sleep(3); }
-  $u = ob_meta_get('admin_user'); $h = ob_meta_get('admin_hash');
-  if ($u && $h && hash_equals($u, (string)($_POST['user'] ?? '')) && password_verify((string)($_POST['pass'] ?? ''), $h)) {
-    session_regenerate_id(true); $_SESSION['ob_admin'] = 1; $_SESSION['tries'] = 0;
-    header('Location: ./#admin-dashboard'); exit;
+  if (ob_rate_hit('adminlogin' . ob_ip(), 10, 900)) { $err = 'Too many tries. Please wait 15 minutes.'; }
+  else {
+    $id = trim((string)($_POST['user'] ?? '')); $pw = (string)($_POST['pass'] ?? '');
+    $u = ob_user_by('email', strtolower($id)) ?: ob_user_by('username', $id);
+    if ($u && ob_is_staff($u) && $u['active'] && password_verify($pw, $u['pass'])) { ob_sign_in($u); header('Location: ./#admin-dashboard'); exit; }
+    sleep(1); $err = 'Wrong email or password.';
   }
-  sleep(1); $err = 'Wrong username or password.';
 }
 if (ob_is_admin()) { header('Location: ./#admin-dashboard'); exit; }
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Own Beauty admin login</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;background:#FFF5F8;color:#2B1824;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}form{background:#fff;padding:28px;border-radius:20px;box-shadow:0 20px 40px -24px #A8235A88;max-width:380px;width:100%}h1{margin:0 0 8px;font-size:24px;color:#A8235A}label{display:block;margin:12px 0 4px;font-weight:600}input{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #EEDFE6;border-radius:10px;font:inherit}button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;background:#E5436A;color:#fff;font:inherit;font-weight:700;cursor:pointer}.err{color:#B42318;background:#FEF3F2;padding:10px;border-radius:10px}</style></head><body>
-<form method="post"><h1>Own Beauty admin</h1><?php if ($err): ?><p class="err"><?= $err ?></p><?php endif; ?>
-<label>Username</label><input name="user" required autocomplete="username"><label>Password</label><input name="pass" type="password" required autocomplete="current-password"><button type="submit">Log in</button></form></body></html>
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Own Beauty admin login</title>
+<style>body{font:16px/1.5 Poppins,system-ui,sans-serif;background:#FFF5F8;color:#2B1824;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}form{background:#fff;padding:30px;border-radius:22px;box-shadow:0 20px 40px -24px #A8235A88;max-width:390px;width:100%}img{height:56px;display:block;margin:0 auto 6px}h1{margin:0 0 4px;font-size:22px;text-align:center}p.s{margin:0 0 14px;text-align:center;color:#7A6571;font-size:14px}label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #EEDFE6;border-radius:12px;font:inherit}input:focus{outline:2px solid #E5436A55;border-color:#E5436A}button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#E5436A;color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:background .2s}button:hover{background:#C42F62}.err{color:#B42318;background:#FEF3F2;padding:10px;border-radius:10px;font-size:14px}.l{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}a{color:#A8235A}</style></head><body>
+<form method="post"><img src="logo.png" alt="Own Beauty"><h1>Admin login</h1><p class="s">For the shop owner and staff</p><?php if ($err): ?><p class="err"><?= htmlspecialchars($err) ?></p><?php endif; ?>
+<label for="u">Email</label><input id="u" name="user" required autocomplete="username" value="<?= htmlspecialchars($_POST['user'] ?? '') ?>"><label for="p">Password</label><input id="p" name="pass" type="password" required autocomplete="current-password"><button type="submit">Log in</button>
+<div class="l"><a href="reset.php">Forgot password?</a><a href="./">← Back to shop</a></div></form></body></html>

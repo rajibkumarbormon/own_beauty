@@ -25,11 +25,99 @@ try {
     http_response_code(404); exit;
   }
 
-  $uid = ob_uid();
+  ob_schema();
+  $visitor = ob_uid();
+  $me = ob_current_user();
+  $uid = $me ? 'u_' . $me['id'] : $visitor;
   $admin = ob_is_admin();
-  session_write_close();
+  $in = ($_SERVER['REQUEST_METHOD'] === 'POST') ? (json_decode(file_get_contents('php://input'), true) ?: []) : [];
+  $post = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_X_OB'] ?? '') === '1';
+  $str = fn($k, $n = 200) => mb_substr(trim((string)($in[$k] ?? '')), 0, $n);
 
-  if ($a === 'me') ob_json(['uid' => $uid, 'admin' => $admin]);
+  if ($a === 'me') ob_json(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me)]);
+
+  // ---- customer accounts ----
+  if (in_array($a, ['register', 'login', 'logout', 'profile', 'forgot'], true)) {
+    if (!$post) ob_json(['error' => 'bad request'], 400);
+    if ($a === 'logout') { ob_sign_out(); ob_json(['ok' => true]); }
+    if ($a === 'register') {
+      if (ob_rate_hit('reg' . ob_ip(), 10, 3600)) ob_json(['error' => 'Too many tries. Please wait a while.'], 429);
+      $name = $str('name', 80); $phone = ob_norm_phone($str('phone', 30)); $email = strtolower($str('email', 190)); $pw = (string)($in['password'] ?? '');
+      if ($name === '') ob_json(['error' => 'Please write your name.'], 422);
+      if (!$phone) ob_json(['error' => 'Please give a valid Bangladeshi mobile number, like 01712345678.'], 422);
+      if ($email !== '' && !ob_valid_email($email)) ob_json(['error' => 'That email address does not look right.'], 422);
+      if (strlen($pw) < 6) ob_json(['error' => 'Password needs at least 6 characters.'], 422);
+      if (ob_user_by('phone', $phone)) ob_json(['error' => 'An account with this mobile number already exists. Please log in.'], 409);
+      if ($email !== '' && ob_user_by('email', $email)) ob_json(['error' => 'An account with this email already exists. Please log in.'], 409);
+      ob_pdo()->prepare('INSERT INTO ob_users (role,name,email,phone,pass,created) VALUES (?,?,?,?,?,?)')->execute(['customer', $name, $email ?: null, $phone, password_hash($pw, PASSWORD_DEFAULT), ob_now()]);
+      $u = ob_user_by('phone', $phone); ob_merge_visitor($visitor, $u); ob_sign_in($u);
+      ob_json(['ok' => true, 'user' => ob_public_user($u)]);
+    }
+    if ($a === 'login') {
+      if (ob_rate_hit('login' . ob_ip(), 15, 900)) ob_json(['error' => 'Too many tries. Please wait 15 minutes.'], 429);
+      $id = $str('id', 190); $pw = (string)($in['password'] ?? '');
+      $u = ($p = ob_norm_phone($id)) ? ob_user_by('phone', $p) : (ob_user_by('email', strtolower($id)) ?: ob_user_by('username', $id));
+      if (!$u || !password_verify($pw, $u['pass'])) { sleep(1); ob_json(['error' => 'Wrong mobile number or password.'], 401); }
+      if (!$u['active']) ob_json(['error' => 'This account is turned off. Please contact us.'], 403);
+      ob_merge_visitor($visitor, $u); ob_sign_in($u);
+      ob_json(['ok' => true, 'user' => ob_public_user($u)]);
+    }
+    if ($a === 'forgot') {
+      if (ob_rate_hit('forgot' . ob_ip(), 5, 3600)) ob_json(['error' => 'Too many tries. Please wait a while.'], 429);
+      $id = $str('id', 190);
+      $u = ($p = ob_norm_phone($id)) ? ob_user_by('phone', $p) : ob_user_by('email', strtolower($id));
+      if ($u && $u['email'] && $u['active']) ob_send_reset($u);
+      ob_json(['ok' => true, 'hasEmail' => (bool)($u && $u['email'])]);
+    }
+    if ($a === 'profile') {
+      if (!$me) ob_json(['error' => 'Please log in.'], 401);
+      $name = $str('name', 80); $email = strtolower($str('email', 190));
+      if ($name === '') ob_json(['error' => 'Please write your name.'], 422);
+      if ($email !== '' && !ob_valid_email($email)) ob_json(['error' => 'That email address does not look right.'], 422);
+      if (ob_is_staff($me) && $email === '') ob_json(['error' => 'Admins need a valid email address.'], 422);
+      if ($email !== '' && ($o = ob_user_by('email', $email)) && (int)$o['id'] !== (int)$me['id']) ob_json(['error' => 'Another account already uses this email.'], 409);
+      $new = (string)($in['newPassword'] ?? '');
+      if ($new !== '') {
+        if (!password_verify((string)($in['password'] ?? ''), $me['pass'])) ob_json(['error' => 'Your current password is not right.'], 401);
+        if (strlen($new) < (ob_is_staff($me) ? 10 : 6)) ob_json(['error' => 'The new password is too short.'], 422);
+      }
+      ob_pdo()->prepare('UPDATE ob_users SET name=?, email=? WHERE id=?')->execute([$name, $email ?: null, $me['id']]);
+      if ($new !== '') { ob_set_password((int)$me['id'], $new); ob_sign_in(ob_user((int)$me['id'])); }
+      ob_json(['ok' => true, 'user' => ob_public_user(ob_user((int)$me['id']))]);
+    }
+  }
+
+  // ---- admin: manage admins and customers ----
+  if (in_array($a, ['users', 'useradd', 'userdel', 'userpass', 'useractive'], true)) {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if ($a === 'users') {
+      $rows = ob_pdo()->query("SELECT * FROM ob_users ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, id DESC")->fetchAll();
+      ob_json(['users' => array_map('ob_public_user', $rows), 'me' => $me ? (int)$me['id'] : 0]);
+    }
+    if (!$post) ob_json(['error' => 'bad request'], 400);
+    if ($a === 'useradd') {
+      $name = $str('name', 80); $email = strtolower($str('email', 190)); $pw = (string)($in['password'] ?? '');
+      if ($name === '') ob_json(['error' => 'Write the admin\'s name.'], 422);
+      if (!ob_valid_email($email)) ob_json(['error' => 'A valid email address is needed for every admin.'], 422);
+      if (strlen($pw) < 10) ob_json(['error' => 'Admin passwords need at least 10 characters.'], 422);
+      if (ob_user_by('email', $email)) ob_json(['error' => 'This email already has an account.'], 409);
+      ob_pdo()->prepare('INSERT INTO ob_users (role,name,email,pass,created) VALUES (?,?,?,?,?)')->execute(['admin', $name, $email, password_hash($pw, PASSWORD_DEFAULT), ob_now()]);
+      ob_mail($email, 'You are now an Own Beauty admin', "Hello $name,\n\nYou were added as an admin of the Own Beauty shop.\nLog in here with this email address: " . rtrim(SITE_URL, '/') . "/login.php\n\nThe password was set by the person who added you. You can change it after logging in (Admin → Users → My account).\n\nOwn Beauty");
+      ob_json(['ok' => true]);
+    }
+    $t = ob_user((int)($in['id'] ?? 0));
+    if (!$t) ob_json(['error' => 'Account not found.'], 404);
+    if ($t['role'] === 'owner') ob_json(['error' => 'The shop owner account cannot be changed here.'], 403);
+    if ($me && (int)$t['id'] === (int)$me['id']) ob_json(['error' => 'Use My account to change your own login.'], 403);
+    if ($a === 'userdel') { ob_pdo()->prepare('DELETE FROM ob_users WHERE id=?')->execute([$t['id']]); ob_json(['ok' => true]); }
+    if ($a === 'useractive') { ob_pdo()->prepare('UPDATE ob_users SET active=? WHERE id=?')->execute([empty($in['active']) ? 0 : 1, $t['id']]); ob_json(['ok' => true]); }
+    if ($a === 'userpass') {
+      $pw = (string)($in['password'] ?? '');
+      if (strlen($pw) < (ob_is_staff($t) ? 10 : 6)) ob_json(['error' => 'That password is too short.'], 422);
+      ob_set_password((int)$t['id'], $pw); ob_json(['ok' => true]);
+    }
+  }
+  session_write_close();
 
   if ($a === 'col') {
     $c = $_GET['c'] ?? '';
@@ -56,6 +144,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     [$c, $id] = ob_path($_GET['p'] ?? '');
     $mine = in_array($c, OB_SELF_WRITE, true) && $id === $uid;
+    if ($c === 'reviews' && !$admin && !$me) ob_json(['error' => 'Please log in to write a review.'], 401);
     if (!$admin && !$mine) ob_json(['error' => 'permission-denied'], 403);
     if ($a === 'delete') { ob_del($c, $id); ob_json(['ok' => true]); }
     $raw = file_get_contents('php://input', false, null, 0, ($admin ? 4 : 1) * 1024 * 1024 + 1);
@@ -86,7 +175,6 @@ try {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     require __DIR__ . '/importer.php';
-    $in = json_decode(file_get_contents('php://input'), true) ?: [];
     try {
       if ($a === 'import') ob_json(['ok' => true, 'product' => imp_product((string)($in['url'] ?? ''))]);
       ob_json(['ok' => true, 'id' => imp_image((string)($in['url'] ?? ''), MAX_UPLOAD_MB + 3)]);

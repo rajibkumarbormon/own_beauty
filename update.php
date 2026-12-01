@@ -69,6 +69,10 @@ for ($i = 0; $i < $z->numFiles; $i++) {
     ob_put('products', $m[1], $doc);
     ob_meta_set('imp_p_' . $m[1], $sig);
   }
+  if ($rel === 'data/store-settings.json') {
+    $raw = $z->getFromIndex($i); $sig = md5($raw);
+    if (ob_meta_get('imp_store') !== $sig && is_array($new = json_decode($raw, true))) { ob_put('config', 'store', array_merge(ob_get('config', 'store') ?: [], $new)); ob_meta_set('imp_store', $sig); $changed++; }
+  }
   if ($rel === 'data/delete-products.json') {
     $raw = $z->getFromIndex($i); $sig = md5($raw);
     if (ob_meta_get('imp_del') === $sig) continue;

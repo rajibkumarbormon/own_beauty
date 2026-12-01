@@ -53,7 +53,7 @@ function ob_session(): void {
   session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
   session_start();
 }
-function ob_is_admin(): bool { ob_session(); return !empty($_SESSION['ob_admin']); }
+function ob_is_admin(): bool { ob_session(); if (!empty($_SESSION['ob_uid_user'])) return ob_is_staff(ob_current_user()); return !empty($_SESSION['ob_admin']); }
 function ob_uid(): string {
   $c = $_COOKIE['ob_uid'] ?? '';
   if (preg_match('/^v_[A-Za-z0-9]{22}$/', $c)) return $c;
@@ -69,4 +69,93 @@ function ob_json($x, int $code = 200): void {
   header('Cache-Control: no-store');
   echo json_encode($x, JSON_UNESCAPED_UNICODE);
   exit;
+}
+
+// ---------------- accounts (admins and customers) ----------------
+if (!defined('SITE_URL')) define('SITE_URL', 'https://ownbeauty.com.bd');
+
+function ob_schema(): void {
+  static $done = false; if ($done) return; $done = true;
+  if (ob_meta_get('schema') === '2') return;
+  ob_create_tables();
+  $pdo = ob_pdo();
+  if (ob_driver() === 'mysql') {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS ob_users (id INT AUTO_INCREMENT PRIMARY KEY, role VARCHAR(16) NOT NULL, name VARCHAR(80) NOT NULL DEFAULT '', email VARCHAR(190) NULL UNIQUE, phone VARCHAR(20) NULL UNIQUE, username VARCHAR(60) NULL UNIQUE, pass VARCHAR(255) NOT NULL, active TINYINT NOT NULL DEFAULT 1, created BIGINT NOT NULL, reset_hash VARCHAR(64) NULL, reset_exp BIGINT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+  } else {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS ob_users (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', email TEXT NULL UNIQUE, phone TEXT NULL UNIQUE, username TEXT NULL UNIQUE, pass TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, reset_hash TEXT NULL, reset_exp INTEGER NULL)");
+  }
+  // move the first admin (made by install.php) into the users table
+  $u = ob_meta_get('admin_user'); $h = ob_meta_get('admin_hash');
+  if ($u && $h && !$pdo->query("SELECT COUNT(*) FROM ob_users WHERE role='owner'")->fetchColumn()) {
+    $pdo->prepare('INSERT INTO ob_users (role,name,username,pass,created) VALUES (?,?,?,?,?)')->execute(['owner', $u, $u, $h, ob_now()]);
+  }
+  ob_meta_set('schema', '2');
+}
+function ob_user(int $id): ?array { ob_schema(); $s = ob_pdo()->prepare('SELECT * FROM ob_users WHERE id=?'); $s->execute([$id]); return $s->fetch() ?: null; }
+function ob_user_by(string $field, string $v): ?array {
+  if (!in_array($field, ['email', 'phone', 'username'], true) || $v === '') return null;
+  ob_schema(); $s = ob_pdo()->prepare("SELECT * FROM ob_users WHERE $field=?"); $s->execute([$v]); return $s->fetch() ?: null;
+}
+function ob_is_staff(?array $u): bool { return $u && in_array($u['role'], ['owner', 'admin'], true); }
+function ob_current_user(): ?array {
+  ob_session();
+  if (empty($_SESSION['ob_uid_user'])) return null;
+  $u = ob_user((int)$_SESSION['ob_uid_user']);
+  if (!$u || !$u['active'] || ($_SESSION['ob_pw'] ?? '') !== substr(hash('sha256', $u['pass']), 0, 16)) { unset($_SESSION['ob_uid_user']); return null; }
+  return $u;
+}
+function ob_sign_in(array $u): void {
+  ob_session(); session_regenerate_id(true);
+  $_SESSION['ob_uid_user'] = (int)$u['id'];
+  $_SESSION['ob_pw'] = substr(hash('sha256', $u['pass']), 0, 16); // logging out everywhere when the password changes
+  $_SESSION['ob_admin'] = ob_is_staff($u) ? 1 : 0;
+}
+function ob_sign_out(): void { ob_session(); $_SESSION = []; session_destroy(); }
+function ob_public_user(?array $u): ?array {
+  return $u ? ['id' => (int)$u['id'], 'role' => $u['role'], 'name' => $u['name'], 'email' => $u['email'], 'phone' => $u['phone'], 'username' => $u['username'], 'active' => (int)$u['active'], 'created' => (int)$u['created']] : null;
+}
+function ob_norm_phone(string $p): string {
+  $d = preg_replace('/\D/', '', $p);
+  if (strpos($d, '880') === 0) $d = substr($d, 2);
+  if (strlen($d) === 10 && $d[0] === '1') $d = '0' . $d;
+  return preg_match('/^01[3-9]\d{8}$/', $d) ? $d : '';
+}
+function ob_valid_email(string $e): bool { return (bool)filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 190; }
+function ob_ip(): string { return $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0'; }
+// true when the key has been used too often (simple limit for logins and reset emails)
+function ob_rate_hit(string $key, int $max, int $seconds): bool {
+  $k = 'rl_' . md5($key); $now = time(); $v = ob_meta_get($k);
+  [$n, $t] = $v ? array_map('intval', explode('|', $v)) : [0, $now];
+  if ($now - $t > $seconds) { $n = 0; $t = $now; }
+  $n++; ob_meta_set($k, "$n|$t");
+  return $n > $max;
+}
+function ob_mail(string $to, string $subject, string $text): bool {
+  $host = parse_url(SITE_URL, PHP_URL_HOST) ?: 'localhost';
+  $headers = "From: Own Beauty <noreply@$host>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers);
+}
+function ob_send_reset(array $u): void {
+  if (!$u['email']) return;
+  $tok = bin2hex(random_bytes(24));
+  ob_pdo()->prepare('UPDATE ob_users SET reset_hash=?, reset_exp=? WHERE id=?')->execute([hash('sha256', $tok), time() + 3600, $u['id']]);
+  $link = rtrim(SITE_URL, '/') . '/reset.php?t=' . $tok;
+  ob_mail($u['email'], 'Reset your Own Beauty password',
+    "Hello " . ($u['name'] ?: '') . ",\n\nSomeone asked to reset the password for your Own Beauty account.\nOpen this link within 1 hour to choose a new password:\n\n$link\n\nIf you didn't ask for this, you can ignore this email. Your password won't change.\n\nOwn Beauty");
+}
+function ob_set_password(int $id, string $pass): void {
+  ob_pdo()->prepare('UPDATE ob_users SET pass=?, reset_hash=NULL, reset_exp=NULL WHERE id=?')->execute([password_hash($pass, PASSWORD_DEFAULT), $id]);
+}
+// when a visitor logs in, move the orders and reviews they made on this device into their account
+function ob_merge_visitor(string $visitor, array $u): void {
+  if (strpos($visitor, 'v_') !== 0) return;
+  $to = 'u_' . $u['id'];
+  foreach (['orders' => 'list', 'messages' => 'list'] as $col => $f) {
+    $from = ob_get($col, $visitor); if (!$from || empty($from[$f])) continue;
+    $cur = ob_get($col, $to) ?: [];
+    $cur[$f] = array_merge($cur[$f] ?? [], $from[$f]);
+    ob_put($col, $to, $cur); ob_del($col, $visitor);
+  }
+  $from = ob_get('reviews', $visitor);
+  if ($from && !empty($from['items'])) { $cur = ob_get('reviews', $to) ?: []; $cur['items'] = ($cur['items'] ?? []) + $from['items']; ob_put('reviews', $to, $cur); ob_del('reviews', $visitor); }
 }

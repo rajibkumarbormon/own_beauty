@@ -33,7 +33,7 @@
     };
   }
   var db={doc:doc,collection:function(name){return {doc:function(id){return doc(name+"/"+id)},onSnapshot:function(fn,err){return subscribe("col",name,fn,err)},get:function(){return call("col",{c:name}).then(function(j){return colSnap(j.docs||[])})}}}};
-  var user={id:function(){return me().then(function(m){return m.uid})},canEdit:function(){return me().then(function(m){return !!m.admin})},can:function(){return Promise.resolve(true)}};
+  var user={info:function(){return me().then(function(m){return m.user||null})},id:function(){return me().then(function(m){return m.uid})},canEdit:function(){return me().then(function(m){return !!m.admin})},can:function(){return Promise.resolve(true)}};
   var assets={upload:function(file){var f=new FormData();f.append("file",file);return call("upload",{},f,true)}};
   window.claude={use:function(name){
     if(name==="db")return me().then(function(){return db});
