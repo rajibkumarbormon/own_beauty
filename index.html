@@ -2863,6 +2863,50 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 @media (max-width:1000px){.adm-grid,.adm-grid2{grid-template-columns:1fr}.adm-grid>.stack:last-child{position:static}}
 @media (max-width:680px){.sw-grid{grid-template-columns:1fr}}
 .seobox{border:1px dashed var(--line,#e5c9d3);border-radius:12px;padding:10px 12px}.seobox summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--berry,#A8235A)}
+
+/* reviews v3: review wall */
+.rw{position:relative;padding:34px 0 30px;border-radius:32px;background:radial-gradient(120% 90% at 0% 0%,#FFE3EC 0%,transparent 55%),radial-gradient(90% 80% at 100% 100%,#FCE6EF 0%,transparent 60%),var(--surface);box-shadow:inset 0 0 0 1px #F3DCE5;overflow:hidden}
+.rw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;padding:0 32px;margin-bottom:24px}
+.rw-ttl h2{margin:4px 0 0;font-family:"Playfair Display",serif;font-size:clamp(28px,3.4vw,42px);line-height:1.08}.rw-ttl p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.rw-score{display:flex;align-items:center;gap:18px;padding:12px 14px 12px 20px;border-radius:22px;background:linear-gradient(150deg,#E5436A,#A8235A);color:#fff;box-shadow:0 20px 36px -22px #A8235A}
+.rw-big{display:grid;justify-items:center;gap:2px}.rw-big b{font-family:"Playfair Display",serif;font-size:40px;font-weight:800;line-height:1}.rw-big .stars{color:#FFE29A;font-size:13px;letter-spacing:1px}.rw-big small{font-size:11px;opacity:.9}
+.rw-dist{list-style:none;margin:0;padding:0;display:grid;gap:3px;min-width:140px}.rw-dist li{display:grid;grid-template-columns:22px 1fr 16px;gap:6px;align-items:center;font-size:10.5px}
+.rw-dist i{height:5px;border-radius:9px;background:#ffffff38;overflow:hidden}.rw-dist i b{display:block;height:100%;border-radius:9px;background:#FFE29A}.rw-dist em{font-style:normal;text-align:right}
+.rw-write{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:0;border-radius:99px;background:#fff;color:#A8235A;font:700 13px Poppins,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .2s,box-shadow .2s}
+.rw-write:hover{transform:translateY(-2px);box-shadow:0 10px 20px -10px #0006}.rw-write svg{width:16px;height:16px}
+.rw-write.inv{background:#E5436A;color:#fff}.rw-write.inv:hover{background:#A8235A}
+.rw-wrap{position:relative}
+.rw-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 32px;padding:6px 32px 14px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rw-track::-webkit-scrollbar{display:none}
+.rwc{flex:0 0 clamp(270px,31%,350px);min-width:0;max-width:350px;scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:22px 22px 18px;border-radius:24px;background:#fff;box-shadow:0 18px 34px -26px #A8235A99,inset 0 0 0 1px #F5E3EA;transition:transform .3s,box-shadow .3s;position:relative}
+.rwc:hover{transform:translateY(-4px);box-shadow:0 26px 40px -24px #A8235Aaa,inset 0 0 0 1px #F0CFDB}
+.rwc.tint{background:linear-gradient(170deg,#FFF5F8,#fff 60%)}
+.rwc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rwc-st{color:#F4A62A;font-size:17px;letter-spacing:2px}
+.rwc-v{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;background:#E8F5EE;color:#2E7D4F;font-size:10.5px;font-weight:700;white-space:nowrap}.rwc-v svg{width:12px;height:12px}
+.rwc blockquote{margin:0;flex:1;font-family:"Playfair Display",serif;font-size:19px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rwc blockquote::before{content:"“";color:#E5436A;font-size:1.5em;line-height:0;vertical-align:-.28em;margin-right:2px}
+.rwc blockquote.long{font-size:16px}
+.rwc-who{display:flex;align-items:center;gap:10px}.rwc-who b{display:block;font-size:14px}.rwc-who small{display:block;font-size:12px;color:var(--muted)}.rwc-who .rvc-av{flex:none;width:40px;height:40px;font-size:16px}
+.rwc-p{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:16px;background:#FFF2F6;text-decoration:none;color:#A8235A;min-width:0;transition:background .2s}.rwc-p:hover{background:#FFE4EC}
+.rwc-p>svg{flex:none;width:16px;height:16px;transition:transform .2s}.rwc-p:hover>svg{transform:translateX(3px)}
+.rwc-img{flex:none;width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}.rwc-img img{max-width:92%;max-height:92%;object-fit:contain}.rwc-img svg{max-height:40px}
+.rwc-pn{min-width:0;flex:1}.rwc-pn small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.rwc-pn b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwc-inv{justify-content:center;align-items:flex-start;background:linear-gradient(160deg,#FFE7EF,#FFD3E0);box-shadow:inset 0 0 0 2px #fff,0 18px 34px -26px #A8235A99}
+.rwc-inv b{font-family:"Playfair Display",serif;font-size:24px;line-height:1.2;color:#A8235A}.rwc-inv p{margin:0;color:#7A4A5E;font-size:14px;line-height:1.55}
+.rwc-qm{font-family:"Playfair Display",serif;font-size:90px;line-height:.6;color:#E5436A55;height:40px}
+.rw-arr{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-26px;border:0;border-radius:50%;background:#fff;color:#A8235A;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -12px #A8235Aaa;transition:background .2s,color .2s,transform .2s}
+.rw-arr:hover{background:#E5436A;color:#fff;transform:scale(1.06)}.rw-arr svg{width:20px;height:20px}.rw-arr.l{left:8px}.rw-arr.r{right:8px}
+.pd-wrv{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:6px 12px;border:1.5px solid #E5436A;border-radius:99px;background:transparent;color:#E5436A;font:600 12.5px Poppins,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.pd-wrv:hover{background:#E5436A;color:#fff}.pd-wrv svg{width:14px;height:14px}
+.auth-note{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:#FFF0F5;color:#A8235A;font-size:13.5px;line-height:1.5;text-align:left}.auth-note svg{flex:none;width:18px;height:18px;margin-top:2px}
+[data-theme="dark"] .rw{background:radial-gradient(120% 90% at 0% 0%,#3a1626 0%,transparent 55%),var(--surface);box-shadow:inset 0 0 0 1px #ffffff14}
+[data-theme="dark"] .rwc{background:#26161e;box-shadow:inset 0 0 0 1px #ffffff12}[data-theme="dark"] .rwc.tint{background:linear-gradient(170deg,#311a25,#26161e 60%)}
+[data-theme="dark"] .rwc-p{background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .rwc-inv{background:linear-gradient(160deg,#4a1d30,#3a1526);box-shadow:inset 0 0 0 1px #ffffff18}[data-theme="dark"] .rwc-inv b{color:#FFB3C8}[data-theme="dark"] .rwc-inv p{color:#e9c9d5}
+[data-theme="dark"] .rw-arr{background:#2c1922;color:#FFB3C8}[data-theme="dark"] .auth-note{background:#3a1d2a;color:#FFB3C8}
+@media (max-width:820px){.rw{padding:24px 0 20px;border-radius:24px}.rw-head{padding:0 16px;margin-bottom:16px}.rw-score{width:100%;justify-content:space-between;flex-wrap:wrap;padding:12px 14px}.rw-dist{flex:1;min-width:120px}
+ .rw-track{padding:6px 16px 12px;scroll-padding:0 16px;gap:12px}.rwc{flex-basis:82%;max-width:82%;padding:18px}.rwc blockquote{font-size:17px}.rw-arr{display:none}.rw-write{flex-basis:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.rwc,.rw-write,.rw-arr{transition:none}}
 </style>
 
 </head>
@@ -3735,34 +3779,38 @@ const GUIDES=[
 const guideImg=g=>{const p=shopProducts().find(x=>hasPic(x)&&typeOf(x)===g.type);return p?imgOf(p):""};
 V.edit=()=>`<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / Own Beauty Edit</div><h1 class="pagetitle">The Own Beauty Edit</h1><p class="muted" style="margin-top:-10px">Skincare tips, routines and ingredient guides.</p><div class="guides" style="margin-top:18px">${GUIDES.map(guideCard).join("")}</div></div>`;
 function allReviews(H){const t=(H.testimonials||[]).filter(x=>x&&x.text&&x.show!==false).map(x=>({name:x.name,area:x.area,r:Math.min(5,Math.max(1,num(x.r)||5)),t:x.text,pid:x.pid}));
-  const pr=Object.entries(S.reviews||{}).flatMap(([pid,list])=>(list||[]).filter(r=>r&&r.t).map(r=>({name:r.name,r:Math.min(5,Math.max(1,num(r.r)||5)),t:r.t,pid})));return t.concat(pr)}
+  const pr=Object.entries(S.reviews||{}).flatMap(([pid,list])=>(list||[]).filter(r=>r&&r.t).map(r=>({name:r.name,r:Math.min(5,Math.max(1,num(r.r)||5)),t:r.t,pid,date:r.date,acct:true})));return t.concat(pr)}
 const RV_COL=["#E5436A","#A8235A","#C2477A","#D63B66","#8E1F4E","#F07895"];
 function rvCard(x,k,dup){const p=x.pid&&P(x.pid),nm=(x.name||"Customer").trim(),c=RV_COL[(nm.charCodeAt(0)+k)%RV_COL.length];
   return `<article class="rvc"${dup?' aria-hidden="true"':""}><span class="rvc-q" aria-hidden="true">“</span><span class="stars rvc-st" aria-label="${x.r} out of 5">${starStr(x.r)}</span><p>${esc(x.t)}</p>
    <div class="rvc-foot"><span class="rvc-av" style="background:${c}">${esc(nm.charAt(0).toUpperCase())}</span><span><b>${esc(nm)}</b>${x.area?`<small>${esc(x.area)}</small>`:""}</span>
    ${p&&inShop(p)?`<a class="rvc-p" href="#product-${esc(p.id)}"${dup?' tabindex="-1"':""}><span>${imgOf(p)}</span><em>${esc(p.n)}</em></a>`:""}</div></article>`}
-function reviewsSection(H){const all=allReviews(H);
-  if(!all.length)return `<section class="s wrap" id="reviewsSec"><div class="rv rv2">
-   <div class="rv-head"><div><span class="t10eye">${IC.chat} ${SX("reviews","eyebrow")}</span><h2>${SX("reviews","title")}</h2><p>${SX("reviews","sub")}</p></div></div>
-   <div class="rv-main"><div class="rv-score2"><b>New</b><span class="stars rv-e">★★★★★</span><small>No reviews yet</small>
-     <ul>${[5,4,3,2,1].map(s=>`<li><span>${s}★</span><i><b style="width:0%"></b></i><em class="num">0</em></li>`).join("")}</ul>
-     <a class="rv-write" href="#shop">${IC.chat} Write a review</a></div>
-    <div class="rv-feat"><span class="rv-bigq" aria-hidden="true">“</span><div class="rvf-in"><span class="stars rvf-st rv-estars" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i style="--d:${k*.15}s">★</i>`).join("")}</span>
-      <blockquote>Your review could be the first one here.</blockquote>
-      <p class="rv-howto">Bought from Own Beauty? Open the product page and tap <b>Write a review</b>. Your honest words help other shoppers choose the right product for their skin.</p>
-      <div class="rvf-foot"><a class="btn" href="#shop">Shop &amp; review ${IC.arrow}</a></div></div></div></div>
-  </div></section>`;
-  const n=all.length,avg=all.reduce((a,x)=>a+x.r,0)/n,dist=[5,4,3,2,1].map(s=>[s,all.filter(x=>x.r===s).length]);
-  const list=all.slice().sort((a,b)=>b.r-a.r);S._rv=list;const fi=(S.rvI||0)%list.length,move=list.length>=4,two=list.length>=8,rows=two?[list.filter((_,k)=>k%2===0),list.filter((_,k)=>k%2===1)]:[list];
-  return `<section class="s wrap" id="reviewsSec"><div class="rv rv2">
-   <div class="rv-head"><div><span class="t10eye">${IC.chat} ${SX("reviews","eyebrow")}</span><h2>${SX("reviews","title")}</h2><p>${SX("reviews","sub")}</p></div></div>
-   <div class="rv-main"><div class="rv-score2"><b class="num">${avg.toFixed(1)}</b><span class="stars">${starStr(avg)}</span><small>Based on ${n} review${n>1?"s":""}</small>
-     <ul>${dist.map(([s,c])=>`<li><span>${s}★</span><i><b style="width:${Math.round(c/n*100)}%"></b></i><em class="num">${c}</em></li>`).join("")}</ul>
-     <a class="rv-write" href="#shop">${IC.chat} Write a review</a></div>
-    <div class="rv-feat"><span class="rv-bigq" aria-hidden="true">“</span><div id="rvFeat">${rvFeat(list[fi])}</div>
-     ${list.length>1?`<div class="rv-nav"><button type="button" data-rvstep="-1" aria-label="Previous review">${IC.chevL}</button><div class="rv-dots">${list.slice(0,20).map((_,k)=>`<button type="button" class="${k===fi?"on":""}" data-rvi="${k}" aria-label="Review ${k+1}"><i></i></button>`).join("")}</div><button type="button" data-rvstep="1" aria-label="Next review">${IC.chevR}</button></div>`:""}</div></div>
-   ${move?`<div class="rv-rows move">${rows.map((r,j)=>`<div class="rv-row ${j?"rev":""}" style="--t:${Math.max(30,r.length*9)}s"><div class="rv-track">${r.map((x,k)=>rvCard(x,k,0)).join("")}${r.map((x,k)=>rvCard(x,k,1)).join("")}</div></div>`).join("")}</div>`:""}
+function reviewsSection(H){const all=allReviews(H),n=all.length,avg=n?all.reduce((a,x)=>a+x.r,0)/n:0;
+  const list=all.slice().sort((a,b)=>b.r-a.r||String(b.date||"").localeCompare(String(a.date||"")));
+  const dist=[5,4,3,2,1].map(s=>[s,all.filter(x=>x.r===s).length]);
+  return `<section class="s wrap" id="reviewsSec"><div class="rw">
+   <div class="rw-head"><div class="rw-ttl"><span class="t10eye">${IC.chat} ${SX("reviews","eyebrow")}</span><h2>${SX("reviews","title")}</h2><p>${SX("reviews","sub")}</p></div>
+    <div class="rw-score">${n?`<div class="rw-big"><b class="num">${avg.toFixed(1)}</b><span class="stars">${starStr(avg)}</span><small>${n} review${n>1?"s":""}</small></div>
+     <ul class="rw-dist">${dist.map(([s,c])=>`<li><span>${s}★</span><i><b style="width:${Math.round(c/n*100)}%"></b></i><em class="num">${c}</em></li>`).join("")}</ul>`:`<div class="rw-big"><b>New</b><span class="stars rv-e">★★★★★</span><small>No reviews yet</small></div>`}
+     <button class="rw-write" type="button" data-wrev="">${IC.chat} Write a review</button></div></div>
+   <div class="rw-wrap"><button class="rw-arr l" type="button" data-rw="-1" aria-label="Previous reviews">${IC.chevL}</button>
+    <div class="rw-track" id="rwTrack">${list.slice(0,24).map(rwCard).join("")}${rwInvite(n)}</div>
+    <button class="rw-arr r" type="button" data-rw="1" aria-label="More reviews">${IC.chevR}</button></div>
   </div></section>`}
+function rwCard(x,k){const p=x.pid&&P(x.pid),okP=p&&inShop(p),nm=(x.name||"Customer").trim(),c=RV_COL[(nm.charCodeAt(0)+k)%RV_COL.length],long=String(x.t).length>150;
+  return `<article class="rwc${k%4===1?" tint":""}">
+   <div class="rwc-top"><span class="stars rwc-st" aria-label="${x.r} out of 5">${starStr(x.r)}</span>${x.acct?`<span class="rwc-v">${IC.shield} Verified account</span>`:""}</div>
+   <blockquote class="${long?"long":""}">${esc(x.t)}</blockquote>
+   <div class="rwc-who"><span class="rvc-av" style="background:${c}">${esc(nm.charAt(0).toUpperCase())}</span><span><b>${esc(nm)}</b><small>${[x.area,x.date?dateStr(x.date):""].filter(Boolean).map(esc).join(" · ")||"Own Beauty customer"}</small></span></div>
+   ${okP?`<a class="rwc-p" href="#product-${esc(p.id)}"><span class="rwc-img">${imgOf(p)}</span><span class="rwc-pn"><small>Reviewed · ${esc(p.b||"")}</small><b>${esc(p.n)}</b></span>${IC.arrow}</a>`:""}
+  </article>`}
+const rwInvite=n=>`<article class="rwc rwc-inv"><span class="rwc-qm" aria-hidden="true">“</span><b>${n?"Bought from Own Beauty?":"Be the first to review"}</b><p>Tell other shoppers how it worked for your skin. Log in with your mobile number, then rate the product you bought.</p><button class="rw-write inv" type="button" data-wrev="">${IC.chat} Write a review</button></article>`;
+function rwStep(tr,dir){const c=tr.querySelector(".rwc");if(!c)return;const w=c.getBoundingClientRect().width+16;const end=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-8;
+  if(dir>0&&end)tr.scrollTo({left:0,behavior:"smooth"});else if(dir<0&&tr.scrollLeft<=4)tr.scrollTo({left:tr.scrollWidth,behavior:"smooth"});else tr.scrollBy({left:dir*w,behavior:"smooth"})}
+let rwTimer=null;
+function rwStart(){clearInterval(rwTimer);const tr=$("rwTrack");if(!tr||tr.scrollWidth<=tr.clientWidth+8)return;
+  tr.addEventListener("pointerdown",()=>{S.rwHold=Date.now()},{passive:true});tr.addEventListener("wheel",()=>{S.rwHold=Date.now()},{passive:true});
+  rwTimer=setInterval(()=>{const t=$("rwTrack");if(!t){clearInterval(rwTimer);return}if(document.hidden||t.matches(":hover")||t.matches(":focus-within")||(S.rwHold&&Date.now()-S.rwHold<9000))return;const r=t.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;rwStep(t,1)},4200)}
 function rvFeat(x){if(!x)return "";const p=x.pid&&P(x.pid),nm=(x.name||"Customer").trim(),c=RV_COL[nm.charCodeAt(0)%RV_COL.length];
   return eager(`<div class="rvf-in"><span class="stars rvf-st" aria-label="${x.r} out of 5">${starStr(x.r)}</span><blockquote>${esc(x.t)}</blockquote>
    <div class="rvf-foot"><span class="rvc-av" style="background:${c}">${esc(nm.charAt(0).toUpperCase())}</span><span><b>${esc(nm)}</b>${x.area?`<small>${esc(x.area)}</small>`:""}</span>
@@ -3996,7 +4044,7 @@ V.offers=()=>{const H=homeCfg(),pr=H.promo,ps=shopProducts().filter(p=>off(p)>0)
 
 V.product=id=>{
   const x=P(id);
-  if(S.pdp.id!==id)S.pdp={id,shade:0,qty:1,tab:"desc",rating:5};
+  if(S.pdp.id!==id)S.pdp={id,shade:0,qty:1,tab:(S.revOpen===id||location.hash==="#review")?"rev":"desc",rating:5};else if(S.revOpen===id)S.pdp.tab="rev";
   if(!x)return S.mode==="loading"?storeNotice():`<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Product not found</h2><p class="muted">It may have been removed. <a class="link" href="#shop">Browse all products</a></p></div></div>`;
   const pd=S.pdp,stock=num(x.stock),r=ratingOf(x),revs=S.reviews[x.id]||[];
   const shades=Array.isArray(x.shades)?x.shades:[];
@@ -4013,7 +4061,7 @@ V.product=id=>{
         <div class="rating-in" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(i=>`<button type="button" data-rate="${i}" class="${i<=pd.rating?"on":""}" aria-label="${i} stars">★</button>`).join("")}</div>
         <label class="f">Your name<input class="in" id="rvName" required maxlength="40" value="${esc(myRev?.name||S.user?.name||S.profile.name||"")}"></label>
         <label class="f">Review<textarea class="in" id="rvText" required rows="3" maxlength="600">${esc(myRev?.t||"")}</textarea></label>
-        <button class="btn" type="submit">Post review</button></form>`:`<div class="panel stack" style="max-width:520px"><b>Want to write a review?</b><p class="muted" style="margin:0">Please log in with your mobile number first. It only takes a moment and keeps reviews real.</p><a class="btn" href="#account" style="justify-self:start">Log in or create account</a></div>`}</div>`
+        <button class="btn" type="submit">Post review</button></form>`:`<div class="panel stack" style="max-width:520px"><b>Want to write a review?</b><p class="muted" style="margin:0">Please log in or create a free account with your mobile number first. You'll come straight back here to write it. This keeps every review real.</p><button class="btn" type="button" data-wrev="${esc(x.id)}" style="justify-self:start">Log in or create account</button></div>`}</div>`
   };
   const km=String(x.ing||"").match(/Key ingredients:\s*([^.]+)/),seen=new Set();
   const keyIngs=(km?km[1].split(",").map(v=>v.trim().replace(/\s*\(.*?\)/g,"")).filter(v=>{const k=v.toLowerCase();if(!v||seen.has(k))return false;seen.add(k);return true}):[]).slice(0,5);
@@ -4036,7 +4084,7 @@ V.product=id=>{
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
     <h1>${esc(x.n)}</h1>
-    <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-tab="rev">${r.n} ${t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-tab="rev">Be the first to review</button>`}${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
+    <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-tab="rev">${r.n} ${t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-tab="rev">Be the first to review</button>`}<button type="button" class="pd-wrv" data-wrev="${esc(x.id)}">${IC.chat} Write a review</button>${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
     <div class="pd-price"><div><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>${x.o>x.p?`<span class="pd-save">You save ${fmt(x.o-x.p)} (${off(x)}%)</span>`:""}<small>Price includes VAT · Delivery calculated at checkout</small></div>
     <div class="pd-hi">${hi.map(([a,b,i])=>`<div><span class="pd-hii">${i}</span><span><small>${a}</small><b>${esc(b)}</b></span></div>`).join("")}</div>
     ${variantChips(x,true)}
@@ -4127,7 +4175,7 @@ function orderCard(o,full){
   const idx=STATUSES.indexOf(o.status);
   return `<div class="panel stack"><div class="row between"><div><b>Order ${esc(o.id)}</b><div class="muted" style="font-size:13px">${dateStr(o.date)} · ${esc(o.items?.length||0)} item(s)</div></div><span class="pill st-${esc(o.status)}">${esc(o.status)}</span></div>
    ${o.status==="Cancelled"?"":`<div class="steps">${["Pending","Confirmed","Shipped","Delivered"].map((s,i)=>`<div class="${i<=idx?"on":""}">${s==="Pending"?"Placed":s}</div>`).join("")}</div>`}
-   ${full?`${(o.items||[]).map(i=>`<div class="row between"><span>${esc(i.n)}${i.shade?` · ${esc(i.shade)}`:""} × ${esc(i.q)}</span><span class="num">${fmt(num(i.p)*num(i.q))}</span></div>`).join("")}
+   ${full?`${(o.items||[]).map(i=>`<div class="row between"><span>${esc(i.n)}${i.shade?` · ${esc(i.shade)}`:""} × ${esc(i.q)}${o.status==="Delivered"&&P(i.id)?` <button type="button" class="link" data-wrev="${esc(i.id)}">★ Review</button>`:""}</span><span class="num">${fmt(num(i.p)*num(i.q))}</span></div>`).join("")}
     <div class="row between"><span class="muted">Delivery to ${esc(o.district)}</span><span class="num">${fmt(o.ship)}</span></div>${num(o.disc)?`<div class="row between"><span class="muted">Discount ${esc(o.coupon||"")}</span><span class="num">−${fmt(o.disc)}</span></div>`:""}`:""}
    <div class="row between"><b>${t("total")} · ${esc(String(o.pay||"").toUpperCase())}</b><b class="num">${fmt(o.total)}</b></div></div>`;
 }
@@ -4148,8 +4196,10 @@ V.track=()=>`<div class="wrap" style="max-width:720px"><h1 class="pagetitle">${t
    <button class="btn" type="submit">Track</button></form><div id="trackOut" style="margin-top:16px"></div>
   ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>orderCard(o)).join("")}</div>`:""}</div>`;
 
-function authBox(){const m=S.authMode||"login";
+function authBox(){const m=S.authMode||"login";let nx="";try{nx=sessionStorage.getItem("ob_next")||""}catch(e){}
+  const nxP=nx.startsWith("/product/")?P(p2r(nx.split("#")[0]).arg):null;
   return `<div class="auth"><div class="auth-card"><img src="/logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":m==="reset"?"Reset your password":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
+   ${nx?`<div class="auth-note">${IC.chat}<span>${nxP?`Log in or create an account to review <b>${esc(nxP.n)}</b>. You'll come straight back to the product.`:"Log in or create an account to write a review."}</span></div>`:""}
    <div class="auth-tabs" role="tablist"><button type="button" class="${m==="login"?"on":""}" data-auth="login">Log in</button><button type="button" class="${m==="register"?"on":""}" data-auth="register">Create account</button></div>
    ${S.authErr?`<p class="aierr">${esc(S.authErr)}</p>`:""}
    ${m==="login"?`<form class="stack" id="loginForm"><label class="f">Mobile number or email<input class="in" id="lgId" required autocomplete="username" placeholder="01XXXXXXXXX"></label>
@@ -4183,7 +4233,11 @@ V.account=()=>{
     <input type="hidden" id="pfName" value="${esc(u.name||"")}"><input type="hidden" id="pfPhone" value="${esc(u.phone||"")}"><input type="hidden" id="pfEmail" value="${esc(u.email||"")}">
     <button class="btn ghost" type="submit">Save address</button><a class="link" href="#wishlist">♡ My wishlist (${S.wish.length})</a></form></div></div></div>`;
 };
-async function authCall(a,body){S.authErr="";S.authBusy=true;refresh();try{await obApi(a,body);location.reload()}catch(e){S.authErr=e.message;S.authBusy=false;refresh()}}
+function writeReview(pid){
+  if(!S.user){try{sessionStorage.setItem("ob_next",pid&&P(pid)?pUrl(pid)+"#review":"/shop")}catch(e){}S.authMode="login";S.authErr="";go("account");toast("Please log in or create an account to write a review");return}
+  if(!pid){go("shop");toast("Open the product you bought and tap “Write a review”");return}
+  S.revOpen=pid;const r=route();if(r.name==="product"&&r.arg===pid)refresh();else go("product-"+pid)}
+async function authCall(a,body){S.authErr="";S.authBusy=true;refresh();try{await obApi(a,body);let nx="";try{nx=sessionStorage.getItem("ob_next")||"";sessionStorage.removeItem("ob_next")}catch(e){}if(nx&&nx.startsWith("/")&&!nx.startsWith("//"))location.href=nx;else location.reload()}catch(e){S.authErr=e.message;S.authBusy=false;refresh()}}
 V.wishlist=()=>{const list=S.wish.map(P).filter(Boolean);
   return `<div class="wrap"><h1 class="pagetitle">${t("wishlist")}</h1>${list.length?gridHtml(list):`<div class="panel"><p class="muted">Tap ♡ on any product to save it here.</p></div>`}</div>`};
 
@@ -4689,7 +4743,8 @@ function render(){
   clearInterval(slideTimer);
   if(r.name!=="home")S.flashEnd=null;
   if(!r.name.startsWith("admin")){S.hd=null;S.pd=null}
-  initCarousels();initShowcases();fcLayout();cbStart();
+  initCarousels();initShowcases();fcLayout();cbStart();rwStart();
+  if((S.revOpen||location.hash==="#review")&&r.name==="product"){const fm=$("reviewForm");if(fm){S.pdp.tab="rev";S.revOpen=null;if(location.hash)history.replaceState(null,"",location.pathname);setTimeout(()=>{const el=$("reviewForm")||document.querySelector(".pd-tabs");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});const ta=$("rvText");if(ta)ta.focus({preventScroll:true})},120)}}
   const nS=document.querySelectorAll(".slide").length;if($("slides")&&nS>1){let i=0;slideTimer=setInterval(()=>showSlide(++i%nS),6000)}
   tick();
 }
@@ -4793,6 +4848,8 @@ document.addEventListener("click",async e=>{
   else if(d.fsstep){const n=(S._fc||[]).length||1;S.fsI=(((S.fsI||0)+ +d.fsstep)%n+n)%n;S.fsIHold=Date.now();updateFs()}
   else if(d.bri!==undefined){S.brI=+d.bri;S.brHold=Date.now();updateBr()}
   else if(d.nai!==undefined){S.naI=+d.nai;S.naHold=Date.now();updateNa()}
+  else if(d.wrev!==undefined){writeReview(d.wrev||"")}
+  else if(d.rw){const tr=$("rwTrack");if(tr){S.rwHold=Date.now();rwStep(tr,+d.rw)}}
   else if(d.rvstep){const n=Math.min(20,(S._rv||[]).length)||1;S.rvI=(((S.rvI||0)+ +d.rvstep)%n+n)%n;S.rvHold=Date.now();updateRv()}
   else if(d.rvi!==undefined){S.rvI=+d.rvi;S.rvHold=Date.now();updateRv()}
   else if(d.mag!==undefined){S.magI=+d.mag;S.magHold=Date.now();updateMag()}

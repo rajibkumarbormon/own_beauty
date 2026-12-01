@@ -51,7 +51,7 @@ if ($seg === '') {
   if ($id === null) { $seo['status'] = 404; }
   else {
     $canon = seo_purl($id);
-    if ($canon !== SEO_SITE . '/product/' . $arg) { header('Location: ' . $canon, true, 301); exit; }
+    if ($canon !== SEO_SITE . '/product/' . $arg) { header('Location: ' . substr($canon, strlen(SEO_SITE)), true, 301); exit; }
     $p = seo_products()[$id];
     $n = (string)($p['n'] ?? ''); $b = (string)($p['b'] ?? '');
     $seo['url'] = $canon;
