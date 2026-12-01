@@ -2907,6 +2907,61 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 @media (max-width:820px){.rw{padding:24px 0 20px;border-radius:24px}.rw-head{padding:0 16px;margin-bottom:16px}.rw-score{width:100%;justify-content:space-between;flex-wrap:wrap;padding:12px 14px}.rw-dist{flex:1;min-width:120px}
  .rw-track{padding:6px 16px 12px;scroll-padding:0 16px;gap:12px}.rwc{flex-basis:82%;max-width:82%;padding:18px}.rwc blockquote{font-size:17px}.rw-arr{display:none}.rw-write{flex-basis:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.rwc,.rw-write,.rw-arr{transition:none}}
+
+/* product page reviews */
+.prv-in{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:stretch}
+.prv-score{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;padding:26px 22px;border-radius:28px;background:linear-gradient(165deg,#FFF0F5,#FFE1EA);box-shadow:inset 0 0 0 1px #F7D3DF;text-align:center;overflow:hidden}
+.prv-score::before{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-90px;border-radius:50%;background:radial-gradient(#E5436A22,transparent 70%)}
+.prv-ring{--a:0%;position:relative;width:132px;height:132px;border-radius:50%;background:conic-gradient(#E5436A 0 var(--a),#F6CFDB var(--a) 100%);display:grid;place-items:center;box-shadow:0 18px 30px -18px #A8235A}
+.prv-ring>div{width:108px;height:108px;border-radius:50%;background:var(--surface);display:grid;place-items:center;align-content:center}
+.prv-ring b{font-family:"Playfair Display",serif;font-size:42px;font-weight:800;line-height:1;color:#A8235A}.prv-ring small{font-size:11px;color:var(--muted)}
+.prv-st{color:#F4A62A;font-size:20px;letter-spacing:3px}.prv-cnt{font-size:12.5px;color:var(--muted)}
+.prv-dist{list-style:none;margin:6px 0;padding:0;display:grid;gap:5px;width:100%}.prv-dist li{display:grid;grid-template-columns:26px 1fr 20px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.prv-dist i{height:7px;border-radius:9px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px #F3D3DE}.prv-dist i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#F4A62A,#E5436A)}.prv-dist em{font-style:normal;text-align:right}
+.prv-write{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 18px;border:0;border-radius:99px;background:linear-gradient(135deg,#E5436A,#A8235A);color:#fff;font:700 14px Poppins,sans-serif;cursor:pointer;box-shadow:0 14px 26px -14px #A8235A;transition:transform .2s,box-shadow .2s}
+.prv-write:hover{transform:translateY(-2px);box-shadow:0 20px 30px -14px #A8235A}.prv-write svg{width:17px;height:17px}
+.prv-note{display:flex;gap:6px;align-items:flex-start;margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted);text-align:left}.prv-note svg{flex:none;width:14px;height:14px;margin-top:1px;color:#2E7D4F}
+.prv-main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.prv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.prv-head h2{margin:4px 0 0;font-family:"Playfair Display",serif;font-size:clamp(26px,3vw,36px);line-height:1.1}
+.prv-nav{display:flex;gap:8px}.prv-nav button{width:42px;height:42px;border:0;border-radius:50%;background:var(--surface);color:#A8235A;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -12px #A8235Aaa,inset 0 0 0 1px #F3D3DE;transition:background .2s,color .2s}.prv-nav button:hover{background:#E5436A;color:#fff}.prv-nav svg{width:19px;height:19px}
+.prv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none;flex:1}.prv-track::-webkit-scrollbar{display:none}
+.prc{position:relative;flex:0 0 min(360px,86%);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:24px;background:var(--surface);box-shadow:0 16px 32px -24px #A8235A99,inset 0 0 0 1px #F3DDE5;overflow:hidden;transition:transform .3s}
+.prc:hover{transform:translateY(-4px)}
+.prc1{background:linear-gradient(160deg,#FFF3F7,var(--surface) 65%)}.prc2{background:linear-gradient(160deg,#FFF6EC,var(--surface) 65%)}
+.prc-q{position:absolute;right:14px;top:-18px;font-family:"Playfair Display",serif;font-size:130px;line-height:1;color:#E5436A14;pointer-events:none}
+.prc-top{display:flex;align-items:center;gap:10px}.prc-st{color:#F4A62A;font-size:18px;letter-spacing:2px}.prc-lbl{font-size:12px;color:#A8235A;font-weight:700}
+.prc-t{margin:0;flex:1;font-family:"Playfair Display",serif;font-size:19px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.prc-who{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px dashed #F0D2DC}.prc-who>span:nth-child(2){flex:1;min-width:0}.prc-who b{display:block;font-size:14px}.prc-who small{font-size:12px;color:var(--muted)}.prc-who .rvc-av{flex:none;width:40px;height:40px;font-size:16px}
+.prc-me{font-style:normal;margin-left:4px;padding:1px 7px;border-radius:99px;background:#E5436A;color:#fff;font-size:10px;vertical-align:2px}
+.prc-inv{justify-content:center;align-items:flex-start;background:linear-gradient(160deg,#FFE7EF,#FFD3E0)!important;box-shadow:inset 0 0 0 2px #fff}.prc-inv b{font-family:"Playfair Display",serif;font-size:24px;color:#A8235A}.prc-inv p{margin:0;color:#7A4A5E;font-size:14px;line-height:1.55}
+[data-theme="dark"] .prc-inv{background:linear-gradient(160deg,#4a1d30,#3a1526)!important}[data-theme="dark"] .prc-inv b{color:#FFB3C8}[data-theme="dark"] .prc-inv p{color:#e9c9d5}
+.prv-empty{flex:1;display:grid;justify-items:center;align-content:center;gap:10px;padding:34px 20px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 2px #F7D9E3;border:2px dashed transparent;text-align:center}
+.prv-empty b{font-family:"Playfair Display",serif;font-size:22px}.prv-empty p{margin:0;max-width:420px;color:var(--muted);font-size:14px}.prv-empty .rv-estars{font-size:30px}
+@keyframes fade{from{opacity:0}}
+/* review window */
+#rvModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+#rvModal.open{display:flex}
+.rvm-back{position:absolute;inset:0;background:#2B182499;backdrop-filter:blur(4px);animation:fade .25s both}
+.rvm{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:26px 24px 22px;border-radius:28px;background:var(--surface);box-shadow:0 30px 60px -20px #0008;animation:fxup .35s ease-out both}
+.rvm-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:50%;background:#FFF0F5;color:#A8235A;font-size:16px;cursor:pointer}.rvm-x:hover{background:#E5436A;color:#fff}
+.rvm-top{display:flex;gap:12px;align-items:center;padding-right:40px}.rvm-top h3{margin:2px 0 0;font-family:"Playfair Display",serif;font-size:26px;line-height:1.1}
+.rvm-badge{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#E5436A,#A8235A);color:#fff}.rvm-badge svg{width:24px;height:24px}
+.rvm-prod{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:#FFF2F6}.rvm-prod>span{flex:none;width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden}.rvm-prod img{max-width:90%;max-height:90%;object-fit:contain}
+.rvm-prod em{flex:1;min-width:0;font-style:normal}.rvm-prod small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.rvm-prod b{display:block;font-size:14px;line-height:1.35;color:#A8235A}
+.rvm-stars{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rvm-stars button{border:0;background:none;padding:2px;font-size:38px;line-height:1;color:#F0D9C2;cursor:pointer;transition:transform .15s,color .15s}
+.rvm-stars button.on{color:#F4A62A}.rvm-stars button:hover{transform:scale(1.15)}.rvm-stars b{margin-left:8px;padding:4px 12px;border-radius:99px;background:#FFF4E2;color:#B7791F;font-size:13px}
+.rvm .f{position:relative}.rvm-cnt{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted)}
+.rvm-ok{display:flex;gap:8px;align-items:center;margin:0;padding:10px 12px;border-radius:12px;background:#E8F5EE;color:#2E7D4F;font-size:12.5px}.rvm-ok svg{flex:none;width:16px;height:16px}
+.rvm-go{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:8px}.rvm-go svg{width:16px;height:16px}
+.rvm-list{display:grid;gap:8px;max-height:46vh;overflow:auto}.rvm-lab{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.rvm-none{margin:0;color:var(--muted);font-size:14px}
+.rvm-pi{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:#FFF5F8;text-align:left;cursor:pointer;color:var(--ink);font:inherit;transition:background .2s}.rvm-pi:hover{background:#FFE4EC}
+.rvm-pi>span{flex:none;width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}.rvm-pi img{max-width:90%;max-height:90%;object-fit:contain}.rvm-pi em{flex:1;min-width:0;font-style:normal;font-size:13.5px;font-weight:600}.rvm-pi small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.rvm-pi svg{flex:none;width:16px;height:16px;color:#A8235A}
+[data-theme="dark"] .prv-score{background:linear-gradient(165deg,#3a1826,#2a1520);box-shadow:inset 0 0 0 1px #ffffff14}[data-theme="dark"] .prv-ring{background:conic-gradient(#E5436A 0 var(--a),#4a2433 var(--a) 100%)}[data-theme="dark"] .prv-ring b{color:#FFB3C8}
+[data-theme="dark"] .prv-dist i{background:#ffffff14;box-shadow:none}[data-theme="dark"] .prc{box-shadow:inset 0 0 0 1px #ffffff14}[data-theme="dark"] .prc1{background:linear-gradient(160deg,#341a26,var(--surface) 65%)}[data-theme="dark"] .prc2{background:linear-gradient(160deg,#33231a,var(--surface) 65%)}
+[data-theme="dark"] .rvm-prod,[data-theme="dark"] .rvm-pi{background:#3a1d2a}[data-theme="dark"] .rvm-prod b{color:#FFB3C8}[data-theme="dark"] .rvm-x{background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .prv-nav button{background:#2c1922;color:#FFB3C8}
+@media (max-width:820px){.prv-in{grid-template-columns:minmax(0,1fr)}.prv-score{grid-template-columns:auto 1fr;justify-items:start;align-items:center;text-align:left;column-gap:16px;padding:20px 16px}
+ .prv-ring{grid-row:1/4;width:104px;height:104px}.prv-ring>div{width:84px;height:84px}.prv-ring b{font-size:32px}.prv-dist,.prv-write,.prv-note{grid-column:1/-1}
+ .prc{flex-basis:86%;padding:18px}.prc-t{font-size:17px}.rvm{padding:22px 18px 18px;border-radius:24px}.rvm-stars button{font-size:34px}}
 </style>
 
 </head>
@@ -3794,7 +3849,7 @@ function reviewsSection(H){const all=allReviews(H),n=all.length,avg=n?all.reduce
      <ul class="rw-dist">${dist.map(([s,c])=>`<li><span>${s}★</span><i><b style="width:${Math.round(c/n*100)}%"></b></i><em class="num">${c}</em></li>`).join("")}</ul>`:`<div class="rw-big"><b>New</b><span class="stars rv-e">★★★★★</span><small>No reviews yet</small></div>`}
      <button class="rw-write" type="button" data-wrev="">${IC.chat} Write a review</button></div></div>
    <div class="rw-wrap"><button class="rw-arr l" type="button" data-rw="-1" aria-label="Previous reviews">${IC.chevL}</button>
-    <div class="rw-track" id="rwTrack">${list.slice(0,24).map(rwCard).join("")}${rwInvite(n)}</div>
+    <div class="rw-track" id="rwTrack" data-autotrack>${list.slice(0,24).map(rwCard).join("")}${rwInvite(n)}</div>
     <button class="rw-arr r" type="button" data-rw="1" aria-label="More reviews">${IC.chevR}</button></div>
   </div></section>`}
 function rwCard(x,k){const p=x.pid&&P(x.pid),okP=p&&inShop(p),nm=(x.name||"Customer").trim(),c=RV_COL[(nm.charCodeAt(0)+k)%RV_COL.length],long=String(x.t).length>150;
@@ -3808,9 +3863,10 @@ const rwInvite=n=>`<article class="rwc rwc-inv"><span class="rwc-qm" aria-hidden
 function rwStep(tr,dir){const c=tr.querySelector(".rwc");if(!c)return;const w=c.getBoundingClientRect().width+16;const end=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-8;
   if(dir>0&&end)tr.scrollTo({left:0,behavior:"smooth"});else if(dir<0&&tr.scrollLeft<=4)tr.scrollTo({left:tr.scrollWidth,behavior:"smooth"});else tr.scrollBy({left:dir*w,behavior:"smooth"})}
 let rwTimer=null;
-function rwStart(){clearInterval(rwTimer);const tr=$("rwTrack");if(!tr||tr.scrollWidth<=tr.clientWidth+8)return;
-  tr.addEventListener("pointerdown",()=>{S.rwHold=Date.now()},{passive:true});tr.addEventListener("wheel",()=>{S.rwHold=Date.now()},{passive:true});
-  rwTimer=setInterval(()=>{const t=$("rwTrack");if(!t){clearInterval(rwTimer);return}if(document.hidden||t.matches(":hover")||t.matches(":focus-within")||(S.rwHold&&Date.now()-S.rwHold<9000))return;const r=t.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;rwStep(t,1)},4200)}
+function rwStart(){clearInterval(rwTimer);const tracks=[...document.querySelectorAll("[data-autotrack]")].filter(t=>t.scrollWidth>t.clientWidth+8);if(!tracks.length)return;
+  tracks.forEach(tr=>{tr.addEventListener("pointerdown",()=>{S.rwHold=Date.now()},{passive:true});tr.addEventListener("wheel",()=>{S.rwHold=Date.now()},{passive:true})});
+  rwTimer=setInterval(()=>{const live=[...document.querySelectorAll("[data-autotrack]")];if(!live.length){clearInterval(rwTimer);return}if(document.hidden||(S.rwHold&&Date.now()-S.rwHold<9000))return;
+    live.forEach(t=>{if(t.matches(":hover")||t.matches(":focus-within")||t.scrollWidth<=t.clientWidth+8)return;const r=t.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;rwStep(t,1)})},4200)}
 function rvFeat(x){if(!x)return "";const p=x.pid&&P(x.pid),nm=(x.name||"Customer").trim(),c=RV_COL[nm.charCodeAt(0)%RV_COL.length];
   return eager(`<div class="rvf-in"><span class="stars rvf-st" aria-label="${x.r} out of 5">${starStr(x.r)}</span><blockquote>${esc(x.t)}</blockquote>
    <div class="rvf-foot"><span class="rvc-av" style="background:${c}">${esc(nm.charAt(0).toUpperCase())}</span><span><b>${esc(nm)}</b>${x.area?`<small>${esc(x.area)}</small>`:""}</span>
@@ -4044,7 +4100,7 @@ V.offers=()=>{const H=homeCfg(),pr=H.promo,ps=shopProducts().filter(p=>off(p)>0)
 
 V.product=id=>{
   const x=P(id);
-  if(S.pdp.id!==id)S.pdp={id,shade:0,qty:1,tab:(S.revOpen===id||location.hash==="#review")?"rev":"desc",rating:5};else if(S.revOpen===id)S.pdp.tab="rev";
+  if(S.pdp.id!==id)S.pdp={id,shade:0,qty:1,tab:"desc",rating:5};
   if(!x)return S.mode==="loading"?storeNotice():`<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Product not found</h2><p class="muted">It may have been removed. <a class="link" href="#shop">Browse all products</a></p></div></div>`;
   const pd=S.pdp,stock=num(x.stock),r=ratingOf(x),revs=S.reviews[x.id]||[];
   const shades=Array.isArray(x.shades)?x.shades:[];
@@ -4084,7 +4140,7 @@ V.product=id=>{
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
     <h1>${esc(x.n)}</h1>
-    <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-tab="rev">${r.n} ${t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-tab="rev">Be the first to review</button>`}<button type="button" class="pd-wrv" data-wrev="${esc(x.id)}">${IC.chat} Write a review</button>${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
+    <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-torev="1">${r.n} ${t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-torev="1">Be the first to review</button>`}<button type="button" class="pd-wrv" data-wrev="${esc(x.id)}">${IC.chat} Write a review</button>${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
     <div class="pd-price"><div><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>${x.o>x.p?`<span class="pd-save">You save ${fmt(x.o-x.p)} (${off(x)}%)</span>`:""}<small>Price includes VAT · Delivery calculated at checkout</small></div>
     <div class="pd-hi">${hi.map(([a,b,i])=>`<div><span class="pd-hii">${i}</span><span><small>${a}</small><b>${esc(b)}</b></span></div>`).join("")}</div>
     ${variantChips(x,true)}
@@ -4098,7 +4154,8 @@ V.product=id=>{
     <div class="pd-del">${IC.truck}<span>Delivery: Dhaka <b>${fmt(S.settings.inside)}</b> · Outside Dhaka <b>${fmt(S.settings.outside)}</b> · <b>Free</b> over ${fmt(S.settings.freeOver)}</span></div>
     <div class="pd-help">${IC.headset}<span>Not sure if it suits your skin? Call <b>${esc(S.settings.hotline)}</b>${wa?` or <a class="link" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I want to ask about: "+x.n)}" target="_blank" rel="noopener">ask on WhatsApp</a>`:""}.</span></div>
    </div></div>
-  <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield],["rev",`Reviews (${revs.length})`,IC.chat]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${tabBody[pd.tab]}</div></section>
+  <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${tabBody[pd.tab]||tabBody.desc}</div></section>
+  ${pdReviews(x)}
   ${related.length?`<section class="s"><div class="archhead"><div><span class="t10eye">${IC.spark} Pairs well with</span><h2>You may also like</h2></div><a class="viewall" href="#cat-${slug(x.c)}">More ${esc(catName(x.c))} ${IC.arrow}</a></div>${gridHtml(related)}</section>`:""}
   <div class="pd-sticky"><span class="pd-sticky-img">${imgOf(x)}</span><span class="pd-sticky-t"><small>${esc(x.b)}</small><b class="num">${fmt(x.p)}</b></span><button class="btn" type="button" data-addpdp="${esc(x.id)}" ${stock<=0?"disabled":""}>${t("addToBag")}</button></div></div>`;
 };
@@ -4234,9 +4291,66 @@ V.account=()=>{
     <button class="btn ghost" type="submit">Save address</button><a class="link" href="#wishlist">♡ My wishlist (${S.wish.length})</a></form></div></div></div>`;
 };
 function writeReview(pid){
-  if(!S.user){try{sessionStorage.setItem("ob_next",pid&&P(pid)?pUrl(pid)+"#review":"/shop")}catch(e){}S.authMode="login";S.authErr="";go("account");toast("Please log in or create an account to write a review");return}
-  if(!pid){go("shop");toast("Open the product you bought and tap “Write a review”");return}
-  S.revOpen=pid;const r=route();if(r.name==="product"&&r.arg===pid)refresh();else go("product-"+pid)}
+  if(!S.user){try{sessionStorage.setItem("ob_next",pid&&P(pid)?pUrl(pid)+"#review":"/#review")}catch(e){}S.authMode="login";S.authErr="";go("account");toast("Please log in or create an account to write a review");return}
+  openRvm(pid||"")}
+/* ---------- review window (product page, home page, my orders) ---------- */
+const RV_LBL=["","Didn't like it","Could be better","It's okay","Liked it","Loved it!"];
+function openRvm(pid){if(!S.user){writeReview(pid);return}if(S.mode!=="live"){toast("Reviews open when the store is connected");return}
+  const mine=pid&&(S.reviews[pid]||[]).find(v=>v.uid===S.uid);
+  S.rvm={pid:pid&&P(pid)?pid:"",home:!pid,r:mine?Math.min(5,Math.max(1,num(mine.r)||5)):5,t:mine?mine.t||"":"",name:mine?.name||S.user.name||"",q:"",edit:!!mine};
+  let m=$("rvModal");if(!m){m=document.createElement("div");m.id="rvModal";document.body.appendChild(m);
+    m.addEventListener("click",e=>{if(e.target===m||e.target.classList.contains("rvm-back"))closeRvm()})}
+  renderRvm();document.body.classList.add("noscroll");setTimeout(()=>{const t=$("rvmText")||$("rvmQ");if(t)t.focus()},80)}
+function closeRvm(){S.rvm=null;const m=$("rvModal");if(m){m.classList.remove("open");m.innerHTML=""}document.body.classList.remove("noscroll")}
+function rvmPicks(){const m=S.rvm,seen=new Set(),mine=[];allMine().forEach(o=>(o.items||[]).forEach(i=>{const p=P(i.id);if(p&&!seen.has(p.id)){seen.add(p.id);mine.push(p)}}));
+  const q=m.q.trim().toLowerCase(),hits=q.length>1?shopProducts().filter(p=>(p.n+" "+p.b).toLowerCase().includes(q)&&!seen.has(p.id)).slice(0,6):[];
+  const row=p=>`<button type="button" class="rvm-pi" data-rvmpick="${esc(p.id)}"><span>${imgOf(p)}</span><em><small>${esc(p.b||"")}</small>${esc(p.n)}</em>${IC.chevR}</button>`;
+  return (mine.length?`<p class="rvm-lab">From your orders</p>${mine.slice(0,6).map(row).join("")}`:"")+(hits.length?`<p class="rvm-lab">Search results</p>${hits.map(row).join("")}`:q.length>1?`<p class="rvm-none">No product found for “${esc(m.q)}”.</p>`:mine.length?"":`<p class="rvm-none">Type the name of the product you bought.</p>`)}
+function renderRvm(){const m=S.rvm,box=$("rvModal");if(!m||!box)return;const p=m.pid&&P(m.pid);
+  box.innerHTML=`<div class="rvm-back"></div><form class="rvm" id="rvmForm" role="dialog" aria-modal="true" aria-label="Write a review">
+   <button class="rvm-x" type="button" data-rvmx="1" aria-label="Close">✕</button>
+   <div class="rvm-top"><span class="rvm-badge">${IC.chat}</span><div><span class="t10eye">${m.edit?"Edit your review":"Write a review"}</span><h3>${p?"How was it?":"Which product did you buy?"}</h3></div></div>
+   ${p?`<div class="rvm-prod"><span>${imgOf(p)}</span><em><small>${esc(p.b||"")}</small><b>${esc(p.n)}</b></em>${m.home?`<button type="button" class="link" data-rvmpick="">Change</button>`:""}</div>
+   <div class="rvm-stars" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(i=>`<button type="button" data-rvmr="${i}" class="${i<=m.r?"on":""}" aria-label="${i} star${i>1?"s":""}" aria-checked="${i===m.r}" role="radio">★</button>`).join("")}<b id="rvmLbl">${RV_LBL[m.r]}</b></div>
+   <label class="f">Your review<textarea class="in" id="rvmText" rows="4" maxlength="600" required placeholder="What did you like? How did your skin feel? Would you buy it again?">${esc(m.t)}</textarea><small class="rvm-cnt" id="rvmCnt">${m.t.length}/600</small></label>
+   <label class="f">Name shown with your review<input class="in" id="rvmName" maxlength="40" required value="${esc(m.name)}"></label>
+   <p class="rvm-ok">${IC.shield} Posting from your verified account. Please share your honest experience.</p>
+   <button class="btn rvm-go" type="submit" id="rvmGo">${m.edit?"Update review":"Post review"} ${IC.arrow}</button>`
+   :`<label class="f">Search product<input class="in" id="rvmQ" value="${esc(m.q)}" placeholder="e.g. COSRX snail essence" autocomplete="off"></label><div class="rvm-list" id="rvmList">${rvmPicks()}</div>`}
+  </form>`;box.classList.add("open")}
+async function submitRvm(){const m=S.rvm;if(!m||!m.pid)return;const t=$("rvmText").value.trim(),nm=$("rvmName").value.trim();
+  if(t.length<3){toast("Please write a few words about the product");return}if(!nm){toast("Please add your name");return}
+  const b=$("rvmGo");if(b){b.disabled=true;b.textContent="Posting…"}
+  try{const ref=db.doc("reviews/"+S.uid);const cur=await ref.get();const items={...((cur.exists&&(cur.data()||{}).items)||{})};
+    items[m.pid]={r:m.r,t,name:nm,date:today()};await ref.set({items});
+    S.reviews[m.pid]=[{...items[m.pid],uid:S.uid},...(S.reviews[m.pid]||[]).filter(v=>v.uid!==S.uid)];
+    const pid=m.pid,home=m.home;closeRvm();toast(m.edit?"Your review is updated":"Thank you! Your review is live");
+    if(home)go("product-"+pid);else{refresh();setTimeout(()=>{const el=$("pdReviews");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150)}}
+  catch(err){if(b){b.disabled=false;b.textContent="Post review"}toast(err.code==="Please log in to write a review."?err.code:"Couldn't post review. Please try again.")}}
+document.addEventListener("input",e=>{if(!S.rvm)return;const id=e.target.id;
+  if(id==="rvmQ"){S.rvm.q=e.target.value;const l=$("rvmList");if(l)l.innerHTML=rvmPicks()}
+  else if(id==="rvmText"){S.rvm.t=e.target.value;const c=$("rvmCnt");if(c)c.textContent=e.target.value.length+"/600"}
+  else if(id==="rvmName")S.rvm.name=e.target.value});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.rvm)closeRvm()});
+/* ---------- product page review section ---------- */
+function pdReviews(x){const revs=(S.reviews[x.id]||[]).filter(v=>v&&v.t).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))),n=revs.length,avg=n?revs.reduce((a,v)=>a+num(v.r),0)/n:0;
+  const mine=S.uid&&revs.find(v=>v.uid===S.uid),dist=[5,4,3,2,1].map(s=>[s,revs.filter(v=>Math.round(num(v.r))===s).length]),id=esc(x.id);
+  return `<section class="s prv" id="pdReviews"><div class="prv-in">
+   <aside class="prv-score"><div class="prv-ring" style="--a:${n?Math.round(avg/5*100):0}%"><div><b class="num">${n?avg.toFixed(1):"0.0"}</b><small>out of 5</small></div></div>
+    <span class="stars prv-st">${n?starStr(avg):"☆☆☆☆☆"}</span><small class="prv-cnt">${n?`Based on ${n} verified review${n>1?"s":""}`:"No reviews yet"}</small>
+    <ul class="prv-dist">${dist.map(([s,c])=>`<li><span>${s}★</span><i><b style="width:${n?Math.round(c/n*100):0}%"></b></i><em class="num">${c}</em></li>`).join("")}</ul>
+    <button class="prv-write" type="button" data-wrev="${id}">${IC.chat} ${mine?"Edit your review":"Write a review"}</button>
+    <p class="prv-note">${IC.shield} Only registered customers can review, so every review here is real.</p></aside>
+   <div class="prv-main"><div class="prv-head"><div><span class="t10eye">${IC.chat} Customer reviews</span><h2>${n?"What shoppers say":"No reviews yet"}</h2></div>
+     ${n>1?`<div class="prv-nav"><button type="button" data-rw="-1" data-trk="prvTrack" aria-label="Previous review">${IC.chevL}</button><button type="button" data-rw="1" data-trk="prvTrack" aria-label="Next review">${IC.chevR}</button></div>`:""}</div>
+    ${n?`<div class="prv-track" id="prvTrack" data-autotrack>${revs.map((v,k)=>prvCard(v,k)).join("")}${n<3&&!mine?`<article class="prc prc-inv"><span class="prc-q" aria-hidden="true">“</span><b>Used it too?</b><p>Your experience helps the next shopper choose the right product for their skin.</p><button class="btn" type="button" data-wrev="${id}">${IC.chat} Write a review</button></article>`:""}</div>`
+     :`<div class="prv-empty"><span class="rv-estars" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i style="--d:${k*.15}s">★</i>`).join("")}</span><b>Be the first to share your experience</b><p>Bought ${esc(x.n)}? Tell other shoppers how it worked for your skin.</p><button class="btn" type="button" data-wrev="${id}">${IC.chat} Write the first review</button></div>`}
+   </div></div></section>`}
+function prvCard(v,k){const nm=(v.name||"Customer").trim(),c=RV_COL[(nm.charCodeAt(0)+k)%RV_COL.length],me=S.uid&&v.uid===S.uid;
+  return `<article class="prc prc${k%3}"><span class="prc-q" aria-hidden="true">“</span>
+   <div class="prc-top"><span class="stars prc-st" aria-label="${num(v.r)} out of 5">${starStr(num(v.r))}</span><b class="prc-lbl">${RV_LBL[Math.round(num(v.r))]||""}</b></div>
+   <p class="prc-t">${esc(v.t)}</p>
+   <div class="prc-who"><span class="rvc-av" style="background:${c}">${esc(nm.charAt(0).toUpperCase())}</span><span><b>${esc(nm)}${me?` <em class="prc-me">You</em>`:""}</b><small>${v.date?dateStr(v.date):""}</small></span><span class="rwc-v">${IC.shield} Verified</span></div></article>`}
 async function authCall(a,body){S.authErr="";S.authBusy=true;refresh();try{await obApi(a,body);let nx="";try{nx=sessionStorage.getItem("ob_next")||"";sessionStorage.removeItem("ob_next")}catch(e){}if(nx&&nx.startsWith("/")&&!nx.startsWith("//"))location.href=nx;else location.reload()}catch(e){S.authErr=e.message;S.authBusy=false;refresh()}}
 V.wishlist=()=>{const list=S.wish.map(P).filter(Boolean);
   return `<div class="wrap"><h1 class="pagetitle">${t("wishlist")}</h1>${list.length?gridHtml(list):`<div class="panel"><p class="muted">Tap ♡ on any product to save it here.</p></div>`}</div>`};
@@ -4744,7 +4858,7 @@ function render(){
   if(r.name!=="home")S.flashEnd=null;
   if(!r.name.startsWith("admin")){S.hd=null;S.pd=null}
   initCarousels();initShowcases();fcLayout();cbStart();rwStart();
-  if((S.revOpen||location.hash==="#review")&&r.name==="product"){const fm=$("reviewForm");if(fm){S.pdp.tab="rev";S.revOpen=null;if(location.hash)history.replaceState(null,"",location.pathname);setTimeout(()=>{const el=$("reviewForm")||document.querySelector(".pd-tabs");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});const ta=$("rvText");if(ta)ta.focus({preventScroll:true})},120)}}
+  if(location.hash==="#review"&&S.user&&S.mode==="live"&&(r.name==="home"||(r.name==="product"&&P(r.arg)))){history.replaceState(null,"",location.pathname);setTimeout(()=>openRvm(r.name==="product"?r.arg:""),250)}
   const nS=document.querySelectorAll(".slide").length;if($("slides")&&nS>1){let i=0;slideTimer=setInterval(()=>showSlide(++i%nS),6000)}
   tick();
 }
@@ -4849,7 +4963,11 @@ document.addEventListener("click",async e=>{
   else if(d.bri!==undefined){S.brI=+d.bri;S.brHold=Date.now();updateBr()}
   else if(d.nai!==undefined){S.naI=+d.nai;S.naHold=Date.now();updateNa()}
   else if(d.wrev!==undefined){writeReview(d.wrev||"")}
-  else if(d.rw){const tr=$("rwTrack");if(tr){S.rwHold=Date.now();rwStep(tr,+d.rw)}}
+  else if(d.rw){const tr=$(d.trk||"rwTrack");if(tr){S.rwHold=Date.now();rwStep(tr,+d.rw)}}
+  else if(d.torev){const el=$("pdReviews");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(d.rvmx){closeRvm()}
+  else if(d.rvmr){S.rvm.r=+d.rvmr;document.querySelectorAll("[data-rvmr]").forEach(b=>{b.classList.toggle("on",+b.dataset.rvmr<=S.rvm.r);b.setAttribute("aria-checked",+b.dataset.rvmr===S.rvm.r)});const l=$("rvmLbl");if(l)l.textContent=RV_LBL[S.rvm.r]}
+  else if(d.rvmpick!==undefined&&S.rvm){const pid=d.rvmpick,mine=pid&&(S.reviews[pid]||[]).find(v=>v.uid===S.uid);S.rvm.pid=pid;if(mine){S.rvm.r=num(mine.r)||5;S.rvm.t=mine.t||"";S.rvm.edit=true}else S.rvm.edit=false;renderRvm();setTimeout(()=>{const t=$("rvmText")||$("rvmQ");if(t)t.focus()},50)}
   else if(d.rvstep){const n=Math.min(20,(S._rv||[]).length)||1;S.rvI=(((S.rvI||0)+ +d.rvstep)%n+n)%n;S.rvHold=Date.now();updateRv()}
   else if(d.rvi!==undefined){S.rvI=+d.rvi;S.rvHold=Date.now();updateRv()}
   else if(d.mag!==undefined){S.magI=+d.mag;S.magHold=Date.now();updateMag()}
@@ -4974,6 +5092,7 @@ document.addEventListener("submit",async e=>{
     $("trackOut").innerHTML=o?orderCard(o,true):`<div class="panel"><p><b>We couldn't find that order.</b></p><p class="muted">Check the order number and phone, or call ${esc(S.settings.hotline)}. You can track orders placed from this account.</p></div>`}
   else if(f.id==="profileForm"){S.profile={...S.profile,name:$("pfName").value.trim(),phone:$("pfPhone").value.trim(),email:$("pfEmail").value.trim(),addr:$("pfAddr").value.trim()};store("profile",S.profile);toast("Details saved")}
   else if(f.id==="reviewForm")postReview();
+  else if(f.id==="rvmForm")submitRvm();
   else if(f.id==="loginForm")authCall("login",{id:$("lgId").value.trim(),password:$("lgPw").value});
   else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value,code:$("rgCode")?.value.trim()||""});
   else if(f.id==="resetForm")authCall("otpreset",{phone:$("rsPhone").value.trim(),code:$("rsCode").value.trim(),password:$("rsPw").value});
