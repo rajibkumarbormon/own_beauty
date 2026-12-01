@@ -6,15 +6,16 @@ DirectoryIndex index.html
 RewriteEngine On
 # Let SSL certificate checks through untouched
 RewriteRule ^\.well-known/ - [L]
+# Domain move to https://ownbeauty.com.bd is paused until its SSL certificate is valid.
 # Main address is https://ownbeauty.com.bd: old address and www move there (keeps the page path)
-RewriteCond %{HTTP_HOST} ^ecom\.tecco\.com\.bd$ [NC,OR]
-RewriteCond %{HTTP_HOST} ^www\.ownbeauty\.com\.bd$ [NC]
-RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
+# RewriteCond %{HTTP_HOST} ^ecom\.tecco\.com\.bd$ [NC,OR]
+# RewriteCond %{HTTP_HOST} ^www\.ownbeauty\.com\.bd$ [NC]
+# RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
 # Always use https on the main address
-RewriteCond %{HTTP_HOST} ^ownbeauty\.com\.bd$ [NC]
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
+# RewriteCond %{HTTP_HOST} ^ownbeauty\.com\.bd$ [NC]
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+# RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
 RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
 # Never serve hidden files (.env, .git ...) except the SSL check folder
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
