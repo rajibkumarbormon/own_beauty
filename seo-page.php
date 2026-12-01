@@ -1,0 +1,158 @@
+<?php
+// Own Beauty — gives every address its own Google title, description, share picture and structured data,
+// plus a plain-HTML copy of the page content for search engines. Used by index.php only.
+if (!defined('OB') || !isset($html)) { http_response_code(404); exit; }
+
+$path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$seg = trim(rawurldecode($path), '/');
+if (preg_match('/^index\.(html|php)$/', $seg)) $seg = '';
+$parts = $seg === '' ? [] : explode('/', $seg, 2);
+$kind = $parts[0] ?? '';
+$arg = $parts[1] ?? '';
+
+$SITE = 'Own Beauty';
+$home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty — Original Korean Skincare & Makeup Shop in Bangladesh';
+$home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Own Beauty — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.';
+$seo = ['title' => '', 'desc' => $home_desc, 'url' => SEO_SITE . ($seg === '' ? '/' : '/' . implode('/', array_map('rawurlencode', explode('/', $seg)))), 'robots' => 'index,follow', 'img' => SEO_SITE . '/logo.png', 'type' => 'website', 'ld' => [], 'body' => '', 'status' => 200];
+$crumbs = function (array $items): array {
+  $l = []; foreach ($items as $i => [$name, $url]) $l[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => $url];
+  return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $l];
+};
+$plist = function (array $list, int $max = 60): string {
+  $o = ''; $i = 0;
+  foreach ($list as $id => $p) { if ($i++ >= $max) break; $o .= '<li><a href="' . seo_e(seo_purl((string)$id)) . '">' . seo_e($p['n'] ?? '') . '</a> — ৳' . seo_e(seo_num($p['p'] ?? 0)) . '</li>'; }
+  return $o ? "<ul>$o</ul>" : '';
+};
+$STATIC = ['shop' => ['Shop all products', 'Shop original Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.'],
+  'offers' => ['Offers & discounts', 'Today\'s beauty deals and discounts at Own Beauty — original skincare and makeup at the best price in Bangladesh.'],
+  'brands' => ['All brands', 'All Korean and global beauty brands at Own Beauty Bangladesh — 100% original products.'],
+  'bestsellers' => ['Best sellers', 'The most loved skincare and makeup at Own Beauty Bangladesh.'],
+  'new-arrivals' => ['New arrivals', 'Newly arrived Korean skincare and makeup at Own Beauty Bangladesh.'],
+  'blog' => ['Beauty blog', 'Skincare guides, routines and ingredient tips from Own Beauty.'],
+  'about' => ['About us', ''], 'contact' => ['Contact us', ''], 'faq' => ['Frequently asked questions', ''], 'delivery' => ['Delivery information', ''],
+  'returns' => ['Return & refund policy', ''], 'terms' => ['Terms & conditions', ''], 'privacy' => ['Privacy policy', '']];
+$PRIVATE = ['cart' => 'Shopping bag', 'checkout' => 'Checkout', 'account' => 'My account', 'wishlist' => 'Wishlist', 'track-order' => 'Track your order'];
+$vis = seo_visible();
+
+if ($seg === '') {
+  $seo['title'] = $home_title;
+  $org = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $SITE, 'url' => SEO_SITE . '/', 'logo' => SEO_SITE . '/logo.png'];
+  $same = []; foreach (['facebook', 'instagram', 'tiktok', 'youtube'] as $k) { $u = trim((string)($st[$k] ?? '')); if ($u !== '') $same[] = preg_match('#^https?://#', $u) ? $u : 'https://' . $u; }
+  if ($same) $org['sameAs'] = $same;
+  $tel = trim((string)($st['hotline'] ?? '01934-237130'));
+  if ($tel !== '') $org['contactPoint'] = ['@type' => 'ContactPoint', 'telephone' => '+88' . preg_replace('/\D/', '', $tel), 'contactType' => 'customer service', 'areaServed' => 'BD', 'availableLanguage' => ['en', 'bn']];
+  $seo['ld'][] = $org;
+  $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $SITE, 'url' => SEO_SITE . '/'];
+  $cl = ''; foreach (seo_cats() as $c) $cl .= '<li><a href="' . SEO_SITE . '/category/' . seo_slug($c['id']) . '">' . seo_e(seo_cat_name($c)) . '</a></li>';
+  $seo['body'] = '<h1>' . seo_e($home_title) . '</h1><p>' . seo_e($home_desc) . '</p><h2>Categories</h2><ul>' . $cl . '</ul><h2>Products</h2>' . $plist($vis, 40);
+} elseif ($kind === 'product' && $arg !== '') {
+  [$byS, $byId] = seo_slugmap();
+  $id = $byS[$arg] ?? (isset(seo_products()[$arg]) ? $arg : null);
+  if ($id === null) { $seo['status'] = 404; }
+  else {
+    $canon = seo_purl($id);
+    if ($canon !== SEO_SITE . '/product/' . $arg) { header('Location: ' . $canon, true, 301); exit; }
+    $p = seo_products()[$id];
+    $n = (string)($p['n'] ?? ''); $b = (string)($p['b'] ?? '');
+    $seo['url'] = $canon;
+    $seo['title'] = trim((string)($p['seoTitle'] ?? '')) ?: $n . ($b !== '' && stripos($n, $b) === false ? ' — ' . $b : '') . ' Price in Bangladesh';
+    $plain = preg_replace('/<[^>]*>/', ' ', (string)($p['d'] ?? ''));
+    $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty. ' . $plain);
+    $seo['img'] = seo_img($id, $p); $seo['type'] = 'product';
+    $price = seo_num($p['p'] ?? 0); $instock = (int)($p['stock'] ?? 0) > 0;
+    if (!isset($vis[$id])) $seo['robots'] = 'noindex,follow';
+    $prod = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $n, 'image' => [$seo['img']], 'description' => seo_cut($plain ?: $seo['desc']), 'sku' => $id, 'url' => $canon,
+      'offers' => ['@type' => 'Offer', 'url' => $canon, 'priceCurrency' => 'BDT', 'price' => $price, 'itemCondition' => 'https://schema.org/NewCondition',
+        'availability' => $instock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'seller' => ['@type' => 'Organization', 'name' => $SITE],
+        'priceValidUntil' => date('Y-m-d', strtotime('+6 months')),
+        'shippingDetails' => ['@type' => 'OfferShippingDetails', 'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'BD'],
+          'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => seo_num($st['inside'] ?? 70), 'currency' => 'BDT'],
+          'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'], 'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY']]],
+        'hasMerchantReturnPolicy' => ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'BD', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays' => 3, 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/FreeReturn']]];
+    if ($b !== '') $prod['brand'] = ['@type' => 'Brand', 'name' => $b];
+    if (!empty($p['c'])) $prod['category'] = (string)$p['c'];
+    [$rc, $ra] = seo_rating($id);
+    if ($rc > 0) $prod['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $ra, 'reviewCount' => $rc, 'bestRating' => 5, 'worstRating' => 1];
+    $seo['ld'][] = $prod;
+    $cr = [['Home', SEO_SITE . '/']];
+    foreach (seo_cats() as $c) if ($c['id'] === ($p['c'] ?? null)) $cr[] = [seo_cat_name($c), SEO_SITE . '/category/' . seo_slug($c['id'])];
+    $cr[] = [$n, $canon];
+    $seo['ld'][] = $crumbs($cr);
+    $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a>' . (count($cr) > 2 ? ' / <a href="' . seo_e($cr[1][1]) . '">' . seo_e($cr[1][0]) . '</a>' : '') . '</nav><h1>' . seo_e($n) . '</h1>'
+      . '<p><b>৳' . seo_e($price) . '</b>' . ($instock ? ' — In stock' : ' — Out of stock') . ($b !== '' ? ' · Brand: <a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a>' : '') . '</p>'
+      . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '');
+  }
+} elseif ($kind === 'category' && $arg !== '') {
+  $cat = null; foreach (seo_cats() as $c) if (seo_slug($c['id']) === $arg) $cat = $c;
+  if (!$cat) $seo['status'] = 404;
+  else {
+    $n = seo_cat_name($cat);
+    $seo['title'] = trim((string)($cat['seoTitle'] ?? '')) ?: $n . ' Price in Bangladesh — Original ' . $n;
+    $seo['desc'] = trim((string)($cat['seoDesc'] ?? '')) ?: seo_cut('Shop original ' . $n . ' in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.');
+    $list = array_filter($vis, fn($p) => ($p['c'] ?? '') === $cat['id']);
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$n, $seo['url']]]);
+    $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist($list, 100);
+  }
+} elseif ($kind === 'brand' && $arg !== '') {
+  $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
+  if ($b === null) $seo['status'] = 404;
+  else {
+    $seo['title'] = $b . ' Products Price in Bangladesh — 100% Original';
+    $seo['desc'] = seo_cut('Buy 100% original ' . $b . ' products in Bangladesh from Own Beauty. Cash on delivery all over Bangladesh.');
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Brands', SEO_SITE . '/brands'], [$b, $seo['url']]]);
+    $seo['body'] = '<h1>' . seo_e($b) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist(array_filter($vis, fn($p) => ($p['b'] ?? '') === $b), 100);
+  }
+} elseif ($kind === 'page' && $arg !== '') {
+  $pg = seo_col('pages')[$arg] ?? null;
+  if (!$pg || empty($pg['title'])) $seo['status'] = 404;
+  else {
+    $seo['title'] = trim((string)($pg['seoTitle'] ?? '')) ?: (string)$pg['title'];
+    $seo['desc'] = trim((string)($pg['seoDesc'] ?? '')) ?: seo_cut(($pg['intro'] ?? '') . ' ' . ($pg['body'] ?? '')) ?: $home_desc;
+    if (!empty($pg['img']) && preg_match('/^[A-Za-z0-9_-]+$/', $pg['img'])) $seo['img'] = SEO_SITE . '/_blob/' . $pg['img'];
+    $list = []; foreach ((array)($pg['ids'] ?? []) as $i) if (isset($vis[$i])) $list[$i] = $vis[$i];
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [(string)$pg['title'], $seo['url']]]);
+    $seo['body'] = '<h1>' . seo_e($pg['title']) . '</h1><p>' . seo_e(($pg['intro'] ?? '') . ' ' . ($pg['body'] ?? '')) . '</p>' . $plist($list);
+  }
+} elseif ($kind === 'blog' && $arg !== '') {
+  $g = seo_guides()[$arg] ?? null;
+  if ($g === null) $seo['status'] = 404;
+  else { $seo['title'] = $g; $seo['type'] = 'article'; $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $g, 'url' => $seo['url'], 'publisher' => ['@type' => 'Organization', 'name' => $SITE, 'logo' => ['@type' => 'ImageObject', 'url' => SEO_SITE . '/logo.png']]];
+    $seo['body'] = '<h1>' . seo_e($g) . '</h1>'; }
+} elseif ($kind === 'type' && $arg !== '') {
+  $seo['title'] = ucwords(str_replace('-', ' ', $arg)) . ' Price in Bangladesh';
+  $seo['desc'] = seo_cut('Shop original ' . str_replace('-', ' ', $arg) . ' in Bangladesh at Own Beauty. Cash on delivery all over Bangladesh.');
+} elseif (isset($STATIC[$seg])) {
+  [$seo['title'], $d] = $STATIC[$seg]; if ($d !== '') $seo['desc'] = $d;
+  $seo['body'] = '<h1>' . seo_e($seo['title']) . '</h1>' . ($seg === 'shop' ? $plist($vis, 200) : '');
+  if ($seg === 'brands') { $o = ''; foreach (seo_brands() as $b) $o .= '<li><a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a></li>'; $seo['body'] .= "<ul>$o</ul>"; }
+} elseif (isset($PRIVATE[$seg])) {
+  $seo['title'] = $PRIVATE[$seg]; $seo['robots'] = 'noindex,follow';
+} elseif ($kind === 'admin' || $kind === 'order-complete') {
+  $seo['title'] = $kind === 'admin' ? 'Admin' : 'Order complete'; $seo['robots'] = 'noindex,nofollow';
+} else {
+  $seo['status'] = 404;
+}
+if ($seo['status'] === 404) { $seo['title'] = 'Page not found'; $seo['robots'] = 'noindex,follow'; $seo['body'] = '<h1>Page not found</h1><p><a href="' . SEO_SITE . '/shop">Browse all products</a></p>'; }
+
+http_response_code($seo['status']);
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-cache');
+$full = $seg === '' ? $seo['title'] : $seo['title'] . ' | ' . $SITE;
+$tags = '<title>' . seo_e($full) . "</title>\n"
+  . '<meta name="description" content="' . seo_e($seo['desc']) . "\">\n"
+  . '<meta name="robots" content="' . $seo['robots'] . ($seo['robots'][0] === 'i' ? ',max-image-preview:large,max-snippet:-1' : '') . "\">\n"
+  . ($seo['status'] === 200 ? '<link rel="canonical" href="' . seo_e($seo['url']) . "\">\n" : '')
+  . '<meta property="og:site_name" content="' . $SITE . "\">\n<meta property=\"og:locale\" content=\"en_US\">\n"
+  . '<meta property="og:type" content="' . $seo['type'] . "\">\n"
+  . '<meta property="og:title" content="' . seo_e($full) . "\">\n"
+  . '<meta property="og:description" content="' . seo_e($seo['desc']) . "\">\n"
+  . '<meta property="og:url" content="' . seo_e($seo['url']) . "\">\n"
+  . '<meta property="og:image" content="' . seo_e($seo['img']) . "\">\n"
+  . '<meta name="twitter:card" content="summary_large_image">' . "\n";
+if ($seo['type'] === 'product' && isset($price)) $tags .= '<meta property="product:price:amount" content="' . seo_e($price) . "\">\n<meta property=\"product:price:currency\" content=\"BDT\">\n";
+foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
+
+// swap the page's default head tags for these
+$html = preg_replace(['#<title>.*?</title>\s*#s', '#<meta name="description"[^>]*>\s*#', '#<link rel="canonical"[^>]*>\s*#'], '', $html, 1);
+$html = preg_replace('#<meta name="viewport"#', $tags . '<meta name="viewport"', $html, 1) ?? $html;
+if ($seo['body'] !== '') $html = str_replace('<main id="view" tabindex="-1"></main>', '<main id="view" tabindex="-1"><div class="wrap seo-copy">' . $seo['body'] . '</div></main>', $html);

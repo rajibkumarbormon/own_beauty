@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Own Beauty — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.">
 <meta name="theme-color" content="#E5436A">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="/logo.png">
 <link rel="canonical" href="https://ownbeauty.com.bd/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
@@ -2862,6 +2862,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .otp-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 @media (max-width:1000px){.adm-grid,.adm-grid2{grid-template-columns:1fr}.adm-grid>.stack:last-child{position:static}}
 @media (max-width:680px){.sw-grid{grid-template-columns:1fr}}
+.seobox{border:1px dashed var(--line,#e5c9d3);border-radius:12px;padding:10px 12px}.seobox summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--berry,#A8235A)}
 </style>
 
 </head>
@@ -2878,7 +2879,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 <header class="site">
   <div class="wrap top">
     <button class="menubtn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="navDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
-    <a class="logo" href="#home" aria-label="Own Beauty home"><img src="logo.png" alt="Own Beauty" class="logoimg"></a>
+    <a class="logo" href="#home" aria-label="Own Beauty home"><img src="/logo.png" alt="Own Beauty" class="logoimg"></a>
     <form class="search" id="searchForm" role="search" autocomplete="off">
       <input id="q" type="search" aria-label="Search products">
       <button type="submit" aria-label="Search"><i class="si" data-ic="search"></i></button>
@@ -2899,7 +2900,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 <footer>
   <div class="wrap fcols">
     <div class="fbrand">
-      <img src="logo.png" alt="Own Beauty" class="logoimg big">
+      <img src="/logo.png" alt="Own Beauty" class="logoimg big">
       <p data-t="tagline">Your skin, your routine. Authentic beauty and skincare for Bangladesh.</p>
       <div class="socials" id="socials"></div>
     </div>
@@ -2924,7 +2925,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
   <div id="miniSum"></div>
 </aside>
 <div class="toast" id="toast" role="status" hidden></div>
-<aside class="navdrawer" id="navDrawer" aria-label="Menu" hidden><div class="nd-head"><img src="logo.png" alt="Own Beauty" class="logoimg"><button class="close" id="closeNav" type="button" aria-label="Close menu">✕</button></div><div class="nd-body" id="navBody"></div></aside>
+<aside class="navdrawer" id="navDrawer" aria-label="Menu" hidden><div class="nd-head"><img src="/logo.png" alt="Own Beauty" class="logoimg"><button class="close" id="closeNav" type="button" aria-label="Close menu">✕</button></div><div class="nd-body" id="navBody"></div></aside>
 <nav class="tabbar" id="tabbar" aria-label="Quick links">
   <a href="#home" data-tab-r="home"><i class="si" data-ic="home"></i><span>Home</span></a>
   <a href="#shop" data-tab-r="shop"><i class="si" data-ic="grid"></i><span>Shop</span></a>
@@ -2933,7 +2934,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
   <a href="#account" data-tab-r="account"><i class="si" data-ic="user"></i><span>Account</span></a>
 </nav>
 
-<script src="ob-runtime.js?v=acct1"></script>
+<script src="/ob-runtime.js?v=seo1"></script>
 <script>
 /* ---------- data ---------- */
 const BASE_CATS=["Skincare","Sunscreen","Makeup","Hair care","Body care","Combo"];const CATS=BASE_CATS.slice();let CAT_CFG={};
@@ -2942,7 +2943,7 @@ function applyCats(){const H=normHome(S.home);CAT_CFG={};H.cats.forEach(x=>{CAT_
 const CONCERNS=[["Acne","AC","#DDEFF0","#2E8A8F"],["Dark spots","DS","#FFE3C7","#B5600F"],["Dry skin","DR","#E3EDE6","#3F6E5C"],["Oily skin","OS","#FFE9B8","#A06A10"],["Hair fall","HF","#F3E2C9","#6B3D1E"],["Sensitive","SN","#F1ECF5","#6D4C9A"]];
 const STATUSES=["Pending","Confirmed","Shipped","Delivered","Cancelled"];
 const DISTRICTS={inside:["Dhaka City"],sub:["Gazipur","Narayanganj","Savar","Keraniganj","Tongi"],outside:["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dinajpur","Faridpur","Feni","Gaibandha","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"]};
-const DEFAULT_SETTINGS={hotline:"01934-237130",whatsapp:"8801934237130",email:"ownbeautybd@gmail.com",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,freeOver:2000,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"instagram.com/ownbeauty.com.bd",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty! I want to order:",announcement:"Free delivery on orders over ৳2,000 · Cash on Delivery all over Bangladesh"};
+const DEFAULT_SETTINGS={seoTitle:"",seoDesc:"",hotline:"01934-237130",whatsapp:"8801934237130",email:"ownbeautybd@gmail.com",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,freeOver:2000,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"instagram.com/ownbeauty.com.bd",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty! I want to order:",announcement:"Free delivery on orders over ৳2,000 · Cash on Delivery all over Bangladesh"};
 const DEMO=[
  {id:"p1",n:"Rice Water Brightening Cleanser 150ml",b:"Seoul Dew",c:"Skincare",k:"Dark spots",p:950,o:1250,stock:40,col:"#F4E3C3",cap:"#B8862E",sh:"tube",flash:true,sold:212,d:"A low-pH gel cleanser with fermented rice water that lifts sunscreen and dust without leaving skin tight.",use:"Massage onto damp skin morning and night, then rinse.",ing:"Rice water, glycerin, niacinamide, centella extract."},
  {id:"p2",n:"Niacinamide 10% + Zinc Serum 30ml",b:"Lab Pure",c:"Skincare",k:"Acne",p:780,o:990,stock:55,col:"#E5EEF2",cap:"#3F6E80",sh:"dropper",flash:true,sold:540,d:"Controls oil, calms breakouts and visibly reduces large pores.",use:"Apply 3–4 drops after cleansing, before moisturiser.",ing:"Niacinamide 10%, zinc PCA 1%, hyaluronic acid."},
@@ -3055,7 +3056,7 @@ function variantChips(x,asLinks){
     return `<div class="vars">${g.map(m=>el(m,"sw","",`style="background:${m.color&&/^#[0-9a-fA-F]{6}$/.test(m.color)?m.color:shadeHex(m.shade)}"`)).join("")}<span class="varname">Shade: ${esc(cur?.shade||"")}</span></div>`}
   return `<div class="vars">${g.map(m=>el(m,"sz",esc(m.size||"Standard"))).join("")}</div>`;
 }
-const imgOf=(x,w)=>x.img&&/^[A-Za-z0-9_-]+$/.test(x.img)?`<img src="/_blob/${x.img}" alt="${esc(x.n)}" loading="lazy">`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+const imgOf=(x,w)=>x.img&&/^[A-Za-z0-9_-]+$/.test(x.img)?`<img src="/_blob/${x.img}" alt="${esc(x.n)}" loading="lazy">`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 const tint=x=>`background:${hex(x.col)}66`;
 
 /* ---------- state ---------- */
@@ -3116,15 +3117,61 @@ function totals(district){
   return {lines,sub,ship,disc,total:sub+ship-disc,cp};
 }
 
-/* ---------- router ---------- */
-function route(){
-  const h=decodeURIComponent(location.hash.slice(1))||"home";
-  const m=h.match(/^(product|done|admin|cat|brand|type|page|guide)-(.+)$/);
-  if(m)return {name:m[1]==="admin"?"admin-"+m[2]:m[1],arg:m[2]};
-  return {name:h,arg:null};
-}
-const go=h=>{if(location.hash==="#"+h)render();else location.hash=h};
-window.addEventListener("hashchange",()=>{render();window.scrollTo({top:0});closeCart()});
+/* ---------- router (real, search-friendly addresses: /product/name, /category/name …) ---------- */
+const PATHS={home:"",shop:"shop",offers:"offers",brands:"brands",bestsellers:"bestsellers",new:"new-arrivals",edit:"blog",track:"track-order",account:"account",wishlist:"wishlist",cart:"cart",checkout:"checkout",about:"about",contact:"contact",faq:"faq",delivery:"delivery",returns:"returns",terms:"terms",privacy:"privacy"};
+const PFX={product:"product",cat:"category",brand:"brand",type:"type",page:"page",guide:"blog",done:"order-complete",admin:"admin"};
+const PATHS_R=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k])),PFX_R=Object.fromEntries(Object.entries(PFX).map(([k,v])=>[v,k]));
+/* Product address = its own "URL slug" (Admin → product) or its name; same rule as index.php / sitemap.php */
+let _sm=null,_smSrc=null,_smN=-1;
+function slugMap(){const L=S.products||[];if(_sm&&_smSrc===L&&_smN===L.length)return _sm;const byS={},byId={};
+  [...L].sort((a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0).forEach(p=>{let s=slug(p.slug||p.n||"")||slug(p.id);if(byS[s])s=s+"-"+slug(p.id);byS[s]=p.id;byId[p.id]=s});
+  _smSrc=L;_smN=L.length;return _sm={byS,byId}}
+const pSlug=id=>slugMap().byId[id]||slug(id);
+const pUrl=id=>"/product/"+pSlug(id);
+function h2p(h){h=String(h||"").replace(/^#/,"");if(h==="")return "/";if(h in PATHS)return "/"+PATHS[h];
+  const m=h.match(/^(product|done|admin|cat|brand|type|page|guide)-(.+)$/);if(!m)return null;
+  return "/"+PFX[m[1]]+"/"+(m[1]==="product"?pSlug(m[2]):encodeURIComponent(m[2]))}
+function p2r(path){let s=String(path||"/").replace(/^\/+|\/+$/g,"").replace(/^index\.(html|php)$/,"");
+  try{s=decodeURIComponent(s)}catch(e){}
+  if(s in PATHS_R)return {name:PATHS_R[s],arg:null};
+  const i=s.indexOf("/");if(i>0){const k=PFX_R[s.slice(0,i)],a=s.slice(i+1);
+    if(k){if(k==="admin")return {name:"admin-"+a,arg:a};if(k==="product"){const M=slugMap();return {name:"product",arg:M.byS[a]||a}}return {name:k,arg:a}}}
+  return {name:"notfound",arg:s}}
+function route(){return p2r(location.pathname)}
+function nav(path,replace){if(!path)return;if(path===location.pathname+location.search){render();window.scrollTo({top:0});return}
+  history[replace?"replaceState":"pushState"](null,"",path);onNav()}
+function onNav(){render();window.scrollTo({top:0});closeCart();navOpen(false)}
+const go=h=>nav(h2p(h)||"/");
+/* old #product-… links (bookmarks, ads, shares) move to the new address */
+(function(){const h=location.hash.slice(1);if(h){const p=h2p(decodeURIComponent(h));if(p)history.replaceState(null,"",p)}})();
+addEventListener("popstate",()=>{render();closeCart();navOpen(false)});
+addEventListener("hashchange",()=>{const p=h2p(decodeURIComponent(location.hash.slice(1)));if(p){history.replaceState(null,"",p);onNav()}});
+/* every "#name" link in the page becomes a real address, so Google can follow it */
+function fixLinks(root){(root||document).querySelectorAll('a[href^="#"]:not([href="#"])').forEach(a=>{const p=h2p(decodeURIComponent(a.getAttribute("href").slice(1)));if(p)a.setAttribute("href",p)})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==="A")fixLinks(n.parentNode||n);else fixLinks(n)}}).observe(document.documentElement,{childList:true,subtree:true});
+fixLinks(document);
+document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target&&a.target!=="_self"||a.hasAttribute("download"))return;
+  let href=a.getAttribute("href");if(href==="#")return;if(href.startsWith("#")){const p=h2p(decodeURIComponent(href.slice(1)));if(!p)return;href=p}
+  let u;try{u=new URL(href,location.href)}catch(x){return}
+  if(u.origin!==location.origin||/\.[a-z0-9]{2,5}$/i.test(u.pathname)||u.pathname.startsWith("/_blob/"))return;
+  e.preventDefault();nav(u.pathname+u.search)});
+/* page title + description for the address bar, tabs, shares and analytics */
+const cut160=x=>{x=String(x).replace(/\s+/g," ").trim();return x.length>160?x.slice(0,157).replace(/\s+\S*$/,"")+"…":x};
+function setMeta(r){const st=S.settings||{},site="Own Beauty";let t="",d="";
+  const md=(n,c)=>{let m=document.querySelector(`meta[name="${n}"]`);if(m)m.setAttribute("content",c)};
+  if(r.name==="product"){const x=P(r.arg);if(x){t=x.seoTitle||(x.n+(x.b&&!String(x.n).toLowerCase().includes(String(x.b).toLowerCase())?" — "+x.b:"")+" Price in Bangladesh");d=x.seoDesc||cut160("Buy original "+x.n+" in Bangladesh at ৳"+num(x.p)+" from Own Beauty. "+String(x.d||"").replace(/<[^>]*>/g," "))}}
+  else if(r.name==="cat"){const c=CATS.find(c=>slug(c)===r.arg);if(c){const g=CAT_CFG[c]||{},n=catName(c);t=g.seoTitle||n+" Price in Bangladesh — Original "+n;d=g.seoDesc||cut160("Shop original "+n+" in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.")}}
+  else if(r.name==="brand"){const b=brands().find(b=>slug(b)===r.arg);if(b){t=b+" Products Price in Bangladesh — 100% Original";d=cut160("Buy 100% original "+b+" products in Bangladesh from Own Beauty. Cash on delivery all over Bangladesh.")}}
+  else if(r.name==="page"){const pg=(S.pages||[]).find(p=>p.id===r.arg);if(pg){t=pg.seoTitle||pg.title;d=pg.seoDesc||""}}
+  else if(r.name==="guide"){const g=GUIDES.find(x=>x.id===r.arg);if(g)t=g.t||g.title||""}
+  else if(r.name==="notfound")t="Page not found";
+  else if(r.name!=="home"&&!r.name.startsWith("admin")){const lbl={shop:"Shop all products",offers:"Offers & discounts",brands:"All brands",bestsellers:"Best sellers",new:"New arrivals",edit:"Beauty blog",track:"Track your order",account:"My account",wishlist:"Wishlist",cart:"Shopping bag",checkout:"Checkout"};t=lbl[r.name]||(PAGES[r.name]&&PAGES[r.name][0])||""}
+  else if(r.name.startsWith("admin"))t="Admin";
+  document.title=t?t+" | "+site:(st.seoTitle||"Own Beauty — Original Korean Skincare & Makeup Shop in Bangladesh");
+  md("description",d||st.seoDesc||"Own Beauty — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.");
+  if(r.name==="product"&&P(r.arg)&&location.pathname!==pUrl(r.arg))history.replaceState(null,"",pUrl(r.arg));
+  const cl=document.querySelector('link[rel="canonical"]');if(cl)cl.href=location.origin+location.pathname}
 
 /* ---------- chrome ---------- */
 function chrome(){
@@ -3742,7 +3789,7 @@ V.guide=a=>{const g=GUIDES.find(x=>x.id===a);if(!g)return V.edit();const rel=sho
 V.brands=()=>{const sp=shopProducts(),cnt={};sp.forEach(p=>{cnt[p.b]=(cnt[p.b]||0)+1});
   const okLogo=b=>BRANDLOGO[b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[b]);
   return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / Brands</div><h1 class="pagetitle">All brands</h1>
-   <div class="brandgrid">${Object.keys(cnt).sort((a,b)=>a.localeCompare(b)).map(b=>`<a class="bcell" href="#brand-${slug(b)}">${okLogo(b)?`<img src="${BRANDLOGO[b]}" alt="${esc(b)}">`:`<b>${esc(b)}</b>`}<small>${cnt[b]} products</small></a>`).join("")}</div></div>`};
+   <div class="brandgrid">${Object.keys(cnt).sort((a,b)=>a.localeCompare(b)).map(b=>`<a class="bcell" href="#brand-${slug(b)}">${okLogo(b)?`<img src="/${BRANDLOGO[b]}" alt="${esc(b)}">`:`<b>${esc(b)}</b>`}<small>${cnt[b]} products</small></a>`).join("")}</div></div>`};
 V.bestsellers=()=>{const H=homeCfg(),ps=shopProducts();const ids=H.best.ids.map(P).filter(p=>p&&inShop(p));return shopView(H.best.title||"Best sellers",ids.length?ids:ps)};
 V.new=()=>{const H=homeCfg(),ps=shopProducts();const ids=H.newArr.ids.map(P).filter(p=>p&&inShop(p));return shopView("New arrivals",ids.length?ids:ps.filter(p=>p.id[0]==="e").slice(0,40))};
 
@@ -3838,7 +3885,7 @@ function catShowcase(){const items=catItems();if(!items.length)return "";
     <div class="cstage" key="${i}">
      <div class="cinfo"><span class="cbig">${ICONS[x.c]}</span><h3>${esc(name)}</h3><p>${esc(CAT_COPY[x.c]||"")}</p>
       <div class="cstats"><div><b class="num">${all.length}</b><small>products</small></div><div><b class="num">${fmt(from)}</b><small>starting from</small></div><div><b class="num">${Object.keys(bc).length}</b><small>brands</small></div></div>
-      <div class="cbrands">${brandsTop.map(b=>`<a href="#brand-${slug(b)}" class="cbr">${okLogo(b)?`<img src="${BRANDLOGO[b]}" alt="${esc(b)}">`:esc(b)}</a>`).join("")}</div>
+      <div class="cbrands">${brandsTop.map(b=>`<a href="#brand-${slug(b)}" class="cbr">${okLogo(b)?`<img src="/${BRANDLOGO[b]}" alt="${esc(b)}">`:esc(b)}</a>`).join("")}</div>
       <a class="btn" href="${href}">Explore ${esc(name)} ${IC.arrow}</a></div>
      <div class="cprods">${prods.map((p,k)=>`<div class="cprod" style="--d:${k*70}ms"><a class="cpimg" href="#product-${esc(p.id)}">${imgOf(p)}${off(p)?`<i>-${off(p)}%</i>`:""}</a>
        <small>${esc(p.b)}</small><a class="cpn" href="#product-${esc(p.id)}">${esc(p.n)}</a><div class="cpb"><b class="num">${fmt(p.p)}</b><button type="button" class="cpadd" data-add="${esc(p.id)}" aria-label="Add ${esc(p.n)} to cart">${IC.bag}</button></div></div>`).join("")}</div>
@@ -3863,7 +3910,7 @@ const ROUTINE=[["cleanse","Cleanse","Wash off oil, dust and sunscreen.",["AM","P
  ["moist","Moisturise","Lock in hydration and repair the barrier.",["AM","PM"],["Moisturizer"]],
  ["protect","Protect","SPF 50 every morning, even on cloudy days.",["AM"],["Sunscreen"]]];
 function brFeat(b,n,sp){const ps=collapse(sp.filter(p=>p.b===b&&hasPic(p))).sort((a,c)=>off(c)-off(a)).slice(0,3);
-  return eager(`<div class="brf-in"><a class="brf-logo" href="#brand-${slug(b)}"><img src="${BRANDLOGO[b]}" alt="${esc(b)}"></a>
+  return eager(`<div class="brf-in"><a class="brf-logo" href="#brand-${slug(b)}"><img src="/${BRANDLOGO[b]}" alt="${esc(b)}"></a>
    <div class="brf-meta"><small>Featured brand</small><b>${esc(b)}</b><span>${n} product${n>1?"s":""} · 100% authentic</span></div>
    <div class="brf-ps">${ps.map(p=>`<a href="#product-${esc(p.id)}" aria-label="${esc(p.n)}"><span>${imgOf(p)}</span><em class="num">${fmt(p.p)}</em></a>`).join("")}</div>
    <a class="brf-go" href="#brand-${slug(b)}">Shop ${esc(b)} ${IC.arrow}</a></div>`)}
@@ -3872,7 +3919,7 @@ function brandSlider(){
   const okLogo=b=>BRANDLOGO[b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[b]);
   const all=Object.entries(cnt).sort((a,b)=>(okLogo(b[0])?1:0)-(okLogo(a[0])?1:0)||b[1]-a[1]);if(!all.length)return "";
   const fw=SXraw("brands","featured").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);const top=all.slice(0,24),feat=fw.length?fw.map(n=>all.find(([b])=>b.toLowerCase()===n&&okLogo(b))).filter(Boolean):all.filter(([b])=>okLogo(b)).slice(0,8);S._br=feat;const fi=(S.brI||0)%Math.max(1,feat.length);
-  const pill=([b,n],dup)=>okLogo(b)?`<a class="brp" href="#brand-${slug(b)}" aria-label="${esc(b)}"${dup?' tabindex="-1"':""}><img src="${BRANDLOGO[b]}" alt="${esc(b)}"><small>${n}</small></a>`
+  const pill=([b,n],dup)=>okLogo(b)?`<a class="brp" href="#brand-${slug(b)}" aria-label="${esc(b)}"${dup?' tabindex="-1"':""}><img src="/${BRANDLOGO[b]}" alt="${esc(b)}"><small>${n}</small></a>`
     :`<a class="brp txt" href="#brand-${slug(b)}"${dup?' tabindex="-1"':""}><b>${esc(b)}</b><small>${n}</small></a>`;
   const r1=top.filter((_,k)=>k%2===0),r2=top.filter((_,k)=>k%2===1);
   const row=(r,rev)=>`<div class="br-row ${rev?"rev":""}"><div class="br-track" style="--t:${Math.max(28,r.length*4)}s">${r.map(x=>pill(x,0)).join("")}<span aria-hidden="true" style="display:contents">${r.map(x=>pill(x,1)).join("")}</span></div></div>`;
@@ -3914,6 +3961,7 @@ function shopView(title,base,crumb){
   </div></div></div>`;
 }
 V.shop=()=>shopView(S.filter.q?`Search results`:S.filter.concern?`For ${S.filter.concern.toLowerCase()}`:t("all"));
+V.notfound=()=>`<div class="wrap"><div class="panel" style="margin-top:24px"><h1 style="font-size:26px">Page not found</h1><p class="muted">This address doesn't exist any more. <a class="link" href="#shop">Browse all products</a> or <a class="link" href="#home">go to the home page</a>.</p></div></div>`;
 V.cat=a=>{const c=CATS.find(c=>slug(c)===a)||a;return shopView(catName(c),S.products.filter(p=>p.c===c))};
 V.brand=a=>{const b=brands().find(b=>slug(b)===a)||a;return shopView(b,S.products.filter(p=>p.b===b),"Brands / "+b)};
 V.type=a=>{const ty=TYPES.map(t=>t[0]).find(l=>slug(l)===a)||a;const grp=(ROUTINE.find(r=>r[4][0]===ty)||[0,0,0,0,[ty]])[4];return shopView(grp.length>1?grp.join(", "):ty,S.products.filter(p=>grp.includes(typeOf(p))),"Type / "+ty)};
@@ -3986,7 +4034,7 @@ V.product=id=>{
     ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="/_blob/${esc(g)}" alt=""></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
-    <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
+    <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
     <h1>${esc(x.n)}</h1>
     <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-tab="rev">${r.n} ${t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-tab="rev">Be the first to review</button>`}${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
     <div class="pd-price"><div><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>${x.o>x.p?`<span class="pd-save">You save ${fmt(x.o-x.p)} (${off(x)}%)</span>`:""}<small>Price includes VAT · Delivery calculated at checkout</small></div>
@@ -4101,16 +4149,16 @@ V.track=()=>`<div class="wrap" style="max-width:720px"><h1 class="pagetitle">${t
   ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>orderCard(o)).join("")}</div>`:""}</div>`;
 
 function authBox(){const m=S.authMode||"login";
-  return `<div class="auth"><div class="auth-card"><img src="logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":m==="reset"?"Reset your password":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
+  return `<div class="auth"><div class="auth-card"><img src="/logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":m==="reset"?"Reset your password":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
    <div class="auth-tabs" role="tablist"><button type="button" class="${m==="login"?"on":""}" data-auth="login">Log in</button><button type="button" class="${m==="register"?"on":""}" data-auth="register">Create account</button></div>
    ${S.authErr?`<p class="aierr">${esc(S.authErr)}</p>`:""}
    ${m==="login"?`<form class="stack" id="loginForm"><label class="f">Mobile number or email<input class="in" id="lgId" required autocomplete="username" placeholder="01XXXXXXXXX"></label>
      <label class="f">Password<input class="in" id="lgPw" type="password" required autocomplete="current-password"></label>
-     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Log in"}</button>${S.otp&&S.otp.reset?`<button type="button" class="link" data-auth="reset" style="justify-self:center;background:none;border:0;cursor:pointer;font:inherit">Forgot password?</button>`:`<a class="link" href="reset.php">Forgot password?</a>`}</form>`
+     <button class="btn" type="submit" ${S.authBusy?"disabled":""}>${S.authBusy?"Please wait…":"Log in"}</button>${S.otp&&S.otp.reset?`<button type="button" class="link" data-auth="reset" style="justify-self:center;background:none;border:0;cursor:pointer;font:inherit">Forgot password?</button>`:`<a class="link" href="/reset.php">Forgot password?</a>`}</form>`
    :m==="reset"?`<form class="stack" id="resetForm"><label class="f">Mobile number<div class="otp-row"><input class="in" id="rsPhone" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.rsPhone||"")}"><button type="button" class="btn ghost sm" data-act="otpRst">${S.otpSent?"Send again":"Send code"}</button></div></label>
      <label class="f">6-digit code from SMS<input class="in" id="rsCode" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
      <label class="f">New password <span class="h">at least 6 characters</span><input class="in" id="rsPw" type="password" required minlength="6" autocomplete="new-password"></label>
-     <button class="btn" type="submit">Save new password</button><a class="link" href="reset.php">Reset by email instead</a></form>`
+     <button class="btn" type="submit">Save new password</button><a class="link" href="/reset.php">Reset by email instead</a></form>`
    :`<form class="stack" id="registerForm"><label class="f">Your name<input class="in" id="rgName" required maxlength="80" autocomplete="name"></label>
      ${S.otp&&S.otp.register?`<label class="f">Mobile number<div class="otp-row"><input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"><button type="button" class="btn ghost sm" data-act="otpReg">${S.otpSent?"Send again":"Send code"}</button></div></label>
      <label class="f">6-digit code from SMS<input class="in" id="rgCode" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>`:`<label class="f">Mobile number<input class="in" id="rgPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>`}
@@ -4167,9 +4215,9 @@ function adminShell(tab,body){
   const nav=ANAV.map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
   return `<div class="adm">
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
-    <a class="adm-logo" href="#admin-dashboard"><img src="logo.png" alt=""><span><b>Own Beauty</b><small>Store admin</small></span></a>
+    <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty</b><small>Store admin</small></span></a>
     <span class="adm-cur">${esc(cur)}</span>
-    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="#home" title="View shop">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
+    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="#home" title="View shop">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
    ${S.mode!=="live"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="adm-body"><nav class="adm-side ${S.admNav?"open":""}" aria-label="Admin sections"><div class="adm-sidehead"><b>Menu</b><button type="button" class="close" data-act="admNav" aria-label="Close menu">✕</button></div>${nav}</nav>
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
@@ -4206,7 +4254,7 @@ function normHome(h){h=h||{};const o=(k)=>({...DH[k],...(h[k]&&typeof h[k]==="ob
   for(const k of["flash","best","newArr"])r[k].ids=Array.isArray(r[k].ids)?r[k].ids.filter(x=>typeof x==="string"):[];
   const hs=h.sec&&typeof h.sec==="object"?h.sec:{};r.sec={};for(const k of SECKEYS){const v=hs[k]&&typeof hs[k]==="object"?hs[k]:{};r.sec[k]={...v,on:v.on!==false,ids:Array.isArray(v.ids)?v.ids.filter(x=>typeof x==="string"):[]}}
   const hc=Array.isArray(h.cats)?h.cats.filter(x=>x&&typeof x.id==="string"&&x.id.trim()):[];
-  r.cats=(hc.length?hc:BASE_CATS.map(id=>({id}))).map(x=>({id:x.id.trim().slice(0,40),name:typeof x.name==="string"?x.name:"",on:x.on!==false,img:okImg(x.img)?x.img:""}));
+  r.cats=(hc.length?hc:BASE_CATS.map(id=>({id}))).map(x=>({id:x.id.trim().slice(0,40),name:typeof x.name==="string"?x.name:"",on:x.on!==false,img:okImg(x.img)?x.img:"",seoTitle:typeof x.seoTitle==="string"?x.seoTitle.slice(0,70):"",seoDesc:typeof x.seoDesc==="string"?x.seoDesc.slice(0,170):""}));
   const ord=Array.isArray(h.order)?h.order.filter(k=>SECKEYS.includes(k)):[];r.order=[...new Set(ord.concat(SECKEYS))];return r}
 const secDef=(k,f)=>{const d=SECDEF.find(x=>x[0]===k);const fd=d&&d[2].find(x=>x[0]===f);return fd?fd[2]:""};
 const SXraw=(k,f)=>{const v=((S._H||homeCfg()).sec[k]||{})[f];return typeof v==="string"&&v.trim()?v.trim():secDef(k,f)};
@@ -4266,12 +4314,13 @@ V.page=a=>{const pg=S.pages.find(p=>p.id===a);
 async function savePage(){const d=S.pd;if(!d)return;if(!db||S.mode!=="live"){toast("The store database isn't connected here");return}
   const id=(d.id||slug(d.title)).slice(0,60);if(!id){toast("Give the page a title");return}
   if(d._new&&S.pages.some(p=>p.id===id)){toast("A page with this link already exists. Change the title or link.");return}
-  const doc={title:d.title.trim(),intro:(d.intro||"").trim(),body:d.body||"",img:okImg(d.img)?d.img:"",ids:d.ids,menu:!!d.menu,updated:today()};
+  const doc={title:d.title.trim(),intro:(d.intro||"").trim(),body:d.body||"",img:okImg(d.img)?d.img:"",ids:d.ids,menu:!!d.menu,seoTitle:String(d.seoTitle||"").trim().slice(0,70),seoDesc:String(d.seoDesc||"").trim().slice(0,170),updated:today()};
   try{await db.doc("pages/"+id).set(doc);S.pd=null;toast("Page saved");setTimeout(()=>go("admin-pages"),200)}catch(err){toast("Couldn't save: "+(err.code||""))}}
 V["admin-pages"]=()=>{const d=S.pd;
   const form=d?`<form class="panel stack" id="pageForm"><div class="row between"><h3>${d._new?"New page":"Edit page"}</h3><button class="close" type="button" data-act="cancelPage" aria-label="Close">✕</button></div>
    <div class="grid2"><label class="f">Page title<input class="in" data-pd="title" required value="${esc(d.title)}" placeholder="e.g. Eid Gift Sets"></label>
     <label class="f">Link <span class="h">letters, numbers and dashes</span><input class="in" data-pd="id" ${d._new?"":"disabled"} pattern="[a-z0-9-]+" value="${esc(d.id)}" placeholder="made from the title"></label></div>
+   <details class="seobox"><summary>Google search (SEO)</summary><div class="stack" style="margin-top:10px"><label class="f">SEO title <span class="h">shown as the blue link on Google, about 60 letters. Empty = page title</span><input class="in" data-pd="seoTitle" maxlength="70" value="${esc(d.seoTitle||"")}"></label><label class="f">Meta description <span class="h">the grey text under the link on Google, about 155 letters</span><textarea class="in" data-pd="seoDesc" rows="2" maxlength="170">${esc(d.seoDesc||"")}</textarea></label></div></details>
    <label class="f">Short intro<input class="in" data-pd="intro" value="${esc(d.intro||"")}" placeholder="One line under the title"></label>
    <label class="f">Page text <span class="h">optional. Leave a blank line between paragraphs.</span><textarea class="in" data-pd="body" rows="5">${esc(d.body||"")}</textarea></label>
    <div class="grid2"><label class="f">Banner image ${assetsApi?"":`<span class="h">uploads need editor access</span>`}<input id="pd_img" type="file" accept="image/*" ${assetsApi?"":"disabled"}></label>
@@ -4281,7 +4330,7 @@ V["admin-pages"]=()=>{const d=S.pd;
   return adminShell("pages",`${form}<div class="row between"><h3>Custom pages</h3><button class="btn sm" type="button" data-act="newPage">+ New page</button></div>
    <p class="muted" style="font-size:14px">Make pages like "Eid Offers", "Gift Sets" or "Korean Skincare" with your own text and hand-picked products.</p>
    <div class="tablewrap"><table><thead><tr><th>Page</th><th>Link</th><th>Products</th><th>Menu</th><th></th></tr></thead><tbody>
-   ${S.pages.map(p=>`<tr><td><b>${esc(p.title)}</b><br><small class="muted">${esc(p.intro||"")}</small></td><td><a class="link" href="#page-${esc(p.id)}">#page-${esc(p.id)}</a></td><td class="n">${(p.ids||[]).length}</td><td>${p.menu?"Yes":"No"}</td>
+   ${S.pages.map(p=>`<tr><td><b>${esc(p.title)}</b><br><small class="muted">${esc(p.intro||"")}</small></td><td><a class="link" href="#page-${esc(p.id)}">/page/${esc(p.id)}</a></td><td class="n">${(p.ids||[]).length}</td><td>${p.menu?"Yes":"No"}</td>
     <td class="row"><button class="btn ghost sm" type="button" data-pageedit="${esc(p.id)}">Edit</button><button class="rm" type="button" data-pagedel="${esc(p.id)}">Delete</button><span id="pdel-${esc(p.id)}"></span></td></tr>`).join("")||`<tr><td colspan="5" class="muted">No pages yet.</td></tr>`}</tbody></table></div>`)};
 
 /* ---------- home page admin ---------- */
@@ -4438,9 +4487,9 @@ function obTrack(ev,p={},eventId){const items=(p.items||[]).map(i=>({item_id:i.i
   const ga={PageView:"page_view",ViewContent:"view_item",AddToCart:"add_to_cart",InitiateCheckout:"begin_checkout",Purchase:"purchase"}[ev];
   try{if(window.fbq){ev==="PageView"?fbq("track","PageView",{},eventId?{eventID:eventId}:undefined):fbq("track",ev,{currency:"BDT",value:p.value||0,content_type:"product",content_ids:items.map(i=>i.item_id),contents:items.map(i=>({id:i.item_id,quantity:i.quantity})),num_items:items.reduce((a,i)=>a+i.quantity,0)},eventId?{eventID:eventId}:undefined)}}catch(e){}
   try{if(window.gtag&&ga)gtag("event",ga,ev==="PageView"?{page_location:location.href,page_title:document.title}:{currency:"BDT",value:p.value||0,items,transaction_id:p.order})}catch(e){}
-  try{if(window.dataLayer&&ga){if(ev!=="PageView")dataLayer.push({ecommerce:null});dataLayer.push(ev==="PageView"?{event:"page_view",page_path:location.hash||"#home"}:{event:ga,ecommerce:{currency:"BDT",value:p.value||0,items,transaction_id:p.order}})}}catch(e){}
+  try{if(window.dataLayer&&ga){if(ev!=="PageView")dataLayer.push({ecommerce:null});dataLayer.push(ev==="PageView"?{event:"page_view",page_path:location.pathname}:{event:ga,ecommerce:{currency:"BDT",value:p.value||0,items,transaction_id:p.order}})}}catch(e){}
   try{if(window.ttq){ev==="PageView"?ttq.page():ttq.track({ViewContent:"ViewContent",AddToCart:"AddToCart",InitiateCheckout:"InitiateCheckout",Purchase:"CompletePayment"}[ev],{currency:"BDT",value:p.value||0,contents:items.map(i=>({content_id:i.item_id,quantity:i.quantity,price:i.price}))})}}catch(e){}}
-function trackRoute(r){if(S._pv===location.hash)return;S._pv=location.hash;if(r.name.startsWith("admin"))return;obTrack("PageView");
+function trackRoute(r){if(S._pv===location.pathname)return;S._pv=location.pathname;if(r.name.startsWith("admin"))return;obTrack("PageView");
   if(r.name==="product"){const x=P(r.arg);if(x)obTrack("ViewContent",{value:num(x.p),items:[{id:x.id,n:x.n,p:x.p,q:1}]})}
   if(r.name==="checkout"){const tt=totals();if(tt.lines.length)obTrack("InitiateCheckout",{value:tt.total,items:tt.lines.map(l=>({id:l.p.id,n:l.p.n,p:l.p.p,q:l.q}))})}}
 V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p.c]=(cnt[p.c]||0)+1});
@@ -4449,6 +4498,7 @@ V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p
    ${C.map((x,i)=>`<div class="panel catrow"><span class="catpic">${x.img?`<img src="/_blob/${x.img}" alt="">`:`<span>${ICONS[x.id]||IC.tag}</span>`}</span>
      <div class="stack" style="gap:8px;min-width:0"><div class="grid2"><label class="f">Name shown to customers<input class="in" data-hd="cats.${i}.name" value="${esc(x.name||"")}" placeholder="${esc(x.id)}"></label>
        <label class="f">Picture <span class="h">square JPG or PNG. Empty = your products are shown</span><input type="file" accept="image/*" data-catimg="${i}" ${assetsApi?"":"disabled"}></label></div>
+      <details class="seobox"><summary>Google search (SEO) · ownbeauty.com.bd/category/${slug(x.id)}</summary><div class="grid2" style="margin-top:10px"><label class="f">SEO title<input class="in" data-hd="cats.${i}.seoTitle" maxlength="70" value="${esc(x.seoTitle||"")}" placeholder="${esc((x.name||x.id)+" Price in Bangladesh")}"></label><label class="f">Meta description<input class="in" data-hd="cats.${i}.seoDesc" maxlength="170" value="${esc(x.seoDesc||"")}" placeholder="About 155 letters for Google"></label></div></details>
       <div class="row"><label class="row" style="font-weight:600"><input type="checkbox" data-hd="cats.${i}.on" ${x.on?"checked":""}> Show in "Shop by category"</label><span class="muted" style="font-size:13px">${cnt[x.id]||0} products</span>${x.img?`<button class="rm" type="button" data-catimgrm="${i}">Remove picture</button>`:""}</div></div>
      <div class="row" style="flex-wrap:nowrap;align-self:start"><button class="pk-b" type="button" data-catmv="${i}:-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="pk-b" type="button" data-catmv="${i}:1" ${i<C.length-1?"":"disabled"} aria-label="Move down">↓</button><button class="rm" type="button" data-catdel="${i}">Remove</button></div></div>`).join("")}
    ${saveBar("Save categories")}`)};
@@ -4600,6 +4650,10 @@ function productForm(p){
    <div class="row between"><b style="font-size:14px">Product details</b>${sampleApi?`<button type="button" class="aichip" data-act="aiWrite">${IC.spark} Write with AI</button>`:""}</div>
    <label class="f">Description<textarea class="in" id="pf_d" rows="2">${v("d")}</textarea></label>
    <div class="grid2"><label class="f">How to use<textarea class="in" id="pf_use" rows="2">${v("use")}</textarea></label><label class="f">Ingredients<textarea class="in" id="pf_ing" rows="2">${v("ing")}</textarea></label></div>
+   <details class="seobox" ${p.slug||p.seoTitle||p.seoDesc?"open":""}><summary>Google search (SEO)</summary><div class="stack" style="margin-top:10px">
+    <label class="f">URL slug <span class="h">ownbeauty.com.bd/product/<b>${esc(p._new?"made-from-the-name":pSlug(p.id))}</b> · small letters, numbers, dashes</span><input class="in" id="pf_slug" maxlength="90" pattern="[a-z0-9-]*" value="${esc(p.slug||"")}" placeholder="${esc(p._new?"empty = made from the product name":pSlug(p.id))}"></label>
+    <label class="f">SEO title <span class="h">blue link on Google, about 60 letters. Empty = "name — brand Price in Bangladesh"</span><input class="in" id="pf_st" maxlength="70" value="${v("seoTitle")}"></label>
+    <label class="f">Meta description <span class="h">grey text under the link, about 155 letters. Empty = start of the description</span><textarea class="in" id="pf_sd" rows="2" maxlength="170">${v("seoDesc")}</textarea></label></div></details>
    ${variantEditor(p)}
    <div class="grid2"><label class="f">Pack shape (when no photo)<select class="in" id="pf_sh">${["tube","dropper","jar","bottle","pump","lip"].map(s=>`<option ${p.sh===s?"selected":""}>${s}</option>`).join("")}</select></label>
     <div class="row"><label class="f">Pack colour<input id="pf_col" type="color" value="${hex(p.col)}"></label><label class="f">Cap colour<input id="pf_cap" type="color" value="${hex(p.cap)}"></label><label class="row" style="font-weight:600"><input type="checkbox" id="pf_flash" ${p.flash?"checked":""}> Flash sale</label></div></div>
@@ -4620,16 +4674,18 @@ V["admin-store"]=()=>{const s=S.settings,f=(k,l,type="text")=>`<label class="f">
    <div class="grid2">${f("hotline","Hotline")}${f("whatsapp","WhatsApp (with 880)")}${f("email","Email")}${f("facebook","Facebook page (link)")}${f("instagram","Instagram (link)")}${f("tiktok","TikTok (link)")}${f("youtube","YouTube (link)")}</div>${f("address","Address")}
    <h3>Delivery charges (৳)</h3><div class="grid2">${f("inside","Inside Dhaka","number")}${f("sub","Dhaka suburbs","number")}${f("outside","Outside Dhaka","number")}${f("freeOver","Free delivery over","number")}</div>
    <h3>Payment numbers</h3><div class="grid2">${f("bkash","bKash merchant number")}${f("nagad","Nagad number")}</div>
+   <h3>Google search (home page)</h3><p class="muted" style="font-size:14px;margin:0">How the home page looks in Google. Products, categories and pages have their own SEO boxes. Sitemap for Google Search Console: <b>${esc(location.origin)}/sitemap.xml</b></p>
+   ${f("seoTitle","Home page SEO title (about 60 letters)")}${f("seoDesc","Home page meta description (about 155 letters)")}
    <button class="btn" type="submit">Save settings</button></form>`)};
 
 /* ---------- render ---------- */
 let slideTimer=null;
 function render(){
-  const r=route();setTimeout(()=>trackRoute(r),0);if(S._lastR!==location.hash){S.admNav=false;S._lastR=location.hash}
+  const r=route();setTimeout(()=>trackRoute(r),0);if(S._lastR!==location.pathname){S.admNav=false;S._lastR=location.pathname}
   const fn=V[r.name]||V.home;
   if(r.name==="cat"||r.name==="brand"||r.name==="type")S.filter.cats=[],S.filter.brands=[];
   $("view").innerHTML=fn(r.arg);
-  chrome();
+  chrome();setMeta(r);
   clearInterval(slideTimer);
   if(r.name!=="home")S.flashEnd=null;
   if(!r.name.startsWith("admin")){S.hd=null;S.pd=null}
@@ -4645,7 +4701,7 @@ setInterval(tick,1000);
 
 const isDark=()=>document.documentElement.dataset.theme==="dark";
 async function obApi(a,body){if(typeof window.obCall==="function")return window.obCall(a,body);
-  const r=await fetch("api.php?a="+encodeURIComponent(a),{method:"POST",credentials:"same-origin",headers:{"X-OB":"1","Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  const r=await fetch("/api.php?a="+encodeURIComponent(a),{method:"POST",credentials:"same-origin",headers:{"X-OB":"1","Content-Type":"application/json"},body:JSON.stringify(body||{})});
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.code=j.error;throw e}return j}
 /* ---------- compact pager ---------- */
 function pagerHtml(cur,pages,attr){if(pages<2)return "";const set=new Set([1,pages,cur-1,cur,cur+1].filter(n=>n>=1&&n<=pages));const ns=[...set].sort((a,b)=>a-b);let out=[],prev=0;
@@ -4656,7 +4712,6 @@ function navOpen(v){const d=$("navDrawer");if(v){d.hidden=false;requestAnimation
 $("menuBtn").addEventListener("click",()=>navOpen(true));$("closeNav").addEventListener("click",()=>navOpen(false));
 $("navBody").addEventListener("click",e=>{if(e.target.closest("a"))navOpen(false)});
 $("scrim").addEventListener("click",()=>navOpen(false));
-addEventListener("hashchange",()=>navOpen(false));
 $("tabCart").addEventListener("click",()=>{if(typeof openCart==="function")openCart()});
 /* ---------- mini cart ---------- */
 function renderMini(){
@@ -4713,7 +4768,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="lang"){$("langBtn").click()}
   else if(d.pgi!==undefined){S.pdp.gi=+d.pgi;const y=scrollY;render();scrollTo(0,y)}
   else if(d.auth){S.authMode=d.auth;S.authErr="";S.otpSent="";refresh()}
-  else if(d.act==="logout"){try{await obApi("logout",{})}catch(e){}location.href="./#home";location.reload()}
+  else if(d.act==="logout"){try{await obApi("logout",{})}catch(e){}location.href="/"}
   else if(d.udel){if(!confirm("Delete this account? This can't be undone."))return;try{await obApi("userdel",{id:+d.udel});toast("Deleted");loadUsers()}catch(e){toast(e.message)}}
   else if(d.uact){const [id,on]=d.uact.split(":");try{await obApi("useractive",{id:+id,active:on==="1"});loadUsers()}catch(e){toast(e.message)}}
   else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
@@ -4733,7 +4788,7 @@ document.addEventListener("click",async e=>{
   else if(d.secmv){const [i,dir]=d.secmv.split(":").map(Number);const o=hd().order,j=i+dir;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];S.secOpen=null;refresh()}}
   else if(d.pkmove){const [k,i,dir]=d.pkmove.split(":");const ids=pickIds(k),a=+i,b=a+ +dir;if(b>=0&&b<ids.length){[ids[a],ids[b]]=[ids[b],ids[a]];refresh()}}
   else if(d.act==="saveHome")saveHome();
-  else if(d.fsi!==undefined){if(S._fcSwiped&&Date.now()-S._fcSwiped<300)return;const n=(S._fc||[]).length||1;if(d.fsid&&+d.fsi===(S.fsI||0)%n){location.hash="#product-"+d.fsid}else{S.fsI=+d.fsi;S.fsIHold=Date.now();updateFs()}}
+  else if(d.fsi!==undefined){if(S._fcSwiped&&Date.now()-S._fcSwiped<300)return;const n=(S._fc||[]).length||1;if(d.fsid&&+d.fsi===(S.fsI||0)%n){go("product-"+d.fsid)}else{S.fsI=+d.fsi;S.fsIHold=Date.now();updateFs()}}
   else if(d.cbstep){const el=$("cbBelt");if(el){S.cbHold=Date.now();const w=(el.querySelector(".cb-card")||{}).offsetWidth||200;el.scrollBy({left:+d.cbstep*(w+16)*2,behavior:"smooth"})}}
   else if(d.fsstep){const n=(S._fc||[]).length||1;S.fsI=(((S.fsI||0)+ +d.fsstep)%n+n)%n;S.fsIHold=Date.now();updateFs()}
   else if(d.bri!==undefined){S.brI=+d.bri;S.brHold=Date.now();updateBr()}
@@ -4936,6 +4991,10 @@ async function saveProduct(){
   const shades=[];
   const p={n:$("pf_n").value.trim(),b:$("pf_b").value.trim(),c:$("pf_c").value,k:$("pf_k").value,p:num($("pf_p").value),o:num($("pf_o").value)||num($("pf_p").value),stock:num($("pf_stock").value),tag:$("pf_tag").value.trim(),
     d:$("pf_d").value.trim(),use:$("pf_use").value.trim(),ing:$("pf_ing").value.trim(),sh:$("pf_sh").value,col:$("pf_col").value,cap:$("pf_cap").value,flash:$("pf_flash").checked,sold:num(e.sold),img:e.img||""};
+  {const M=slugMap(),own=$("pf_slug").value.trim();let sl=slug(own)||(e._new?slug(p.n):pSlug(e.id))||slug(e.id);
+   if(own&&M.byS[sl]&&M.byS[sl]!==e.id){toast("Another product already uses this link. Choose a different URL slug.");return}
+   if(!own){const b=sl;let i=2;while(M.byS[sl]&&M.byS[sl]!==e.id)sl=b+"-"+i++}
+   p.slug=sl;p.seoTitle=$("pf_st").value.trim();p.seoDesc=$("pf_sd").value.trim()}
   const vt=$("pf_vtype").value,lab=$("pf_vlabel").value.trim(),link=$("pf_vlink").value;
   if(vt){p.vtype=vt;p.vlabel=lab;if(vt==="color")p.vcolor=$("pf_vcolor").value;
     p.group=link?(GKEY[link]||e.group||""):(e.group||GKEY[e.id]||variantInfo({n:p.n,b:p.b}).key);}
@@ -4960,9 +5019,9 @@ document.querySelectorAll("i.si[data-ic]").forEach(el=>{el.outerHTML=IC[el.datas
 lang=store("lang")||"en";
 S.mode="loading";S.catalog=[];
 render();
-fetch("brands.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){BRANDLOGO=m;render()}}).catch(()=>{});
-fetch("pics.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){PICS=m;render()}}).catch(()=>{});
-fetch("products.json").then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;S.catalog=list;if(S.mode!=="live"){S.products=list;render()}}).catch(()=>{});
+fetch("/brands.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){BRANDLOGO=m;render()}}).catch(()=>{});
+fetch("/pics.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){PICS=m;render()}}).catch(()=>{});
+fetch("/products.json").then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;S.catalog=list;if(S.mode!=="live"){S.products=list;render()}}).catch(()=>{});
 initDb();
 </script>
 </body>

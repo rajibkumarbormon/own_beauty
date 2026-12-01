@@ -1,7 +1,7 @@
 /* Own Beauty — connects the shop page to your own hosting (api.php). */
 (function(){
   "use strict";
-  var API="api.php",POLL=30000,meP=null,subs=[];
+  var API="/api.php",POLL=30000,meP=null,subs=[];
   function q(o){return Object.keys(o).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(o[k])}).join("&")}
   function call(a,params,body,isForm){
     var url=API+"?"+q(Object.assign({a:a},params||{}));

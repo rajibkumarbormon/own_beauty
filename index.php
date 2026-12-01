@@ -1,12 +1,10 @@
 <?php
 // Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Marketing & tracking.
 $html = (string)@file_get_contents(__DIR__ . '/index.html');
-header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-cache');
-$t = [];
-if (is_file(__DIR__ . '/config.php')) {
-  try { define('OB', 1); require __DIR__ . '/lib.php'; $st = ob_get('config', 'store') ?: []; $t = is_array($st['track'] ?? null) ? $st['track'] : []; } catch (Throwable $e) { $t = []; }
-}
+require __DIR__ . '/seo.php';
+$st = seo_store();
+$t = is_array($st['track'] ?? null) ? $st['track'] : [];
+require __DIR__ . '/seo-page.php';
 $v = function (string $k, string $re) use ($t): string { $x = trim((string)($t[$k] ?? '')); return preg_match($re, $x) ? $x : ''; };
 $gtm = $v('gtm', '/^GTM-[A-Z0-9]{4,12}$/'); $ga4 = $v('ga4', '/^G-[A-Z0-9]{4,15}$/'); $px = $v('pixel', '/^\d{6,20}$/');
 $clar = $v('clarity', '/^[a-z0-9]{6,20}$/'); $tt = $v('tiktok', '/^[A-Z0-9]{10,30}$/');

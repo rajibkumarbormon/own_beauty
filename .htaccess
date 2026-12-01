@@ -18,10 +18,17 @@ RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
 RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
 # Never serve hidden files (.env, .git ...) except the SSL check folder
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
+# Search engines: sitemap and robots
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ robots.php [L]
+# Shop addresses (/product/name, /category/name, /offers ...) are all served by index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
 </IfModule>
 
 # Settings, helpers, logs, backups and setup files are never downloadable
-<FilesMatch "^(config|config\.sample|lib|importer|notify)\.php$|^\.|^error_log$|\.(zip|txt|md|log|ini|cache|bak|sql|env|yml|yaml)$">
+<FilesMatch "^(config|config\.sample|lib|importer|notify|seo|seo-page)\.php$|^\.|^error_log$|\.(zip|txt|md|log|ini|cache|bak|sql|env|yml|yaml)$">
   Require all denied
 </FilesMatch>
 
