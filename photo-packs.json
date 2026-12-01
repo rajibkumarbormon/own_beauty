@@ -1,0 +1,49 @@
+{
+ "repo": "rajibkumarbormon/own_beauty",
+ "branch": "photos",
+ "dir": "packs",
+ "packs": [
+  {
+   "f": "01.zip",
+   "n": 745,
+   "sha256": "ddd194b1998249103579807ea87e349ec2ba036ef1f32ca70d3bc7b2e243f5d9",
+   "bytes": 21062254
+  },
+  {
+   "f": "02.zip",
+   "n": 707,
+   "sha256": "64b1757e50a4ef29678d52c6303a41eaa4356f869a9c1a4ed01c087c41ae5a19",
+   "bytes": 21080884
+  },
+  {
+   "f": "03.zip",
+   "n": 736,
+   "sha256": "56bc130cf159980bbce16114b6d0a5cf8ed4e0c6199e13c02fe6f5ae1dd7e7b6",
+   "bytes": 21063294
+  },
+  {
+   "f": "04.zip",
+   "n": 745,
+   "sha256": "8bf177f70e7ad990105955d89339ff34f916d8b636c95cb34e383c7b2f4c5826",
+   "bytes": 21066054
+  },
+  {
+   "f": "05.zip",
+   "n": 734,
+   "sha256": "7f364bfddea83963de88983425b61fb5781d0dd874d1a7974d2b36919ab32b7c",
+   "bytes": 21064932
+  },
+  {
+   "f": "06.zip",
+   "n": 754,
+   "sha256": "36346295440558a1e124e0a79e2e79589a5a3b30e7f4e347ae38a9d229426a46",
+   "bytes": 21088542
+  },
+  {
+   "f": "07.zip",
+   "n": 358,
+   "sha256": "382cb578cd105b5642206a386542ef89bd7deaaad22a9875eebd1adb11956545",
+   "bytes": 9681080
+  }
+ ]
+}

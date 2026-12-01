@@ -10,8 +10,9 @@ Files here are loaded into the shop database when the admin presses **Update web
   A product points to it with `"dk":"<key>"`. Loaded only on the product page, so the shop stays fast.
 - `categories.json`: categories that must exist (`[{"id":"Fragrance"}]`). New ones are added to the menu.
 - `catalog.json`: `{"replace":true,"ids":[...]}` removes every product that is not in the list (whole catalogue swap).
-- Photos: `img` / `imgs` may be blob ids or `https://` addresses. Addresses are copied to this server from
-  Admin → Import → "Copy photos to this server".
+- Photos: `img` / `imgs` are blob ids (uploaded in the admin) or `m:<id>` = a photo from the photo packs.
+  The packs live in the `photos` branch of this repository (`packs/NN.zip`, listed in `/photo-packs.json`)
+  and are installed into `media/` by Update website, or Admin → Import → "Install product photos".
 - `seed/wc-convert.py` turns a WooCommerce product export (CSV) into these files.
 - Product photos go in `img/<id>.webp|jpg|png` with a matching entry in `pics.json`.
 

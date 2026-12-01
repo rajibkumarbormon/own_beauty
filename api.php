@@ -237,12 +237,12 @@ try {
     ob_json(['id' => $id, 'url' => "/_blob/$id"]);
   }
 
-  if ($a === 'imgsync') {               // copy product photos from the old website to this server
+  if ($a === 'photopack') {             // install the product photo packs from this shop's GitHub repository
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     @set_time_limit(120);
-    require __DIR__ . '/imgsync.php';
-    ob_json(ob_imgsync());
+    require __DIR__ . '/photopack.php';
+    ob_json(ob_photopack(25, !empty($in['run'])));
   }
 
   if ($a === 'import' || $a === 'importimg') {

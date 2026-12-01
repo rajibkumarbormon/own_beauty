@@ -7,11 +7,15 @@ import csv,sys,re,json,os,html,collections
 from html.parser import HTMLParser
 csv.field_size_limit(10**9)
 SRC,OUT=sys.argv[1],sys.argv[2]
+# optional: old shop name and domain to replace with Own Beauty in the texts
+OLD_NAME=sys.argv[3] if len(sys.argv)>3 else ''
+OLD_DOMAIN=sys.argv[4] if len(sys.argv)>4 else ''
 rows=list(csv.DictReader(open(SRC,encoding='utf-8-sig')))
 def clean_nl(s):
     s=(s or '').replace('\\n','\n').replace('\\r','')
-    s=re.sub(r'Empress\s+Origin(\s+BD)?','Own Beauty',s,flags=re.I)
-    return re.sub(r'(https?://)?(www\.)?empressoriginbd\.com(?!/wp-content)','ownbeauty.com.bd',s,flags=re.I)
+    if OLD_NAME:s=re.sub(re.escape(OLD_NAME)+r'(\s+BD)?','Own Beauty',s,flags=re.I)
+    if OLD_DOMAIN:s=re.sub(r'(https?://)?(www\.)?'+re.escape(OLD_DOMAIN)+r'(?!/wp-content)','ownbeauty.com.bd',s,flags=re.I)
+    return s
 ALLOW={'p','ul','ol','li','strong','b','em','i','br','h3','h4','h5','table','thead','tbody','tr','td','th','blockquote'}
 MAP={'h1':'h3','h2':'h3','h3':'h4','h4':'h5','h5':'h5','h6':'h5'}
 class San(HTMLParser):
@@ -146,6 +150,14 @@ for x in pub:
 json.dump({'replace':True,'ids':ids},open(OUT+'/catalog.json','w'),separators=(',',':'))
 NEW=['Fragrance','Baby care','Kits & tools','Supplements']
 json.dump([{'id':c} for c in ['Skincare','Sunscreen','Makeup','Hair care','Body care','Combo']+NEW],open(OUT+'/categories.json','w'),indent=0)
+# photos: product files point at photo packs (m:<sha1 of the address>), never at the old website
+import hashlib
+def tk(u):return 'm:'+hashlib.sha1(u.encode()).hexdigest()[:16] if u.startswith('https://') else u
+for f in os.listdir(OUT+'/products'):
+    p=OUT+'/products/'+f;d=json.load(open(p,encoding='utf-8'))
+    if d.get('img'):d['img']=tk(d['img'])
+    if d.get('imgs'):d['imgs']=[tk(u) for u in d['imgs']]
+    json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('products',len(ids),'pdesc',npd,'skipped',skipped);print(cats)
 allimg=set()
 for f in os.listdir(OUT+'/products'):

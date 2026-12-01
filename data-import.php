@@ -69,5 +69,7 @@ if ($catalog && !empty($catalog[1]['replace']) && is_array($catalog[1]['ids'] ??
 }
 $pdo->commit();
 } catch (Throwable $e) { $pdo->rollBack(); fail('Could not load the product data: ' . $e->getMessage()); }
+// product photos: install the packs from this shop's GitHub repository (also when an older update.php is running)
+if (is_file(__DIR__ . '/photopack.php')) { require_once __DIR__ . '/photopack.php'; ob_photopack(PHP_SAPI === 'cli' ? 600 : 45); }
 return [$added, $changed, $removed, $descs];
 }

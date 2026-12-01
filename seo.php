@@ -49,12 +49,13 @@ function seo_products(): array {
 }
 function seo_pics(): array { static $x = null; return $x ?? ($x = seo_json_file('pics.json')); }
 function seo_has_pic(string $id, array $p): bool {
-  if (!empty($p['img']) && preg_match('#^([A-Za-z0-9_-]+|https://[^"<>\s]+)$#', (string)$p['img'])) return true;
+  if (!empty($p['img']) && preg_match('#^([A-Za-z0-9_-]+|m:[a-f0-9]{16}|https://[^"<>\s]+)$#', (string)$p['img'])) return true;
   $src = seo_pics()[$id]['src'] ?? '';
   return (bool)preg_match('#^img/[A-Za-z0-9_-]+\.(jpg|png|webp)$#', (string)$src);
 }
 function seo_visible(): array { $o = []; foreach (seo_products() as $id => $p) if (seo_has_pic((string)$id, $p)) $o[(string)$id] = $p; return $o; }
 function seo_img(string $id, array $p): string {
+  if (!empty($p['img']) && preg_match('/^m:([a-f0-9]{16})$/', (string)$p['img'], $mm)) return SEO_SITE . '/media/' . $mm[1] . '.webp';
   if (!empty($p['img']) && preg_match('/^[A-Za-z0-9_-]+$/', (string)$p['img'])) return SEO_SITE . '/_blob/' . $p['img'];
   if (!empty($p['img']) && preg_match('#^https://[^"<>\s]+$#', (string)$p['img'])) return (string)$p['img'];
   $src = seo_pics()[$id]['src'] ?? '';

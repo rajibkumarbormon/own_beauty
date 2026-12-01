@@ -60,8 +60,8 @@ require __DIR__ . '/data-import.php';
 [$added, $changed, $removed, $descs] = ob_import_data($z);
 $z->close(); @unlink($zipFile); @rmdir($tmp);
 $dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '';
-$left = 0; foreach (ob_pdo()->query("SELECT data FROM ob_docs WHERE col='products'") as $r) if (strpos($r['data'], '"https:') !== false) $left++;
-if ($left) $dataMsg .= " $left products still show photos from the old website: open Admin → Import → Copy photos to this server.";
+// product photos come in packs from this shop's own GitHub repository (photo-packs.json)
+if (is_file(__DIR__ . '/photopack.php')) { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 45); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; }
 ob_meta_set('last_update', date('c'));
 if ($cli) { echo "Updated $n files.$dataMsg\n"; exit(0); }
 page('<p class="ok">Done. ' . $n . ' file(s) were updated.' . htmlspecialchars($dataMsg) . '</p><a class="btn" href="./">Open the shop</a>');

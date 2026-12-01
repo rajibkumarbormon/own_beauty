@@ -3218,9 +3218,9 @@ function variantChips(x,asLinks){
     return `<div class="vars">${g.map(m=>el(m,"sw","",`style="background:${m.color&&/^#[0-9a-fA-F]{6}$/.test(m.color)?m.color:shadeHex(m.shade)}"`)).join("")}<span class="varname">Shade: ${esc(cur?.shade||"")}</span></div>`}
   return `<div class="vars">${g.map(m=>el(m,"sz",esc(m.size||"Standard"))).join("")}</div>`;
 }
-const bsrc=v=>/^https:\/\/[^"<>\s]+$/.test(String(v))?String(v):"/_blob/"+v;
-const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
-const imgOf=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(x.n)}" loading="lazy" decoding="async"${/^https:/.test(x.img)?` referrerpolicy="no-referrer" onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+const bsrc=v=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
+const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{16}$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
+const imgOf=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(x.n)}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 const tint=x=>`background:${hex(x.col)}66`;
 
 /* ---------- state ---------- */
@@ -4212,7 +4212,7 @@ V.product=id=>{
      ${off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
      <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
-    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^https:/.test(g)?` referrerpolicy="no-referrer" onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
+    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
@@ -4613,18 +4613,20 @@ V["admin-quiz"]=()=>{const Q=hd().quiz;const GOALS=QUIZ[1].opts;
   ${saveBar("Save quiz settings")}`)};
 function guessCat(t){t=String(t).toLowerCase();if(/sun ?screen|spf|sun (cream|serum|stick|gel)/.test(t))return "Sunscreen";if(/shampoo|conditioner|hair|scalp/.test(t))return "Hair care";
   if(/lip(stick| tint| gloss)|foundation|cushion|mascara|eyeliner|blush|concealer|palette|tint|powder|primer/.test(t))return "Makeup";if(/body|lotion|shower|hand cream|deodorant/.test(t))return "Body care";if(/set|kit|combo|bundle/.test(t))return "Combo";return CATS.includes("Skincare")?"Skincare":CATS[0]}
-function photoSyncPanel(){const remote=S.products.filter(p=>/^https:/.test(p.img||"")||(p.imgs||[]).some(u=>/^https:/.test(u))).length,Y=S.psync||{};
-  const total=S.products.length,pct=total?Math.round((total-(Y.left??remote))/total*100):100;
-  if(!remote&&!Y.run&&!Y.left)return Y.doneMsg?`<div class="panel psync ok">${IC.check}<div><b>All product photos are on this server.</b><p class="muted">${esc(Y.doneMsg)}</p></div></div>`:"";
-  return `<div class="panel stack psync"><div class="row between"><div><h3 style="margin:0">Copy product photos to this server</h3><p class="muted" style="font-size:14px;margin:4px 0 0"><b>${Y.left??remote}</b> of ${total} products still load their photos from the old website. Copy them here so the shop stays fast and never shows broken pictures. Keep this page open while it runs; you can stop and continue later.</p></div></div>
-   <div class="psync-bar"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0;font-size:13px">${Y.run?`Copying… ${Y.photos||0} photos copied so far${Y.failed?`, ${Y.failed} could not be copied (they keep the old address)`:""}.`:Y.err?`<span class="aierr">${esc(Y.err)}</span>`:`${pct}% done`}</p>
-   <div class="row"><button class="btn" type="button" data-act="${Y.run?"psyncStop":"psyncGo"}">${Y.run?"Pause":(Y.photos?"Continue copying":"Start copying photos")}</button></div></div>`}
-async function photoSync(){const Y=S.psync=S.psync||{};if(Y.run)return;Y.run=true;Y.err="";refresh();
-  try{while(S.psync.run){const r=await obApi("imgsync",{});Y.photos=(Y.photos||0)+r.photos;Y.failed=(Y.failed||0)+r.failed;Y.left=r.left;if(route().name==="admin-import")refresh();if(!r.left||(!r.done&&!r.photos))break}
-    Y.run=false;if(!Y.left)Y.doneMsg=`${Y.photos||0} photos copied.`;toast(Y.left?"Paused":"All photos copied");refresh()}
-  catch(e){Y.run=false;Y.err="Stopped: "+(e.message||"network error")+". Press Continue to try again.";refresh()}}
+function photoPackPanel(){const Y=S.pp;if(!Y)return "";
+  if(!Y.left&&!Y.run)return Y.justDone?`<div class="panel psync ok">${IC.check}<div><b>All product photos are installed.</b><p class="muted">${Y.total} photo packs are on this server.</p></div></div>`:"";
+  const pct=Y.total?Math.round(Y.installed/Y.total*100):0;
+  return `<div class="panel stack psync"><div><h3 style="margin:0">Install product photos</h3><p class="muted" style="font-size:14px;margin:4px 0 0">Product photos come in ${Y.total} packs from your own GitHub repository and are saved on this server. <b>${Y.installed} of ${Y.total}</b> packs are installed. Products whose pack is missing show without a photo until it is installed.</p></div>
+   <div class="psync-bar"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0;font-size:13px">${Y.run?"Installing… keep this page open.":Y.err?`<span class="aierr">${esc(Y.err)}</span>`:`${pct}% done`}</p>
+   <div class="row"><button class="btn" type="button" data-act="ppGo" ${Y.run?"disabled":""}>${Y.run?"Installing…":"Install product photos"}</button></div></div>`}
+async function ppStatus(){try{const r=await obApi("photopack",{});S.pp={...(S.pp||{}),...r,err:r.error||""};const n=route().name;if(n==="admin-import"||n==="admin-dashboard")refresh()}catch(e){}}
+async function ppRun(){const Y=S.pp=S.pp||{};if(Y.run)return;Y.run=true;Y.err="";refresh();
+  try{while(true){const r=await obApi("photopack",{run:1});Object.assign(Y,r);Y.err=r.error||"";refresh();if(!r.left||r.error)break}
+    Y.run=false;if(!Y.left){Y.justDone=true;toast("All product photos installed");setTimeout(()=>location.reload(),1200)}refresh()}
+  catch(e){Y.run=false;Y.err="Stopped: "+(e.message||"network error")+". Press the button to try again.";refresh()}}
 V["admin-import"]=()=>{const I=S.imp||(S.imp={url:"",p:null});const P0=I.p;
-  const head=photoSyncPanel()+`<div class="panel stack"><h3>Import a product from a link</h3><p class="muted" style="font-size:14px">Paste the link of one product page (Shopify, WooCommerce and most shops work). We read the name, price, description, every photo and the size or colour options, then you check everything and save. Only import from websites that allow you to use their photos and text.</p>
+  if(!S.pp){S.pp={};setTimeout(ppStatus,0)}
+  const head=photoPackPanel()+`<div class="panel stack"><h3>Import a product from a link</h3><p class="muted" style="font-size:14px">Paste the link of one product page (Shopify, WooCommerce and most shops work). We read the name, price, description, every photo and the size or colour options, then you check everything and save. Only import from websites that allow you to use their photos and text.</p>
     <form id="impForm" class="row" style="flex-wrap:nowrap;gap:8px"><input class="in" id="impUrl" type="url" required placeholder="https://shop.com/products/..." value="${esc(I.url)}" style="flex:1;min-width:0"><button class="btn" type="submit" ${I.busy?"disabled":""}>${I.busy?"Reading…":"Fetch"}</button></form>
     ${I.err?`<p class="aierr">${esc(I.err)}</p>`:""}</div>`;
   if(!P0)return adminShell("import",head);
@@ -4847,8 +4849,8 @@ V["admin-dashboard"]=()=>{
   const low=S.products.filter(p=>num(p.stock)<=10).sort((a,b)=>a.stock-b.stock);
   const top={};os.forEach(o=>(o.items||[]).forEach(i=>top[i.n]=(top[i.n]||0)+num(i.q)));
   const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const remote=S.products.filter(p=>/^https:/.test(p.img||"")).length;
-  return adminShell("dashboard",`${remote?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>${remote} products still load their photos from the old website</b><p class="muted" style="margin:4px 0 0;font-size:13px">That website blocks other shops from showing its photos, so some may not appear for customers. Copy them to this server once and they will always show.</p></div><a class="btn" href="#admin-import">Copy photos now</a></div>`:""}<div class="kpis">
+  if(!S.pp){S.pp={};setTimeout(ppStatus,0)}const ppl=S.pp&&S.pp.left;
+  return adminShell("dashboard",`${ppl?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Product photos are not fully installed (${S.pp.installed} of ${S.pp.total} packs)</b><p class="muted" style="margin:4px 0 0;font-size:13px">Some products show without a photo until their pack is installed.</p></div><a class="btn" href="#admin-import">Install photos</a></div>`:""}<div class="kpis">
     <div class="kpi"><small>Revenue</small><b>${fmt(rev)}</b></div><div class="kpi"><small>Orders</small><b>${os.length}</b></div>
     <div class="kpi"><small>Pending</small><b style="color:var(--warn)">${S.allOrders.filter(o=>o.status==="Pending").length}</b></div><div class="kpi"><small>Products</small><b>${S.products.length}</b></div></div>
    <div class="panel"><h3>Sales, last 7 days</h3><div class="bars">${byDay.map((v,i)=>`<div><span class="num">${v?fmt(v):""}</span><i style="height:${v/mx*100}%"></i><span>${new Date(days[i]).toLocaleDateString("en-GB",{weekday:"short"})}</span></div>`).join("")}</div></div>
@@ -5063,8 +5065,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="npDelYes"){const ids=S.products.filter(p=>!hasPic(p)).map(p=>p.id);S.npDel={busy:true,done:0,total:ids.length};refresh();let fail=0;
     for(const id of ids){try{await db.doc("products/"+id).delete()}catch(e){fail++}S.npDel.done++;if(S.npDel.done%10===0)refresh()}
     S.npDel=null;S.adm.view="all";toast(fail?`Deleted ${ids.length-fail}, ${fail} failed`:`Deleted ${ids.length} products`);setTimeout(refresh,300)}
-  else if(d.act==="psyncGo"){photoSync()}
-  else if(d.act==="psyncStop"){if(S.psync)S.psync.run=false;refresh()}
+  else if(d.act==="ppGo"){ppRun()}
   else if(d.act==="pdLong"){S.pdLong=!S.pdLong;refresh();if(!S.pdLong){const el=document.querySelector(".pd-tabs");if(el)el.scrollIntoView({block:"start"})}}
   else if(d.torev){const el=$("pdReviews");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
   else if(d.rvmx){closeRvm()}
