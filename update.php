@@ -55,73 +55,9 @@ for ($i = 0; $i < $z->numFiles; $i++) {
   $old = is_file($dest) ? file_get_contents($dest) : null;
   if ($old !== $data) { file_put_contents("$dest.obnew", $data); rename("$dest.obnew", $dest); @chmod($dest, 0644); $n++; }
 }
-// ---- product data prepared in GitHub ----
-//   data/products/<id>.json   one product (new id = new product, existing id = updated)
-//   data/pdesc/<key>.json     long product description, shown on the product page
-//   data/categories.json      categories that must exist in the menu
-//   data/catalog.json         {"replace":true,"ids":[...]} removes every product that is not listed
-//   data/delete-products.json ids to remove
-//   data/store-settings.json  store settings merged in once
-// Each file is applied once; it is applied again only if the file changes in GitHub.
-// Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
-$added = 0; $changed = 0; $removed = 0; $descs = 0; $catalog = null; $pdo = ob_pdo(); $pdo->beginTransaction();
-try {
-for ($i = 0; $i < $z->numFiles; $i++) {
-  $rel = preg_replace('#^[^/]+/#', '', $z->getNameIndex($i));
-  if (strncmp($rel, 'data/', 5) !== 0) continue;
-  if (preg_match('#^data/products/([A-Za-z0-9_-]{1,60})\.json$#', $rel, $m)) {
-    $raw = $z->getFromIndex($i); $sig = md5($raw);
-    if (ob_meta_get('imp_p_' . $m[1]) === $sig) continue;
-    $doc = json_decode($raw, true);
-    if (!is_array($doc) || empty($doc['n'])) continue;
-    $force = !empty($doc['forceStock']); unset($doc['forceStock'], $doc['id']);
-    $cur = ob_get('products', $m[1]);
-    if ($cur !== null) {
-      if (!$force && array_key_exists('stock', $cur)) $doc['stock'] = $cur['stock'];
-      if (array_key_exists('sold', $cur)) $doc['sold'] = $cur['sold'];
-      // photos already copied to this server stay copied
-      foreach (['img', 'imgs'] as $k) if (isset($cur[$k . '_src'], $doc[$k]) && $cur[$k . '_src'] == $doc[$k]) { $doc[$k] = $cur[$k]; $doc[$k . '_src'] = $cur[$k . '_src']; }
-      $changed++;
-    } else { $doc += ['stock' => 0, 'sold' => 0]; $added++; }
-    ob_put('products', $m[1], $doc);
-    ob_meta_set('imp_p_' . $m[1], $sig);
-  } elseif (preg_match('#^data/pdesc/([A-Za-z0-9_-]{1,60})\.json$#', $rel, $m)) {
-    $raw = $z->getFromIndex($i); $sig = md5($raw);
-    if (ob_meta_get('imp_d_' . $m[1]) === $sig) continue;
-    $doc = json_decode($raw, true);
-    if (!is_array($doc)) continue;
-    ob_put('pdesc', $m[1], $doc); ob_meta_set('imp_d_' . $m[1], $sig); $descs++;
-  } elseif ($rel === 'data/catalog.json') {
-    $raw = $z->getFromIndex($i);
-    if (ob_meta_get('imp_catalog') !== md5($raw)) $catalog = [$raw, json_decode($raw, true)];
-  } elseif ($rel === 'data/categories.json') {
-    $raw = $z->getFromIndex($i); $sig = md5($raw);
-    if (ob_meta_get('imp_cats') !== $sig && is_array($want = json_decode($raw, true))) {
-      $home = ob_get('config', 'home') ?: [];
-      $cats = is_array($home['cats'] ?? null) && $home['cats'] ? $home['cats'] : array_map(fn($c) => ['id' => $c, 'name' => '', 'on' => true], ['Skincare', 'Sunscreen', 'Makeup', 'Hair care', 'Body care', 'Combo']);
-      $have = array_map(fn($c) => strtolower((string) ($c['id'] ?? '')), $cats);
-      foreach ($want as $c) if (is_array($c) && is_string($c['id'] ?? null) && !in_array(strtolower($c['id']), $have, true)) { $cats[] = ['id' => $c['id'], 'name' => '', 'on' => false]; $have[] = strtolower($c['id']); }
-      $home['cats'] = $cats; ob_put('config', 'home', $home); ob_meta_set('imp_cats', $sig); $changed++;
-    }
-  } elseif ($rel === 'data/store-settings.json') {
-    $raw = $z->getFromIndex($i); $sig = md5($raw);
-    if (ob_meta_get('imp_store') !== $sig && is_array($new = json_decode($raw, true))) { ob_put('config', 'store', array_merge(ob_get('config', 'store') ?: [], $new)); ob_meta_set('imp_store', $sig); $changed++; }
-  } elseif ($rel === 'data/delete-products.json') {
-    $raw = $z->getFromIndex($i); $sig = md5($raw);
-    if (ob_meta_get('imp_del') === $sig) continue;
-    foreach ((array) json_decode($raw, true) as $id) if (is_string($id) && preg_match('/^[A-Za-z0-9_-]{1,60}$/', $id) && ob_get('products', $id) !== null) { ob_del('products', $id); $removed++; }
-    ob_meta_set('imp_del', $sig);
-  }
-}
-// replace the whole catalogue: remove every product that is not in the list
-if ($catalog && !empty($catalog[1]['replace']) && is_array($catalog[1]['ids'] ?? null) && count($catalog[1]['ids']) > 0) {
-  $keep = array_flip(array_map('strval', $catalog[1]['ids']));
-  $q = $pdo->prepare('SELECT id FROM ob_docs WHERE col=?'); $q->execute(['products']);
-  foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $id) if (!isset($keep[(string) $id])) { ob_del('products', (string) $id); $removed++; }
-  ob_meta_set('imp_catalog', md5($catalog[0]));
-}
-$pdo->commit();
-} catch (Throwable $e) { $pdo->rollBack(); fail('Could not load the product data: ' . $e->getMessage()); }
+// ---- product data: loaded by data-import.php, freshly copied above, so a new data format works on the first update ----
+require __DIR__ . '/data-import.php';
+[$added, $changed, $removed, $descs] = ob_import_data($z);
 $z->close(); @unlink($zipFile); @rmdir($tmp);
 $dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '';
 $left = 0; foreach (ob_pdo()->query("SELECT data FROM ob_docs WHERE col='products'") as $r) if (strpos($r['data'], '"https:') !== false) $left++;
