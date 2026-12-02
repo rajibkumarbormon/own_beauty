@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — installs the product photo packs (data/photo-packs.json) from this shop's own GitHub
+// Own Beauty BD — installs the product photo packs (data/photo-packs.json) from this shop's own GitHub
 // repository into media/. Used by update.php and Admin → Import → "Install product photos".
 if (!defined('OB')) { http_response_code(404); exit; }
 

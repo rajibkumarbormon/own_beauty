@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — sitemap.xml for Google / Bing (opened as https://ownbeauty.com.bd/sitemap.xml).
+// Own Beauty BD — sitemap.xml for Google / Bing (opened as https://ownbeauty.com.bd/sitemap.xml).
 // Lists the home page, every product with a photo, categories, brands, custom pages, blog posts and info pages.
 require __DIR__ . '/seo.php';
 header('Content-Type: application/xml; charset=utf-8');

@@ -1,4 +1,4 @@
-# Converts the WooCommerce product export into Own Beauty data files:
+# Converts the WooCommerce product export into Own Beauty BD data files:
 #   data/products/w<ID>.json  (one per simple product / per variation)
 #   data/pdesc/<key>.json     (long description, loaded only on the product page)
 #   data/catalog.json         (replace: every product not listed is removed)
@@ -7,13 +7,13 @@ import csv,sys,re,json,os,html,collections
 from html.parser import HTMLParser
 csv.field_size_limit(10**9)
 SRC,OUT=sys.argv[1],sys.argv[2]
-# optional: old shop name and domain to replace with Own Beauty in the texts
+# optional: old shop name and domain to replace with Own Beauty BD in the texts
 OLD_NAME=sys.argv[3] if len(sys.argv)>3 else ''
 OLD_DOMAIN=sys.argv[4] if len(sys.argv)>4 else ''
 rows=list(csv.DictReader(open(SRC,encoding='utf-8-sig')))
 def clean_nl(s):
     s=(s or '').replace('\\n','\n').replace('\\r','')
-    if OLD_NAME:s=re.sub(re.escape(OLD_NAME)+r'(\s+BD)?','Own Beauty',s,flags=re.I)
+    if OLD_NAME:s=re.sub(re.escape(OLD_NAME)+r'(\s+BD)?','Own Beauty BD',s,flags=re.I)
     if OLD_DOMAIN:s=re.sub(r'(https?://)?(www\.)?'+re.escape(OLD_DOMAIN)+r'(?!/wp-content)','ownbeauty.com.bd',s,flags=re.I)
     return s
 ALLOW={'p','ul','ol','li','strong','b','em','i','br','h3','h4','h5','table','thead','tbody','tr','td','th','blockquote'}

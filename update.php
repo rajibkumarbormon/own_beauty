@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — pulls the newest site files from GitHub and installs them.
+// Own Beauty BD — pulls the newest site files from GitHub and installs them.
 // Run it from the admin (Update website button) or from a cPanel Cron Job.
 // Never touches config.php, uploads/, the database or install files.
 define('OB', 1);

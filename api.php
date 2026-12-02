@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — store API used by the website (ob-runtime.js).
+// Own Beauty BD — store API used by the website (ob-runtime.js).
 define('OB', 1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/notify.php';
@@ -112,11 +112,11 @@ try {
       ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: [],
         'month' => (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0), 'lastMonth' => (int)(ob_meta_get('sms_n_' . date('Ym', strtotime('first day of last month'))) ?? 0)]);
     }
-    if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty', null, true, 'test'); ob_json(['ok' => $ok, 'info' => $info]); }
+    if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty BD', null, true, 'test'); ob_json(['ok' => $ok, 'info' => $info]); }
     if ($a === 'smssend') {   // your own message to one or many customers, a few at a time: [{p: phone, n: name, o: order}]
       $msg = mb_substr(trim((string)($in['message'] ?? '')), 0, 480); if ($msg === '') ob_json(['error' => 'Write a message first.'], 422);
       $to = array_slice((array)($in['to'] ?? []), 0, 25); $res = []; $c = ob_sms_cfg();
-      foreach ($to as $r) { $r = (array)$r; $ph = (string)($r['p'] ?? ''); $text = ob_fill($msg, ['name' => trim((string)($r['n'] ?? '')) ?: 'Customer', 'order' => (string)($r['o'] ?? ''), 'shop' => 'Own Beauty', 'hotline' => (ob_store()['hotline'] ?? ''), 'website' => 'ownbeauty.com.bd']);
+      foreach ($to as $r) { $r = (array)$r; $ph = (string)($r['p'] ?? ''); $text = ob_fill($msg, ['name' => trim((string)($r['n'] ?? '')) ?: 'Customer', 'order' => (string)($r['o'] ?? ''), 'shop' => 'Own Beauty BD', 'hotline' => (ob_store()['hotline'] ?? ''), 'website' => 'ownbeauty.com.bd']);
         [$ok, $info] = ob_sms_send($ph, $text, $c, true, 'custom', (string)($r['o'] ?? '')); $res[] = ['p' => $ph, 'ok' => $ok, 'info' => $info]; }
       ob_json(['ok' => true, 'results' => $res]);
     }
@@ -204,7 +204,7 @@ try {
       if (strlen($pw) < 10) ob_json(['error' => 'Admin passwords need at least 10 characters.'], 422);
       if (ob_user_by('email', $email)) ob_json(['error' => 'This email already has an account.'], 409);
       ob_pdo()->prepare('INSERT INTO ob_users (role,name,email,pass,created) VALUES (?,?,?,?,?)')->execute(['admin', $name, $email, password_hash($pw, PASSWORD_DEFAULT), ob_now()]);
-      ob_mail($email, 'You are now an Own Beauty admin', "Hello $name,\n\nYou were added as an admin of the Own Beauty shop.\nLog in here with this email address: " . rtrim(SITE_URL, '/') . "/login.php\n\nThe password was set by the person who added you. You can change it after logging in (Admin → Users → My account).\n\nOwn Beauty");
+      ob_mail($email, 'You are now an Own Beauty BD admin', "Hello $name,\n\nYou were added as an admin of the Own Beauty BD shop.\nLog in here with this email address: " . rtrim(SITE_URL, '/') . "/login.php\n\nThe password was set by the person who added you. You can change it after logging in (Admin → Users → My account).\n\nOwn Beauty BD");
       ob_json(['ok' => true]);
     }
     $t = ob_user((int)($in['id'] ?? 0));
@@ -295,6 +295,6 @@ try {
 
   ob_json(['error' => 'unknown action'], 400);
 } catch (Throwable $e) {
-  error_log('Own Beauty API: ' . $e->getMessage());
+  error_log('Own Beauty BD API: ' . $e->getMessage());
   ob_json(['error' => 'server error'], 500);
 }

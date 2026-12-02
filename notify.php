@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — SMS gateway, OTP codes and Meta Conversions API (server-side events).
+// Own Beauty BD — SMS gateway, OTP codes and Meta Conversions API (server-side events).
 // Secrets (API keys, tokens) live only in the database table ob_meta, never in files or the public config.
 if (!defined('OB')) { http_response_code(404); exit; }
 
@@ -8,15 +8,15 @@ const OB_SMS_DEFAULT = [
   'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false,
   'status' => ['Pending' => false, 'Confirmed' => true, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true],
   'tpl' => [
-    'otp' => 'Your Own Beauty code is {code}. It expires in 5 minutes. Do not share it with anyone.',
-    'order' => 'Dear {name}, your Own Beauty order {order} (Tk {total}) is received. We will call you soon. Thank you!',
-    'status' => 'Own Beauty: your order {order} is now {status}. Questions? Call {hotline}',
-    'st_Pending' => 'Own Beauty: your order {order} is waiting for confirmation. We will call you soon.',
-    'st_Confirmed' => 'Dear {name}, your Own Beauty order {order} (Tk {total}) is confirmed and will be packed soon. Help: {hotline}',
-    'st_Shipped' => 'Good news {name}! Your Own Beauty order {order} is on the way. Please keep Tk {due} ready. Help: {hotline}',
-    'st_Delivered' => 'Your Own Beauty order {order} is delivered. Thank you for shopping with us, {name}!',
-    'st_Cancelled' => 'Your Own Beauty order {order} has been cancelled. If this is a mistake, please call {hotline}.',
-    'paid' => 'We received Tk {total} for your Own Beauty order {order}. Thank you, {name}!',
+    'otp' => 'Your Own Beauty BD code is {code}. It expires in 5 minutes. Do not share it with anyone.',
+    'order' => 'Dear {name}, your Own Beauty BD order {order} (Tk {total}) is received. We will call you soon. Thank you!',
+    'status' => 'Own Beauty BD: your order {order} is now {status}. Questions? Call {hotline}',
+    'st_Pending' => 'Own Beauty BD: your order {order} is waiting for confirmation. We will call you soon.',
+    'st_Confirmed' => 'Dear {name}, your Own Beauty BD order {order} (Tk {total}) is confirmed and will be packed soon. Help: {hotline}',
+    'st_Shipped' => 'Good news {name}! Your Own Beauty BD order {order} is on the way. Please keep Tk {due} ready. Help: {hotline}',
+    'st_Delivered' => 'Your Own Beauty BD order {order} is delivered. Thank you for shopping with us, {name}!',
+    'st_Cancelled' => 'Your Own Beauty BD order {order} has been cancelled. If this is a mistake, please call {hotline}.',
+    'paid' => 'We received Tk {total} for your Own Beauty BD order {order}. Thank you, {name}!',
     'admin' => 'New order {order}: Tk {total} from {name} ({phone})',
   ],
 ];
@@ -98,7 +98,7 @@ function ob_otp_send(string $phone, string $purpose): array {
   $c = ob_sms_cfg();
   $code = (string)random_int(100000, 999999);
   ob_meta_set(ob_otp_key($phone, $purpose), json_encode(['h' => password_hash($code, PASSWORD_DEFAULT), 'exp' => time() + 300, 'tries' => 0]));
-  return ob_sms_send($phone, ob_fill($c['tpl']['otp'], ['code' => $code, 'shop' => 'Own Beauty']), $c, false, 'otp', $purpose);
+  return ob_sms_send($phone, ob_fill($c['tpl']['otp'], ['code' => $code, 'shop' => 'Own Beauty BD']), $c, false, 'otp', $purpose);
 }
 function ob_otp_check(string $phone, string $purpose, string $code): bool {
   $k = ob_otp_key($phone, $purpose); $v = json_decode((string)ob_meta_get($k), true);
@@ -134,7 +134,7 @@ function ob_capi(string $event, array $user, array $custom, string $eventId, ?ar
 function ob_order_vars(array $o): array {
   $store = ob_store(); $paid = !empty($o['paid']) || ($o['pay'] ?? 'cod') !== 'cod';
   return ['name' => trim((string)($o['name'] ?? '')) ?: 'Customer', 'order' => $o['id'] ?? '', 'total' => number_format((float)($o['total'] ?? 0)), 'due' => $paid ? '0' : number_format((float)($o['total'] ?? 0)),
-    'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $store['hotline'] ?? '', 'shop' => 'Own Beauty', 'district' => $o['district'] ?? '',
+    'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $store['hotline'] ?? '', 'shop' => 'Own Beauty BD', 'district' => $o['district'] ?? '',
     'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd'];
 }
 /** Text for an order status SMS (its own text, or the general one). */
@@ -178,6 +178,6 @@ function ob_json_then(array $x, callable $after): void {
   $out = json_encode($x, JSON_UNESCAPED_UNICODE); header('Content-Length: ' . strlen($out)); header('Connection: close');
   echo $out; @ob_end_flush(); @flush();
   if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-  try { $after(); } catch (Throwable $e) { error_log('Own Beauty notify: ' . $e->getMessage()); }
+  try { $after(); } catch (Throwable $e) { error_log('Own Beauty BD notify: ' . $e->getMessage()); }
   exit;
 }

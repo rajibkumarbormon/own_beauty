@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — gives every address its own Google title, description, share picture and structured data,
+// Own Beauty BD — gives every address its own Google title, description, share picture and structured data,
 // plus a plain-HTML copy of the page content for search engines. Used by index.php only.
 if (!defined('OB') || !isset($html)) { http_response_code(404); exit; }
 
@@ -10,9 +10,9 @@ $parts = $seg === '' ? [] : explode('/', $seg, 2);
 $kind = $parts[0] ?? '';
 $arg = $parts[1] ?? '';
 
-$SITE = 'Own Beauty';
-$home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty — Original Korean Skincare & Makeup Shop in Bangladesh';
-$home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Own Beauty — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.';
+$SITE = 'Own Beauty BD';
+$home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty BD — Original Korean Skincare & Makeup Shop in Bangladesh';
+$home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Own Beauty BD — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.';
 $seo = ['title' => '', 'desc' => $home_desc, 'url' => SEO_SITE . ($seg === '' ? '/' : '/' . implode('/', array_map('rawurlencode', explode('/', $seg)))), 'robots' => 'index,follow', 'img' => SEO_SITE . '/logo.png', 'type' => 'website', 'ld' => [], 'body' => '', 'status' => 200];
 $crumbs = function (array $items): array {
   $l = []; foreach ($items as $i => [$name, $url]) $l[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => $url];
@@ -24,11 +24,11 @@ $plist = function (array $list, int $max = 60): string {
   return $o ? "<ul>$o</ul>" : '';
 };
 $STATIC = ['shop' => ['Shop all products', 'Shop original Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.'],
-  'offers' => ['Offers & discounts', 'Today\'s beauty deals and discounts at Own Beauty — original skincare and makeup at the best price in Bangladesh.'],
-  'brands' => ['All brands', 'All Korean and global beauty brands at Own Beauty Bangladesh — 100% original products.'],
-  'bestsellers' => ['Best sellers', 'The most loved skincare and makeup at Own Beauty Bangladesh.'],
-  'new-arrivals' => ['New arrivals', 'Newly arrived Korean skincare and makeup at Own Beauty Bangladesh.'],
-  'blog' => ['Beauty blog', 'Skincare guides, routines and ingredient tips from Own Beauty.'],
+  'offers' => ['Offers & discounts', 'Today\'s beauty deals and discounts at Own Beauty BD — original skincare and makeup at the best price in Bangladesh.'],
+  'brands' => ['All brands', 'All Korean and global beauty brands at Own Beauty BD Bangladesh — 100% original products.'],
+  'bestsellers' => ['Best sellers', 'The most loved skincare and makeup at Own Beauty BD Bangladesh.'],
+  'new-arrivals' => ['New arrivals', 'Newly arrived Korean skincare and makeup at Own Beauty BD Bangladesh.'],
+  'blog' => ['Beauty blog', 'Skincare guides, routines and ingredient tips from Own Beauty BD.'],
   'about' => ['About us', ''], 'contact' => ['Contact us', ''], 'faq' => ['Frequently asked questions', ''], 'delivery' => ['Delivery information', ''],
   'returns' => ['Return & refund policy', ''], 'terms' => ['Terms & conditions', ''], 'privacy' => ['Privacy policy', '']];
 $PRIVATE = ['cart' => 'Shopping bag', 'checkout' => 'Checkout', 'account' => 'My account', 'wishlist' => 'Wishlist', 'track-order' => 'Track your order'];
@@ -42,7 +42,7 @@ if ($seg === '') {
   $tel = trim((string)($st['hotline'] ?? '01934-237130'));
   if ($tel !== '') $org['contactPoint'] = ['@type' => 'ContactPoint', 'telephone' => '+88' . preg_replace('/\D/', '', $tel), 'contactType' => 'customer service', 'areaServed' => 'BD', 'availableLanguage' => ['en', 'bn']];
   $seo['ld'][] = $org;
-  $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $SITE, 'url' => SEO_SITE . '/'];
+  $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $SITE, 'alternateName' => ['Own Beauty', 'ownbeauty.com.bd'], 'url' => SEO_SITE . '/'];
   $cl = ''; foreach (seo_cats() as $c) $cl .= '<li><a href="' . SEO_SITE . '/category/' . seo_slug($c['id']) . '">' . seo_e(seo_cat_name($c)) . '</a></li>';
   $seo['body'] = '<h1>' . seo_e($home_title) . '</h1><p>' . seo_e($home_desc) . '</p><h2>Categories</h2><ul>' . $cl . '</ul><h2>Products</h2>' . $plist($vis, 40);
 } elseif ($kind === 'product' && $arg !== '') {
@@ -60,7 +60,7 @@ if ($seg === '') {
     $plain = preg_replace('/<[^>]*>/', ' ', (string)($full['d'] ?? $p['d'] ?? ''));
     if (empty($p['use']) && !empty($full['use'])) $p['use'] = $full['use'];
     if (!empty($full['ing'])) $p['ing'] = $full['ing'];
-    $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty. ' . $plain);
+    $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty BD. ' . $plain);
     $seo['img'] = seo_img($id, $p); $seo['type'] = 'product';
     $price = seo_num($p['p'] ?? 0); $instock = (int)($p['stock'] ?? 0) > 0;
     if (!isset($vis[$id])) $seo['robots'] = 'noindex,follow';
@@ -102,7 +102,7 @@ if ($seg === '') {
   if ($b === null) $seo['status'] = 404;
   else {
     $seo['title'] = $b . ' Products Price in Bangladesh — 100% Original';
-    $seo['desc'] = seo_cut('Buy 100% original ' . $b . ' products in Bangladesh from Own Beauty. Cash on delivery all over Bangladesh.');
+    $seo['desc'] = seo_cut('Buy 100% original ' . $b . ' products in Bangladesh from Own Beauty BD. Cash on delivery all over Bangladesh.');
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Brands', SEO_SITE . '/brands'], [$b, $seo['url']]]);
     $seo['body'] = '<h1>' . seo_e($b) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist(array_filter($vis, fn($p) => ($p['b'] ?? '') === $b), 100);
   }
@@ -124,7 +124,7 @@ if ($seg === '') {
     $seo['body'] = '<h1>' . seo_e($g) . '</h1>'; }
 } elseif ($kind === 'type' && $arg !== '') {
   $seo['title'] = ucwords(str_replace('-', ' ', $arg)) . ' Price in Bangladesh';
-  $seo['desc'] = seo_cut('Shop original ' . str_replace('-', ' ', $arg) . ' in Bangladesh at Own Beauty. Cash on delivery all over Bangladesh.');
+  $seo['desc'] = seo_cut('Shop original ' . str_replace('-', ' ', $arg) . ' in Bangladesh at Own Beauty BD. Cash on delivery all over Bangladesh.');
 } elseif (isset($STATIC[$seg])) {
   [$seo['title'], $d] = $STATIC[$seg]; if ($d !== '') $seo['desc'] = $d;
   $seo['body'] = '<h1>' . seo_e($seo['title']) . '</h1>' . ($seg === 'shop' ? $plist($vis, 200) : '');
@@ -141,7 +141,8 @@ if ($seo['status'] === 404) { $seo['title'] = 'Page not found'; $seo['robots'] =
 http_response_code($seo['status']);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
-$full = $seg === '' ? $seo['title'] : $seo['title'] . ' | ' . $SITE;
+// product, category and brand titles carry only keywords (Google shows the shop name "Own Beauty BD" by itself); other pages end with the shop name
+$full = ($seg === '' || in_array($kind, ['product', 'category', 'brand', 'type'], true) || $seo['status'] === 404) ? $seo['title'] : $seo['title'] . ' | ' . $SITE;
 $tags = '<title>' . seo_e($full) . "</title>\n"
   . '<meta name="description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta name="robots" content="' . $seo['robots'] . ($seo['robots'][0] === 'i' ? ',max-image-preview:large,max-snippet:-1' : '') . "\">\n"

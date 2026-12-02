@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — loads the product data files from the GitHub zip into the shop database. Used by update.php.
+// Own Beauty BD — loads the product data files from the GitHub zip into the shop database. Used by update.php.
 if (!defined('OB')) { http_response_code(404); exit; }
 // ---- product data prepared in GitHub ----
 //   data/products/<id>.json   one product (new id = new product, existing id = updated)

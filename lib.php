@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — shared helpers. Do not open this file in the browser.
+// Own Beauty BD — shared helpers. Do not open this file in the browser.
 if (!defined('OB')) { http_response_code(404); exit; }
 require __DIR__ . '/config.php';
 
@@ -144,7 +144,7 @@ function ob_rate_hit(string $key, int $max, int $seconds): bool {
 }
 function ob_mail(string $to, string $subject, string $text): bool {
   $host = parse_url(SITE_URL, PHP_URL_HOST) ?: 'localhost';
-  $headers = "From: Own Beauty <noreply@$host>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+  $headers = "From: Own Beauty BD <noreply@$host>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers);
 }
 function ob_send_reset(array $u): void {
@@ -152,8 +152,8 @@ function ob_send_reset(array $u): void {
   $tok = bin2hex(random_bytes(24));
   ob_pdo()->prepare('UPDATE ob_users SET reset_hash=?, reset_exp=? WHERE id=?')->execute([hash('sha256', $tok), time() + 3600, $u['id']]);
   $link = rtrim(SITE_URL, '/') . '/reset.php?t=' . $tok;
-  ob_mail($u['email'], 'Reset your Own Beauty password',
-    "Hello " . ($u['name'] ?: '') . ",\n\nSomeone asked to reset the password for your Own Beauty account.\nOpen this link within 1 hour to choose a new password:\n\n$link\n\nIf you didn't ask for this, you can ignore this email. Your password won't change.\n\nOwn Beauty");
+  ob_mail($u['email'], 'Reset your Own Beauty BD password',
+    "Hello " . ($u['name'] ?: '') . ",\n\nSomeone asked to reset the password for your Own Beauty BD account.\nOpen this link within 1 hour to choose a new password:\n\n$link\n\nIf you didn't ask for this, you can ignore this email. Your password won't change.\n\nOwn Beauty BD");
 }
 function ob_set_password(int $id, string $pass): void {
   ob_pdo()->prepare('UPDATE ob_users SET pass=?, reset_hash=NULL, reset_exp=NULL WHERE id=?')->execute([password_hash($pass, PASSWORD_DEFAULT), $id]);

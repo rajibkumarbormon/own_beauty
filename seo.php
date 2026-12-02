@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — search-engine (SEO) helpers shared by index.php, sitemap.php and robots.php.
+// Own Beauty BD — search-engine (SEO) helpers shared by index.php, sitemap.php and robots.php.
 // The product address rule here must stay the same as slugMap() in index.html.
 if (!defined('OB')) define('OB', 1);
 const SEO_SITE = 'https://ownbeauty.com.bd';
