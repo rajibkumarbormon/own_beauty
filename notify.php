@@ -5,7 +5,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 
 const OB_SMS_DEFAULT = [
   'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
-  'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false,
+  'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false, 'review' => false,
   'status' => ['Pending' => false, 'Confirmed' => true, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true],
   'tpl' => [
     'otp' => 'Your Own Beauty BD code is {code}. It expires in 5 minutes. Do not share it with anyone.',
@@ -17,6 +17,7 @@ const OB_SMS_DEFAULT = [
     'st_Delivered' => 'Your Own Beauty BD order {order} is delivered. Thank you, {name}! Please rate your products at {website}',
     'st_Cancelled' => 'Your Own Beauty BD order {order} has been cancelled. If this is a mistake, please call {hotline}.',
     'paid' => 'We received Tk {total} for your Own Beauty BD order {order}. Thank you, {name}!',
+    'review' => 'Hi {name}, we hope you love your Own Beauty BD order {order}! Please rate it here: {reviewlink} Thank you!',
     'admin' => 'New order {order}: Tk {total} from {name} ({phone})',
   ],
 ];
@@ -37,7 +38,7 @@ function ob_http(string $method, string $url, $body = null, array $headers = [],
 }
 function ob_sms_number(string $p, bool $with88 = true): string { $p = ob_norm_phone($p); return $p ? ($with88 ? '88' . $p : $p) : ''; }
 
-const OB_SMS_TYPE = ['test' => 1, 'otp' => 1, 'order' => 1, 'status' => 1, 'paid' => 1, 'admin' => 1, 'custom' => 1];
+const OB_SMS_TYPE = ['test' => 1, 'otp' => 1, 'order' => 1, 'status' => 1, 'paid' => 1, 'review' => 1, 'admin' => 1, 'custom' => 1];
 // every SMS (sent, failed or skipped) goes into the log shown in Admin → SMS → History; codes are never stored
 function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false): void {
   if ($type === 'otp') $msg = preg_replace('/\b\d{4,8}\b/', '••••••', $msg);
@@ -135,7 +136,7 @@ function ob_order_vars(array $o): array {
   $store = ob_store(); $paid = !empty($o['paid']) || ($o['pay'] ?? 'cod') !== 'cod';
   return ['name' => trim((string)($o['name'] ?? '')) ?: 'Customer', 'order' => $o['id'] ?? '', 'total' => number_format((float)($o['total'] ?? 0)), 'due' => $paid ? '0' : number_format((float)($o['total'] ?? 0)),
     'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $store['hotline'] ?? '', 'shop' => 'Own Beauty BD', 'district' => $o['district'] ?? '',
-    'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd'];
+    'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd', 'reviewlink' => 'ownbeauty.com.bd/account'];
 }
 /** Text for an order status SMS (its own text, or the general one). */
 function ob_status_text(array $sms, string $st): string { $t = trim((string)($sms['tpl']['st_' . $st] ?? '')); return $t !== '' ? $t : (string)$sms['tpl']['status']; }
@@ -165,6 +166,8 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
       if (empty($o['phone'])) ob_sms_log('', "Order {$o['id']} → $st", false, 'Not sent: the order has no phone number', 'status', $o['id'], true);
       elseif (empty($sms['status'][$st])) ob_sms_log(ob_sms_number($o['phone'], false), ob_fill(ob_status_text($sms, $st), $v), false, "Not sent: the \"$st\" SMS is turned off (Admin → SMS → Automatic SMS)", 'status', $o['id'], true);
       else ob_sms_send($o['phone'], ob_fill(ob_status_text($sms, $st), $v), $sms, false, 'status', $o['id']);
+      // ask for a review once the parcel is delivered
+      if ($st === 'Delivered' && !empty($sms['review']) && !empty($o['phone']) && empty($was['reviewAsked'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['review'], $v), $sms, false, 'review', $o['id']);
     }
     if (empty($was['paid']) && !empty($o['paid']) && !empty($o['phone'])) {
       if (!empty($sms['paid'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['paid'], $v), $sms, false, 'paid', $o['id']);

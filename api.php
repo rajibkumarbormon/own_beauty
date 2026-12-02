@@ -50,6 +50,7 @@ try {
       foreach ((json_decode($r['data'], true)['list'] ?? []) as $o) {
         $ph = preg_replace('/\D/', '', (string)($o['phone'] ?? '')); $ph = substr($ph, -11);
         $id = strtoupper((string)($o['id'] ?? ''));
+        if (!empty($o['deleted'])) continue;
         if ($byPhone ? $ph === $want : ($id === $want || str_replace('-', '', $id) === str_replace('-', '', $want))) $hits[] = $o;
       }
     }
@@ -97,7 +98,7 @@ try {
       $c = ob_sms_cfg();
       if (!empty($in['save'])) {
         $n = (array)($in['cfg'] ?? []);
-        foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert','paid'] as $k) $c[$k] = !empty($n[$k]);
+        foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert','paid','review'] as $k) $c[$k] = !empty($n[$k]);
         $c['provider'] = in_array($n['provider'] ?? '', ['bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
         foreach (['sender' => 40, 'url' => 600, 'okText' => 60, 'adminNumbers' => 200] as $k => $len) $c[$k] = mb_substr(trim((string)($n[$k] ?? '')), 0, $len);
         $c['method'] = ($n['method'] ?? '') === 'POST' ? 'POST' : 'GET';
