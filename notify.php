@@ -5,12 +5,18 @@ if (!defined('OB')) { http_response_code(404); exit; }
 
 const OB_SMS_DEFAULT = [
   'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
-  'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '',
-  'status' => ['Confirmed' => true, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true],
+  'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false,
+  'status' => ['Pending' => false, 'Confirmed' => true, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true],
   'tpl' => [
     'otp' => 'Your Own Beauty code is {code}. It expires in 5 minutes. Do not share it with anyone.',
     'order' => 'Dear {name}, your Own Beauty order {order} (Tk {total}) is received. We will call you soon. Thank you!',
     'status' => 'Own Beauty: your order {order} is now {status}. Questions? Call {hotline}',
+    'st_Pending' => 'Own Beauty: your order {order} is waiting for confirmation. We will call you soon.',
+    'st_Confirmed' => 'Dear {name}, your Own Beauty order {order} (Tk {total}) is confirmed and will be packed soon. Help: {hotline}',
+    'st_Shipped' => 'Good news {name}! Your Own Beauty order {order} is on the way. Please keep Tk {due} ready. Help: {hotline}',
+    'st_Delivered' => 'Your Own Beauty order {order} is delivered. Thank you for shopping with us, {name}!',
+    'st_Cancelled' => 'Your Own Beauty order {order} has been cancelled. If this is a mistake, please call {hotline}.',
+    'paid' => 'We received Tk {total} for your Own Beauty order {order}. Thank you, {name}!',
     'admin' => 'New order {order}: Tk {total} from {name} ({phone})',
   ],
 ];
@@ -31,18 +37,26 @@ function ob_http(string $method, string $url, $body = null, array $headers = [],
 }
 function ob_sms_number(string $p, bool $with88 = true): string { $p = ob_norm_phone($p); return $p ? ($with88 ? '88' . $p : $p) : ''; }
 
-function ob_sms_log(string $to, string $msg, bool $ok, string $info): void {
+const OB_SMS_TYPE = ['test' => 1, 'otp' => 1, 'order' => 1, 'status' => 1, 'paid' => 1, 'admin' => 1, 'custom' => 1];
+// every SMS (sent, failed or skipped) goes into the log shown in Admin → SMS → History; codes are never stored
+function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false): void {
+  if ($type === 'otp') $msg = preg_replace('/\b\d{4,8}\b/', '••••••', $msg);
   $log = json_decode((string)ob_meta_get('sms_log'), true) ?: [];
-  array_unshift($log, ['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 160), 'ok' => $ok, 'info' => mb_substr($info, 0, 200)]);
-  ob_meta_set('sms_log', json_encode(array_slice($log, 0, 50), JSON_UNESCAPED_UNICODE));
+  array_unshift($log, ['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped]);
+  ob_meta_set('sms_log', json_encode(array_slice($log, 0, 400), JSON_UNESCAPED_UNICODE));
+  if ($ok) { $k = 'sms_n_' . date('Ym'); ob_meta_set($k, (string)((int)(ob_meta_get($k) ?? 0) + max(1, ob_sms_parts($msg)))); }
 }
+/** How many SMS a message uses: 160 letters (English) or 70 (Bangla/Unicode) per SMS, less when it is longer. */
+function ob_sms_parts(string $m): int { $u = preg_match('/[^\x00-\x7F]/', $m); $n = mb_strlen($m); return $u ? ($n <= 70 ? 1 : (int)ceil($n / 67)) : ($n <= 160 ? 1 : (int)ceil($n / 153)); }
 
 // send one SMS; returns [ok, provider reply]
-function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force = false): array {
+function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force = false, string $type = 'custom', string $ref = ''): array {
   $c = $c ?: ob_sms_cfg();
-  if (!$c['on'] && !$force) return [false, 'SMS is turned off'];
-  $n88 = ob_sms_number($phone); if (!$n88) return [false, 'Not a valid Bangladeshi mobile number'];
-  if (!$c['key'] && $c['provider'] !== 'custom') return [false, 'API key is missing'];
+  $msg = trim((string)preg_replace('/[ \t]{2,}/', ' ', $msg));
+  $skip = function (string $why) use ($phone, $msg, $type, $ref) { ob_sms_log(ob_sms_number($phone, false) ?: $phone, $msg, false, $why, $type, $ref, true); return [false, $why]; };
+  if (!$c['on'] && !$force) return $skip('Not sent: SMS master switch is off (Admin → SMS → Gateway)');
+  $n88 = ob_sms_number($phone); if (!$n88) return $skip('Not sent: not a valid Bangladeshi mobile number');
+  if (!$c['key'] && $c['provider'] !== 'custom') return $skip('Not sent: API key is missing');
   switch ($c['provider']) {
     case 'bulksmsbd':
       $r = ob_http('GET', 'http://bulksmsbd.net/api/smsapi?' . http_build_query(['api_key' => $c['key'], 'type' => 'text', 'number' => $n88, 'senderid' => $c['sender'], 'message' => $msg]));
@@ -63,7 +77,7 @@ function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force =
       $ok = $r['code'] >= 200 && $r['code'] < 300 && ($c['okText'] === '' || stripos($r['body'], $c['okText']) !== false);
   }
   $info = $r['err'] ?: ('HTTP ' . $r['code'] . ' ' . trim(strip_tags($r['body'])));
-  ob_sms_log(ob_sms_number($phone, false), $msg, $ok, $info);
+  ob_sms_log(ob_sms_number($phone, false), $msg, $ok, $info, $type, $ref);
   return [$ok, $info];
 }
 function ob_sms_balance(array $c): string {
@@ -84,7 +98,7 @@ function ob_otp_send(string $phone, string $purpose): array {
   $c = ob_sms_cfg();
   $code = (string)random_int(100000, 999999);
   ob_meta_set(ob_otp_key($phone, $purpose), json_encode(['h' => password_hash($code, PASSWORD_DEFAULT), 'exp' => time() + 300, 'tries' => 0]));
-  return ob_sms_send($phone, ob_fill($c['tpl']['otp'], ['code' => $code, 'shop' => 'Own Beauty']), $c);
+  return ob_sms_send($phone, ob_fill($c['tpl']['otp'], ['code' => $code, 'shop' => 'Own Beauty']), $c, false, 'otp', $purpose);
 }
 function ob_otp_check(string $phone, string $purpose, string $code): bool {
   $k = ob_otp_key($phone, $purpose); $v = json_decode((string)ob_meta_get($k), true);
@@ -116,25 +130,44 @@ function ob_capi(string $event, array $user, array $custom, string $eventId, ?ar
 }
 
 // ---- after an order document is saved ----
+/** Words that can be used in SMS texts for one order. */
+function ob_order_vars(array $o): array {
+  $store = ob_store(); $paid = !empty($o['paid']) || ($o['pay'] ?? 'cod') !== 'cod';
+  return ['name' => trim((string)($o['name'] ?? '')) ?: 'Customer', 'order' => $o['id'] ?? '', 'total' => number_format((float)($o['total'] ?? 0)), 'due' => $paid ? '0' : number_format((float)($o['total'] ?? 0)),
+    'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $store['hotline'] ?? '', 'shop' => 'Own Beauty', 'district' => $o['district'] ?? '',
+    'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd'];
+}
+/** Text for an order status SMS (its own text, or the general one). */
+function ob_status_text(array $sms, string $st): string { $t = trim((string)($sms['tpl']['st_' . $st] ?? '')); return $t !== '' ? $t : (string)$sms['tpl']['status']; }
+
 function ob_after_orders(?array $before, array $after, bool $byAdmin = false): void {
   $old = []; foreach (($before['list'] ?? []) as $o) if (isset($o['id'])) $old[$o['id']] = $o;
-  $sms = ob_sms_cfg(); $store = ob_store(); $hot = $store['hotline'] ?? '';
+  $sms = ob_sms_cfg();
   foreach (($after['list'] ?? []) as $o) {
     if (!isset($o['id'])) continue;
-    $v = ['name' => $o['name'] ?? '', 'order' => $o['id'], 'total' => number_format((float)($o['total'] ?? 0)), 'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $hot, 'shop' => 'Own Beauty'];
+    $v = ob_order_vars($o);
     if (!isset($old[$o['id']])) {
       // limits stop anyone from using fake orders to send many SMS
       if (!$byAdmin && (ob_rate_hit('neword' . ob_ip(), 3, 3600) || (!empty($o['phone']) && ob_rate_hit('neword' . ob_norm_phone($o['phone']), 3, 3600)))) continue;
-      if ($sms['on'] && $sms['orderCustomer'] && !empty($o['phone'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['order'], $v), $sms);
-      if ($sms['on'] && $sms['adminAlert']) foreach (preg_split('/[\s,]+/', $sms['adminNumbers']) as $n) if (trim($n) !== '') ob_sms_send($n, ob_fill($sms['tpl']['admin'], $v), $sms);
+      if ($sms['orderCustomer'] && !empty($o['phone'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['order'], $v), $sms, false, 'order', $o['id']);
+      if ($sms['adminAlert']) foreach (preg_split('/[\s,]+/', $sms['adminNumbers']) as $n) if (trim($n) !== '') ob_sms_send($n, ob_fill($sms['tpl']['admin'], $v), $sms, false, 'admin', $o['id']);
       $items = $o['items'] ?? [];
       ob_capi('Purchase', ['phone' => $o['phone'] ?? '', 'email' => $o['email'] ?? '', 'name' => $o['name'] ?? '', 'city' => $o['district'] ?? ''],
         ['currency' => 'BDT', 'value' => (float)($o['total'] ?? 0), 'order_id' => $o['id'], 'content_type' => 'product',
          'content_ids' => array_values(array_map(fn($i) => (string)($i['id'] ?? ''), $items)),
          'contents' => array_values(array_map(fn($i) => ['id' => (string)($i['id'] ?? ''), 'quantity' => (int)($i['q'] ?? 1), 'item_price' => (float)($i['p'] ?? 0)], $items)),
          'num_items' => array_sum(array_map(fn($i) => (int)($i['q'] ?? 1), $items))], 'order_' . $o['id']);
-    } elseif ($byAdmin && ($old[$o['id']]['status'] ?? '') !== ($o['status'] ?? '') && $sms['on'] && !empty($sms['status'][$o['status'] ?? '']) && !empty($o['phone'])) {
-      ob_sms_send($o['phone'], ob_fill($sms['tpl']['status'], $v), $sms);
+      continue;
+    }
+    if (!$byAdmin) continue;
+    $was = $old[$o['id']]; $st = (string)($o['status'] ?? 'Pending');
+    if (($was['status'] ?? 'Pending') !== $st) {
+      if (empty($o['phone'])) ob_sms_log('', "Order {$o['id']} → $st", false, 'Not sent: the order has no phone number', 'status', $o['id'], true);
+      elseif (empty($sms['status'][$st])) ob_sms_log(ob_sms_number($o['phone'], false), ob_fill(ob_status_text($sms, $st), $v), false, "Not sent: the \"$st\" SMS is turned off (Admin → SMS → Automatic SMS)", 'status', $o['id'], true);
+      else ob_sms_send($o['phone'], ob_fill(ob_status_text($sms, $st), $v), $sms, false, 'status', $o['id']);
+    }
+    if (empty($was['paid']) && !empty($o['paid']) && !empty($o['phone'])) {
+      if (!empty($sms['paid'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['paid'], $v), $sms, false, 'paid', $o['id']);
     }
   }
 }

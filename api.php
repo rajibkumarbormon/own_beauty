@@ -62,13 +62,13 @@ try {
   }
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
-  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'trackcfg', 'capitest'], true)) {
+  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($a === 'smscfg') {
       $c = ob_sms_cfg();
       if (!empty($in['save'])) {
         $n = (array)($in['cfg'] ?? []);
-        foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert'] as $k) $c[$k] = !empty($n[$k]);
+        foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert','paid'] as $k) $c[$k] = !empty($n[$k]);
         $c['provider'] = in_array($n['provider'] ?? '', ['bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
         foreach (['sender' => 40, 'url' => 600, 'okText' => 60, 'adminNumbers' => 200] as $k => $len) $c[$k] = mb_substr(trim((string)($n[$k] ?? '')), 0, $len);
         $c['method'] = ($n['method'] ?? '') === 'POST' ? 'POST' : 'GET';
@@ -80,9 +80,18 @@ try {
         ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
       }
       $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
-      ob_json(['cfg' => $pub, 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: []]);
+      ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: [],
+        'month' => (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0), 'lastMonth' => (int)(ob_meta_get('sms_n_' . date('Ym', strtotime('first day of last month'))) ?? 0)]);
     }
-    if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty', null, true); ob_json(['ok' => $ok, 'info' => $info]); }
+    if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty', null, true, 'test'); ob_json(['ok' => $ok, 'info' => $info]); }
+    if ($a === 'smssend') {   // your own message to one or many customers, a few at a time: [{p: phone, n: name, o: order}]
+      $msg = mb_substr(trim((string)($in['message'] ?? '')), 0, 480); if ($msg === '') ob_json(['error' => 'Write a message first.'], 422);
+      $to = array_slice((array)($in['to'] ?? []), 0, 25); $res = []; $c = ob_sms_cfg();
+      foreach ($to as $r) { $r = (array)$r; $ph = (string)($r['p'] ?? ''); $text = ob_fill($msg, ['name' => trim((string)($r['n'] ?? '')) ?: 'Customer', 'order' => (string)($r['o'] ?? ''), 'shop' => 'Own Beauty', 'hotline' => (ob_store()['hotline'] ?? ''), 'website' => 'ownbeauty.com.bd']);
+        [$ok, $info] = ob_sms_send($ph, $text, $c, true, 'custom', (string)($r['o'] ?? '')); $res[] = ['p' => $ph, 'ok' => $ok, 'info' => $info]; }
+      ob_json(['ok' => true, 'results' => $res]);
+    }
+    if ($a === 'smslogclear') { ob_meta_set('sms_log', '[]'); ob_json(['ok' => true]); }
     if ($a === 'smsbalance') ob_json(['info' => ob_sms_balance(ob_sms_cfg())]);
     if ($a === 'trackcfg') {
       $c = ob_capi_cfg();

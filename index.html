@@ -3047,6 +3047,29 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .oadd-list{display:grid;gap:6px;margin-top:6px}.oadd-list button{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border:0;border-radius:12px;background:#FFF5F8;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.oadd-list button:hover{background:#FFE4EC}.oadd-list span{width:40px;height:40px;flex:none;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}.oadd-list img{max-width:90%;max-height:90%}.oadd-list em{flex:1;font-style:normal;font-size:13px;font-weight:600}.oadd-list small{display:block;font-weight:400;color:var(--muted)}
 @media (max-width:980px){.okpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ogrid{grid-template-columns:minmax(0,1fr)}.oit.edit{grid-template-columns:44px 100px auto minmax(0,1fr) 28px}.oit.edit .oit-img{width:44px;height:44px}.otime{padding:12px 6px}.otime b{font-size:11.5px}}
 [data-theme="dark"] .okpis .warn{background:#3a2c14;box-shadow:none}[data-theme="dark"] .otab.on{background:#3a1d2a}[data-theme="dark"] .onote{background:#3a3114}[data-theme="dark"] .oadd-list button{background:#3a1d2a}
+
+/* SMS management */
+.smskpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.smskpi>div{display:grid;gap:2px;padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}.smskpi small{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}.smskpi b{font-size:22px}.smskpi span{font-size:12.5px;color:var(--muted)}
+.smskpi .ok{background:#ECF8F1;box-shadow:inset 0 0 0 1px #BFE6CF}.smskpi .ok b{color:#2E7D4F}.smskpi .no{background:#FDECEC;box-shadow:inset 0 0 0 1px #F3C4C0}.smskpi .no b{color:#C0392B}.smskpi .warn b{color:#C0392B}
+.smstabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none}.smstab{border:0;background:none;padding:10px 14px;font:600 14px Poppins,sans-serif;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap}.smstab.on{color:#E5436A;border-bottom-color:#E5436A}
+.smsnote{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFF0F5;color:#7A3A55;font-size:13.5px;line-height:1.5}.smsnote svg{flex:none;width:18px;height:18px;margin-top:2px;color:#E5436A}
+.smsh{margin:8px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.smsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.smscard{display:grid;gap:10px;padding:16px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:opacity .2s}.smscard.off{opacity:.62}.smscard.off textarea{background:var(--bg)}
+.smscard-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.smscard-h b{display:block;font-size:15px}.smscard-h small{display:block;font-size:12.5px;color:var(--muted)}
+.smscard textarea{font-size:13.5px;line-height:1.5}.smscard-f{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.smsvars{display:flex;gap:4px;flex-wrap:wrap}.smsvars button{border:0;border-radius:8px;padding:3px 7px;background:#FFF0F5;color:#A8235A;font:600 11px ui-monospace,monospace;cursor:pointer}.smsvars button:hover{background:#E5436A;color:#fff}
+.smsmeter{font-size:11.5px;color:var(--muted);white-space:nowrap}.smsmeter.warn{color:#B7791F;font-weight:600}
+.smsprev{margin:0;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#EEF6FF;font-size:13px;line-height:1.5;color:#1F3B5A}.smsprev small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5B7A99;font-weight:700}
+.smsreset{font-size:12.5px;justify-self:start;padding:0}
+.smsmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.smsmodes label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font-size:13.5px;font-weight:600}.smsmodes label.on{box-shadow:inset 0 0 0 2px #E5436A;background:#FFF5F8}
+.smscount{margin:0;font-size:14px}.smscount b{font-size:20px;color:#E5436A}.smsquick{display:flex;gap:6px;flex-wrap:wrap}
+.smsrcp{display:grid;gap:4px;max-height:420px;overflow:auto}.smsrcp>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.smsrcp small{color:var(--muted);text-align:right}
+.okmsg{color:#2E7D4F;font-weight:600;margin:0}
+.smshist td{vertical-align:top}.smshist tr.no td:first-child{box-shadow:inset 3px 0 0 #C0392B}.smshist tr.skip td:first-child{box-shadow:inset 3px 0 0 #B7791F}.smshist tr.ok td:first-child{box-shadow:inset 3px 0 0 #2E7D4F}
+.sres{font-weight:700;font-size:12.5px;white-space:nowrap}.sres.ok{color:#2E7D4F}.sres.no{color:#C0392B}.sres.skip{color:#B7791F}
+@media (max-width:980px){.smskpi{grid-template-columns:repeat(2,minmax(0,1fr))}.smsgrid{grid-template-columns:minmax(0,1fr)}.smsmodes{grid-template-columns:1fr}}
+[data-theme="dark"] .smsnote,[data-theme="dark"] .smsvars button{background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .smsprev{background:#1d2a3a;color:#cfe2f7}[data-theme="dark"] .smskpi .ok{background:#16301f}[data-theme="dark"] .smskpi .no{background:#3a1a1a}[data-theme="dark"] .smsmodes label.on{background:#3a1d2a}
 </style>
 
 </head>
@@ -4450,6 +4473,22 @@ document.addEventListener("input",e=>{const t=e.target,E=S.oe;if(!E)return;
   if(t.dataset.oef){E[t.dataset.oef]=t.value;if(["ship","disc"].includes(t.dataset.oef))oeRefreshTotals();return}
   if(t.dataset.oeprice!==undefined){E.items[+t.dataset.oeprice].p=num(t.value);oeRefreshTotals();return}
   if(t.dataset.oeqty!==undefined){E.items[+t.dataset.oeqty].q=Math.max(1,num(t.value));oeRefreshTotals();return}});
+function smsInsert(ta,txt){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+txt+ta.value.slice(b);ta.focus();ta.selectionStart=ta.selectionEnd=a+txt.length}
+function smsSendInfo(){const R=smsRecipients(),F=S.smsS,c=document.querySelector(".smscount"),l=document.querySelector(".smsrcp"),btn=document.querySelector('[data-act="smsSendAsk"]');
+  if(c)c.innerHTML=`<b class="num">${R.length}</b> ${R.length===1?"number":"different numbers"} will get this SMS.`;
+  if(l)l.innerHTML=R.slice(0,60).map(r=>`<div><b>${esc(r.p)}</b><small>${esc(r.n||"")}${r.o?" · "+esc(r.o):""}</small></div>`).join("")||`<p class="muted">Nobody yet.</p>`;
+  if(btn)btn.disabled=!(R.length&&F.msg.trim());
+  const v={...SMS_SAMPLE,name:R[0]?(R[0].n||"Customer"):"Rajib",order:R[0]?.o||""},p=$("p_send"),m=$("m_send");if(p)p.textContent=smsFill(F.msg,v)||"…";if(m)m.innerHTML=smsMeter(smsFill(F.msg,v))}
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};
+  if(d.smstpl!==undefined&&S.smsD){S.smsD.tpl[d.smstpl]=t.value;S.smsDirty=true;const v=smsFill(t.value,SMS_SAMPLE),p=$("p_"+d.smstpl),m=$("m_"+d.smstpl);if(p)p.textContent=v;if(m)m.innerHTML=smsMeter(v);const sb=document.querySelector(".savebar .muted");if(sb)sb.textContent="You have changes that are not saved.";return}
+  if(d.smsf!==undefined&&S.smsD){S.smsD[d.smsf]=t.value;S.smsDirty=true;return}
+  if(d.smss!==undefined&&S.smsS){S.smsS[d.smss]=t.value;if(d.smss==="num"){S.smsS.name="";S.smsS.order=""}smsSendInfo();return}
+  if(t.id==="smsHQ"&&S.smsH){S.smsH.q=t.value;const pos=t.selectionStart;refresh();const n=$("smsHQ");if(n){n.focus();n.selectionStart=n.selectionEnd=pos}}});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
+  if(d.smssw!==undefined&&S.smsD){const k=d.smssw;if(k.startsWith("status."))S.smsD.status[k.slice(7)]=t.checked;else S.smsD[k]=t.checked;S.smsDirty=true;const c=t.closest(".smscard");if(c&&t.classList.contains("sw"))c.classList.toggle("off",!t.checked);if(k==="on")refresh();return}
+  if(d.smsf==="provider"&&S.smsD){S.smsD.provider=t.value;refresh();return}
+  if(d.smsmode!==undefined&&S.smsS){S.smsS.mode=d.smsmode;S.smsAsk=false;refresh();return}
+  if(d.smss==="status"&&S.smsS){S.smsS.status=t.value;refresh()}});
 function oeRefreshTotals(){const E=S.oe,box=document.querySelector(".ogrid .osum");if(E&&box)box.outerHTML=orderTotalsHtml({...E,...oeTotals(E)})}
 document.addEventListener("change",async e=>{const t=e.target;
   if(t.matches&&t.matches("[data-oday]")){S.of.d=t.value;S.of.page=1;refresh();return}
@@ -4496,9 +4535,9 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
- ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["sms","SMS & OTP"],["tracking","Marketing & tracking"]]]];
+ ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Marketing & tracking"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
@@ -4735,36 +4774,87 @@ const SMS_PROV={bulksmsbd:["BulkSMSBD (bulksmsbd.net)","Needs your API key and a
 async function loadSms(){try{const r=await obApi("smscfg",{});S.sms=r}catch(e){S.sms={err:e.message}}if(route().name==="admin-sms")refresh()}
 V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   if(S.sms.err)return adminShell("sms",`<div class="panel"><p class="aierr">${esc(S.sms.err)}</p><p class="muted">This page works on your own hosting only.</p></div>`);
-  const c=S.sms.cfg,log=S.sms.log||[],pv=SMS_PROV[c.provider]||SMS_PROV.custom;
-  const sw=(k,t,d)=>`<label class="sw-card"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" class="sw" data-smsc="${k}" ${c[k]?"checked":""}></label>`;
-  const tp=(k,t,h)=>`<label class="f">${t} <span class="h">${h}</span><textarea class="in" rows="2" data-smst="${k}">${esc(c.tpl[k])}</textarea></label>`;
-  return adminShell("sms",`<div class="adm-grid">
-   <div class="stack">
-    <div class="panel stack"><div class="row between"><h3 style="margin:0">Provider</h3><span class="tag ${c.on&&c.hasKey?"new":"out"}">${c.on&&(c.hasKey||c.provider==="custom")?"Gateway on":"Gateway off"}</span></div>
-     <label class="f">SMS company<select class="in" data-smsc="provider">${Object.entries(SMS_PROV).map(([k,[l]])=>`<option value="${k}" ${c.provider===k?"selected":""}>${l}</option>`).join("")}</select></label>
+  const D=S.smsD||(S.smsD=JSON.parse(JSON.stringify(S.sms.cfg))),log=S.sms.log||[],tab=S.smsTab||"auto";
+  const on=D.on&&(S.sms.cfg.hasKey||D.provider==="custom"),fails=log.slice(0,50).filter(l=>!l.ok&&!l.skip).length;
+  const tb=(k,l)=>`<button type="button" class="smstab ${tab===k?"on":""}" data-smstab="${k}">${l}</button>`;
+  const body={auto:smsAutoTab,send:smsSendTab,history:smsHistTab,gateway:smsGatewayTab}[tab]||smsAutoTab;
+  return adminShell("sms",`<div class="smskpi"><div class="${on?"ok":"no"}"><small>Automatic SMS</small><b>${on?"On":"Off"}</b><span>${esc((SMS_PROV[D.provider]||["Custom"])[0])}</span></div>
+    <div><small>Sent this month</small><b class="num">${S.sms.month||0}</b><span>last month ${S.sms.lastMonth||0}</span></div>
+    <div class="${fails?"warn":""}"><small>Failed (last 50)</small><b class="num">${fails}</b><span><button type="button" class="link" data-smstab="history">See history</button></span></div>
+    <div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div></div>
+   ${!on?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Customers are not getting automatic SMS</b><p class="muted" style="margin:4px 0 0;font-size:13px">${!D.on?"The master switch is off.":"The API key is missing."} Open Gateway &amp; API, add your SMS company details and turn it on.</p></div><button class="btn" type="button" data-smstab="gateway">Open Gateway &amp; API</button></div>`:""}
+   <div class="smstabs">${tb("auto","Automatic SMS")}${tb("send","Send SMS")}${tb("history",`History (${log.length})`)}${tb("gateway","Gateway &amp; API")}</div>${body(D,log)}`)};
+const SMS_VARS={order:["name","order","total","due","status","courier","tracking","items","district","hotline","website"],otp:["code"],custom:["name","order","hotline","website"]};
+const SMS_SAMPLE={name:"Rajib",order:"OB-261202-AB12",total:"2,950",due:"2,950",status:"Confirmed",courier:"Pathao",tracking:"PTH123456",items:"3",district:"Dhaka City",hotline:"01934-237130",website:"ownbeauty.com.bd",code:"482913",phone:"01712345678",shop:"Own Beauty"};
+const smsFill=(t,v)=>String(t||"").replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
+function smsParts(m){m=String(m||"");const u=/[^\x00-\x7F]/.test(m),n=[...m].length;return {n,u,parts:u?(n<=70?1:Math.ceil(n/67)):(n<=160?1:Math.ceil(n/153)),max:u?70:160}}
+function smsMeter(t){const p=smsParts(t);return `<span class="smsmeter ${p.parts>1?"warn":""}">${p.n} letters · ${p.parts} SMS${p.u?" · Bangla":""}</span>`}
+function smsCard(D,{id,sw,title,when,tpl,vars,extra}){const t=D.tpl[tpl]??"",def=(S.sms.defaults||{})[tpl];const onv=sw==null?true:sw.startsWith("status.")?!!D.status[sw.slice(7)]:!!D[sw];
+  return `<div class="smscard ${onv?"":"off"}"><div class="smscard-h"><div><b>${title}</b><small>${when}</small></div>${sw?`<input type="checkbox" class="sw" data-smssw="${sw}" ${onv?"checked":""} aria-label="${esc(title)} on or off">`:""}</div>
+   <textarea class="in" rows="3" data-smstpl="${tpl}" maxlength="480">${esc(t)}</textarea>
+   <div class="smscard-f"><span class="smsvars">${(vars||SMS_VARS.order).map(v=>`<button type="button" data-smsvar="${tpl}|${v}">{${v}}</button>`).join("")}</span><span id="m_${tpl}">${smsMeter(smsFill(t,SMS_SAMPLE))}</span></div>
+   <p class="smsprev"><small>Preview</small><span id="p_${tpl}">${esc(smsFill(t,SMS_SAMPLE))}</span></p>${extra||""}
+   ${def&&def!==t?`<button type="button" class="link smsreset" data-smsreset="${tpl}">Reset to the original text</button>`:""}</div>`}
+function smsAutoTab(D){const st=s=>({Pending:"When an order is set back to Pending",Confirmed:"When you confirm an order",Shipped:"When you hand the parcel to the courier",Delivered:"When the order is delivered",Cancelled:"When an order is cancelled"})[s];
+  return `<div class="smsnote">${IC.chat}<span>Choose which SMS customers get and write the text. Words in {curly brackets} are filled in for each order. Changes start after you press <b>Save</b>. 1 SMS = 160 English or 70 Bangla letters.</span></div>
+  <h3 class="smsh">Orders</h3><div class="smsgrid">
+   ${smsCard(D,{sw:"orderCustomer",title:"Order received",when:"Right after the customer places an order",tpl:"order"})}
+   ${STATUSES.map(s=>smsCard(D,{sw:"status."+s,title:"Order "+s.toLowerCase(),when:st(s),tpl:"st_"+s})).join("")}
+   ${smsCard(D,{sw:"paid",title:"Payment received",when:"When you tick “Payment received” on an order",tpl:"paid"})}</div>
+  <h3 class="smsh">Account</h3><div class="smsgrid">
+   ${smsCard(D,{id:"otp",title:"Verification code",when:"Sign-up and password reset codes",tpl:"otp",vars:SMS_VARS.otp,extra:`<div class="row" style="gap:16px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" data-smssw="otpRegister" ${D.otpRegister?"checked":""}> Verify mobile on sign-up</label><label class="row" style="gap:6px"><input type="checkbox" data-smssw="otpReset" ${D.otpReset?"checked":""}> Forgot password by SMS</label></div>`})}</div>
+  <h3 class="smsh">For you</h3><div class="smsgrid">
+   ${smsCard(D,{sw:"adminAlert",title:"New order alert",when:"An SMS to you for every new order",tpl:"admin",extra:`<label class="f">Your numbers <span class="h">separate with commas</span><input class="in" data-smsf="adminNumbers" value="${esc(D.adminNumbers||"")}" placeholder="01934237130"></label>`})}</div>
+  <div class="savebar"><span class="muted">${S.smsDirty?"You have changes that are not saved.":"All changes saved."}</span><button class="btn" type="button" data-act="smsSave">Save SMS settings</button></div>`}
+function smsSendTab(){const F=S.smsS||(S.smsS={mode:"one",num:"",status:"Pending",paste:"",msg:""});const R=smsRecipients();
+  const modes=[["one","One number"],["status","Customers by order status"],["all","All customers who ordered"],["paste","Paste numbers"]];
+  return `<div class="ogrid"><div class="stack"><div class="panel stack"><h3>1. Who gets it</h3><div class="smsmodes">${modes.map(([k,l])=>`<label class="${F.mode===k?"on":""}"><input type="radio" name="smsmode" data-smsmode="${k}" ${F.mode===k?"checked":""}> ${l}</label>`).join("")}</div>
+    ${F.mode==="one"?`<label class="f">Mobile number<input class="in" data-smss="num" value="${esc(F.num)}" placeholder="01XXXXXXXXX" inputmode="tel"></label>`:""}
+    ${F.mode==="status"?`<label class="f">Order status<select class="in" data-smss="status">${STATUSES.map(s=>`<option ${F.status===s?"selected":""}>${s}</option>`).join("")}</select></label>`:""}
+    ${F.mode==="paste"?`<label class="f">Numbers <span class="h">one per line or separated by commas</span><textarea class="in" rows="4" data-smss="paste">${esc(F.paste)}</textarea></label>`:""}
+    <p class="smscount"><b class="num">${R.length}</b> ${R.length===1?"number":"different numbers"} will get this SMS${F.mode!=="one"&&F.mode!=="paste"?" (each customer once)":""}.</p></div>
+   <div class="panel stack"><h3>2. Message</h3><div class="smsquick">${[["Order follow-up","Dear {name}, thank you for your Own Beauty order {order}. Any question? Call {hotline}."],["Offer","Own Beauty offer: up to 30% off on Korean skincare this week. Shop now at {website}"],["Call back","Dear {name}, we tried to call you about order {order}. Please call us back at {hotline}."]].map(([l,t])=>`<button type="button" class="chip" data-smsquick="${esc(t)}">${l}</button>`).join("")}</div>
+    <textarea class="in" rows="4" data-smss="msg" maxlength="480" placeholder="Write your SMS…">${esc(F.msg)}</textarea>
+    <div class="smscard-f"><span class="smsvars">${SMS_VARS.custom.map(v=>`<button type="button" data-smsvarsend="${v}">{${v}}</button>`).join("")}</span><span id="m_send">${smsMeter(smsFill(F.msg,{...SMS_SAMPLE,name:R[0]?(R[0].n||"Customer"):"Rajib",order:R[0]?.o||""}))}</span></div>
+    <p class="smsprev"><small>Preview</small><span id="p_send">${esc(smsFill(F.msg,{...SMS_SAMPLE,name:R[0]?(R[0].n||"Customer"):"Rajib",order:R[0]?.o||""}))||"…"}</span></p>
+    ${S.smsRun?`<div class="psync-bar"><i style="width:${Math.round(S.smsRun.done/S.smsRun.total*100)}%"></i></div><p class="muted" style="margin:0">Sending… ${S.smsRun.done} of ${S.smsRun.total}</p>`
+      :S.smsAsk?`<div class="nopic-del panel"><b>Send this SMS to ${R.length} number${R.length===1?"":"s"}? It uses about ${R.length*smsParts(F.msg).parts} SMS from your balance.</b><div class="row"><button class="btn" type="button" data-act="smsSendGo">Yes, send now</button><button class="btn ghost" type="button" data-act="smsSendNo">Cancel</button></div></div>`
+      :`<button class="btn" type="button" data-act="smsSendAsk" ${R.length&&F.msg.trim()?"":"disabled"} style="justify-self:start">Send SMS</button>`}
+    ${S.smsDone?`<p class="${S.smsDone.fail?"aierr":"okmsg"}">${S.smsDone.ok} sent${S.smsDone.fail?`, ${S.smsDone.fail} failed. See History for the reason.`:"."}</p>`:""}</div></div>
+   <div class="panel stack"><h3>Who will get it</h3><div class="smsrcp">${R.slice(0,60).map(r=>`<div><b>${esc(r.p)}</b><small>${esc(r.n||"")}${r.o?" · "+esc(r.o):""}</small></div>`).join("")||`<p class="muted">Nobody yet.</p>`}${R.length>60?`<p class="muted">+ ${R.length-60} more</p>`:""}</div></div></div>`}
+function smsRecipients(){const F=S.smsS||{},seen=new Set(),out=[];const add=(p,n,o)=>{const k=String(p||"").replace(/\D/g,"").replace(/^88/,"");if(!/^01[3-9]\d{8}$/.test(k)||seen.has(k))return;seen.add(k);out.push({p:k,n:n||"",o:o||""})};
+  if(F.mode==="one")add(F.num,F.name,F.order);
+  else if(F.mode==="paste")String(F.paste||"").split(/[\s,;]+/).forEach(x=>add(x));
+  else S.allOrders.filter(o=>F.mode==="all"||(o.status||"Pending")===F.status).sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(o=>add(o.phone,o.name,o.id));
+  return out}
+function smsHistTab(D,log){const H=S.smsH||(S.smsH={f:"all",q:""}),q=H.q.trim().toLowerCase();
+  const L=log.filter(l=>(H.f==="all"||(H.f==="ok"&&l.ok)||(H.f==="fail"&&!l.ok&&!l.skip)||(H.f==="skip"&&l.skip))&&(!q||[l.to,l.ref,l.msg].join(" ").toLowerCase().includes(q)));
+  const TL={test:"Test",otp:"Code",order:"Order received",status:"Order status",paid:"Payment",admin:"Alert to you",custom:"Your SMS"};
+  return `<div class="panel stack"><div class="row between" style="flex-wrap:wrap;gap:8px"><div class="otabs">${[["all","All"],["ok","Sent"],["fail","Failed"],["skip","Not sent"]].map(([k,l])=>`<button type="button" class="otab ${H.f===k?"on":""}" data-smshf="${k}"><span>${l}</span><b class="num">${log.filter(x=>k==="all"||(k==="ok"&&x.ok)||(k==="fail"&&!x.ok&&!x.skip)||(k==="skip"&&x.skip)).length}</b></button>`).join("")}</div>
+    <div class="row" style="gap:8px"><input class="in" id="smsHQ" value="${esc(H.q)}" placeholder="Search number or order" style="width:220px"><button class="btn ghost sm" type="button" data-act="smsReload">Refresh</button><button class="btn ghost sm" type="button" data-act="smsClear">Clear history</button></div></div>
+   <div class="tablewrap"><table class="smshist"><thead><tr><th>Time</th><th>To</th><th>Type</th><th>Message</th><th>Result</th></tr></thead><tbody>
+   ${L.slice(0,200).map(l=>`<tr class="${l.ok?"ok":l.skip?"skip":"no"}"><td><small>${new Date(l.t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></td><td><b>${esc(l.to||"—")}</b>${l.ref?`<br><small class="muted">${esc(l.ref)}</small>`:""}</td><td><small>${esc(TL[l.type]||"SMS")}</small></td><td><small>${esc(l.msg)}</small></td>
+    <td>${l.ok?`<span class="sres ok">✓ Sent</span>`:l.skip?`<span class="sres skip">Not sent</span><br><small>${esc(l.info)}</small>`:`<span class="sres no">✕ Failed</span><br><small>${esc(l.info)}</small>`}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">No SMS here yet.</td></tr>`}</tbody></table></div></div>`}
+function smsGatewayTab(D){const c=S.sms.cfg,pv=SMS_PROV[D.provider]||SMS_PROV.custom;
+  return `<div class="ogrid"><div class="stack"><div class="panel stack"><div class="smscard-h"><div><b>Master switch</b><small>Turns every automatic SMS on or off. You can still send your own SMS and tests.</small></div><input type="checkbox" class="sw" data-smssw="on" ${D.on?"checked":""}></div></div>
+   <div class="panel stack"><h3 style="margin:0">SMS company</h3>
+     <label class="f">Provider<select class="in" data-smsf="provider">${Object.entries(SMS_PROV).map(([k,[l]])=>`<option value="${k}" ${D.provider===k?"selected":""}>${l}</option>`).join("")}</select></label>
      <p class="notice" style="margin:0">${pv[1]}</p>
-     ${c.provider==="custom"?`<label class="f">Send link<input class="in" data-smsc="url" value="${esc(c.url)}" placeholder="https://provider.com/send?key={apikey}&to={number88}&text={message}"></label>
-      <div class="grid2"><label class="f">Method<select class="in" data-smsc="method"><option ${c.method!=="POST"?"selected":""}>GET</option><option ${c.method==="POST"?"selected":""}>POST</option></select></label><label class="f">Success text <span class="h">optional, text the reply contains when sent</span><input class="in" data-smsc="okText" value="${esc(c.okText)}"></label></div>`:""}
-     <div class="grid2"><label class="f">API key ${c.hasKey?`<span class="h">saved ${esc(c.keyHint)} · leave empty to keep</span>`:""}<input class="in" type="password" autocomplete="off" data-smsc="key" placeholder="${c.hasKey?"••••••••":"Paste your API key"}"></label>
-      <label class="f">Sender ID <span class="h">approved masking name or number</span><input class="in" data-smsc="sender" value="${esc(c.sender)}"></label></div>
-     ${c.hasKey?`<label class="row" style="font-size:13px"><input type="checkbox" data-smsc="clearKey"> Remove the saved API key</label>`:""}</div>
-    <div class="panel stack"><h3 style="margin:0">When to send SMS</h3>
-     <div class="sw-grid">${sw("on","Master switch","Turns every SMS on or off")}${sw("otpRegister","Verify mobile on sign-up","Customers get a 6-digit code before their account is made")}${sw("otpReset","Forgot password by SMS","Customers reset their password with a code")}${sw("orderCustomer","Order received","SMS to the customer when they order")}${sw("adminAlert","New order alert to you","SMS to the numbers below for every new order")}</div>
-     ${c.adminAlert?`<label class="f">Your numbers for order alerts <span class="h">separate with commas</span><input class="in" data-smsc="adminNumbers" value="${esc(c.adminNumbers)}" placeholder="01934237130"></label>`:""}
-     <div><b style="font-size:14px">Order status SMS</b><div class="row" style="margin-top:8px;gap:14px">${Object.keys(c.status).map(st=>`<label class="row" style="gap:6px"><input type="checkbox" data-smss="${st}" ${c.status[st]?"checked":""}> ${st}</label>`).join("")}</div></div></div>
-    <div class="panel stack"><h3 style="margin:0">Message text</h3><p class="muted" style="font-size:13px;margin:0">You can use {name}, {order}, {total}, {status}, {phone}, {hotline}. Keep each message short: 1 SMS is 160 English or 70 Bangla letters.</p>
-     ${tp("otp","Verification code","must contain {code}")}${tp("order","Order received","to the customer")}${tp("status","Status change","Confirmed, Shipped…")}${tp("admin","New order alert","to you")}</div>
-    <button class="btn" type="button" data-act="smsSave" style="justify-self:start">Save SMS settings</button>
-   </div>
-   <div class="stack">
-    <div class="panel stack"><h3 style="margin:0">Send a test SMS</h3><label class="f">Mobile number<input class="in" id="smsTo" inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.smsTo||"")}"></label>
+     ${D.provider==="custom"?`<label class="f">Send link<input class="in" data-smsf="url" value="${esc(D.url||"")}" placeholder="https://provider.com/send?key={apikey}&to={number88}&text={message}"></label>
+      <div class="grid2"><label class="f">Method<select class="in" data-smsf="method"><option ${D.method!=="POST"?"selected":""}>GET</option><option ${D.method==="POST"?"selected":""}>POST</option></select></label><label class="f">Success text <span class="h">optional</span><input class="in" data-smsf="okText" value="${esc(D.okText||"")}"></label></div>`:""}
+     <div class="grid2"><label class="f">API key ${c.hasKey?`<span class="h">saved ${esc(c.keyHint)} · leave empty to keep</span>`:""}<input class="in" type="password" autocomplete="off" data-smsf="key" value="${esc(D.key||"")}" placeholder="${c.hasKey?"••••••••":"Paste your API key"}"></label>
+      <label class="f">Sender ID <span class="h">approved masking name or number</span><input class="in" data-smsf="sender" value="${esc(D.sender||"")}"></label></div>
+     ${c.hasKey?`<label class="row" style="font-size:13px"><input type="checkbox" data-smssw="clearKey" ${D.clearKey?"checked":""}> Remove the saved API key</label>`:""}
+     <button class="btn" type="button" data-act="smsSave" style="justify-self:start">Save SMS settings</button></div></div>
+   <div class="panel stack"><h3 style="margin:0">Send a test SMS</h3><label class="f">Mobile number<input class="in" id="smsTo" inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.smsTo||"")}"></label>
      <label class="f">Message<textarea class="in" id="smsMsg" rows="2">Test SMS from Own Beauty</textarea></label>
      <div class="row"><button class="btn" type="button" data-act="smsTest">Send test</button><button class="btn ghost" type="button" data-act="smsBal">Check balance</button></div>
-     <pre class="diag">${esc(S.smsOut||"Save your settings first, then send a test.")}</pre></div>
-    <div class="panel stack"><h3 style="margin:0">Last SMS (${log.length})</h3><div class="smslog">${log.slice(0,20).map(l=>`<div class="${l.ok?"ok":"no"}"><b>${l.ok?"✓":"✕"} ${esc(l.to)}</b><small>${new Date(l.t*1000).toLocaleString("en-GB")}</small><p>${esc(l.msg)}</p>${l.ok?"":`<em>${esc(l.info)}</em>`}</div>`).join("")||`<p class="muted">No SMS sent yet.</p>`}</div></div>
-   </div></div>`)};
-function smsCollect(){const c=JSON.parse(JSON.stringify(S.sms.cfg));document.querySelectorAll("[data-smsc]").forEach(el=>{c[el.dataset.smsc]=el.type==="checkbox"?el.checked:el.value});document.querySelectorAll("[data-smss]").forEach(el=>{c.status[el.dataset.smss]=el.checked});document.querySelectorAll("[data-smst]").forEach(el=>{c.tpl[el.dataset.smst]=el.value});return c}
-async function smsSave(){try{const r=await obApi("smscfg",{save:1,cfg:smsCollect()});S.sms=r;toast("SMS settings saved");refresh()}catch(e){toast(e.message)}}
+     <pre class="diag">${esc(S.smsOut||"Save your settings first, then send a test.")}</pre></div></div>`}
+function smsCollect(){const c=JSON.parse(JSON.stringify(S.smsD||S.sms.cfg));return c}
+async function smsSave(){try{const r=await obApi("smscfg",{save:1,cfg:smsCollect()});S.sms=r;S.smsD=null;S.smsDirty=false;toast("SMS settings saved");refresh()}catch(e){toast(e.message)}}
+async function smsSendRun(){const F=S.smsS,R=smsRecipients();S.smsAsk=false;S.smsDone=null;S.smsRun={done:0,total:R.length};refresh();let ok=0,fail=0;
+  try{for(let i=0;i<R.length;i+=25){const r=await obApi("smssend",{message:F.msg,to:R.slice(i,i+25)});r.results.forEach(x=>x.ok?ok++:fail++);S.smsRun.done=Math.min(R.length,i+25);refresh()}}
+  catch(e){toast("Stopped: "+e.message)}S.smsRun=null;S.smsDone={ok,fail};S.sms=null;await loadSms()}
 async function loadTrack(){try{S.trk=await obApi("trackcfg",{})}catch(e){S.trk={err:e.message}}if(route().name==="admin-tracking")refresh()}
 V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   const T=(S.settings.track||{}),C=S.trk.capi||{},f=(k,l,h,ph)=>`<label class="f">${l} ${h?`<span class="h">${h}</span>`:""}<input class="in" data-trk="${k}" value="${esc(T[k]||"")}" placeholder="${esc(ph||"")}"></label>`;
@@ -4944,7 +5034,7 @@ V["admin-orders"]=()=>{
 function orderTotalsHtml(o){return `<div class="osum"><div><span>Items</span><b>${fmt(o.sub)}</b></div><div><span>Delivery</span><b>${fmt(o.ship)}</b></div>${num(o.disc)?`<div><span>Discount ${esc(o.coupon||"")}</span><b>−${fmt(o.disc)}</b></div>`:""}<div class="tot"><span>Total</span><b>${fmt(o.total)}</b></div></div>`}
 function orderDetail(o){o={...o,status:o.status||"Pending"};const idx=OSTEP.indexOf(o.status),H=o.history||[];const at=s=>{const h=[...H].reverse().find(x=>x.s===s);return h?dateStr(h.at):s==="Pending"?dateStr(o.date):""};
   return `<div class="row between ohead"><div><button type="button" class="link" data-act="oBack">← All orders</button><h2>Order ${esc(o.id)} <span class="pill st-${esc(o.status)}">${esc(o.status)}</span></h2><p class="muted" style="margin:0">Placed ${dateStr(o.date)}${o.edited?` · edited ${dateStr(o.edited)}`:""}</p></div>
-    <div class="row" style="gap:8px"><a class="btn ghost sm" href="tel:${esc(telOf(o.phone))}">Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa88(o.phone))}?text=${encodeURIComponent(`Hi ${o.name}, about your Own Beauty order ${o.id}:`)}">WhatsApp</a><button class="btn ghost sm" type="button" data-act="oPrint">Print invoice</button>${o.status==="Cancelled"||o.status==="Delivered"?"":`<button class="btn sm" type="button" data-act="oEdit">Edit order</button>`}</div></div>
+    <div class="row" style="gap:8px"><a class="btn ghost sm" href="tel:${esc(telOf(o.phone))}">Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa88(o.phone))}?text=${encodeURIComponent(`Hi ${o.name}, about your Own Beauty order ${o.id}:`)}">WhatsApp</a><button class="btn ghost sm" type="button" data-act="oSms">Send SMS</button><button class="btn ghost sm" type="button" data-act="oPrint">Print invoice</button>${o.status==="Cancelled"||o.status==="Delivered"?"":`<button class="btn sm" type="button" data-act="oEdit">Edit order</button>`}</div></div>
    ${o.status==="Cancelled"?`<div class="panel ocancel">This order was cancelled${at("Cancelled")?` on ${at("Cancelled")}`:""}.</div>`:`<div class="otime">${OSTEP.map((s,i)=>`<div class="${i<=idx?"on":""} ${i===idx?"cur":""}"><i>${i<idx?IC.check:i+1}</i><b>${s==="Pending"?"Placed":s}</b><small>${i<=idx?at(s):""}</small></div>`).join("")}</div>`}
    <div class="ogrid"><div class="stack">
      <div class="panel stack"><h3>Items</h3><div class="oitems">${(o.items||[]).map(i=>{const p=P(i.id);return `<div class="oit"><span class="oit-img">${p?imgOf(p):""}</span><div><b>${esc(i.n)}</b>${i.shade?`<small>${esc(i.shade)}</small>`:""}<small class="muted">${fmt(i.p)} × ${esc(i.q)}</small></div><b class="num">${fmt(num(i.p)*num(i.q))}</b></div>`}).join("")}</div>${orderTotalsHtml(o)}</div>
@@ -5173,7 +5263,19 @@ document.addEventListener("click",async e=>{
   else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
   else if(d.act==="smsSave")smsSave();
   else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
-  else if(d.act==="smsBal"){S.smsOut="Checking balance…";refresh();try{S.smsOut="Balance: "+(await obApi("smsbalance",{})).info}catch(e){S.smsOut="✕ "+e.message}refresh()}
+  else if(d.act==="smsBal"){S.smsOut="Checking balance…";S.smsBal="checking…";refresh();try{const b=(await obApi("smsbalance",{})).info;S.smsOut="Balance: "+b;S.smsBal=String(b).slice(0,40)}catch(e){S.smsOut="✕ "+e.message;S.smsBal="—"}refresh()}
+  else if(d.smstab){S.smsTab=d.smstab;refresh()}
+  else if(d.smsvar){const [k,v]=d.smsvar.split("|");const ta=document.querySelector(`[data-smstpl="${k}"]`);if(ta){smsInsert(ta,"{"+v+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
+  else if(d.smsvarsend){const ta=document.querySelector('[data-smss="msg"]');if(ta){smsInsert(ta,"{"+d.smsvarsend+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
+  else if(d.smsreset){S.smsD.tpl[d.smsreset]=(S.sms.defaults||{})[d.smsreset]||"";S.smsDirty=true;refresh()}
+  else if(d.smsquick){S.smsS.msg=d.smsquick;refresh()}
+  else if(d.act==="smsSendAsk"){S.smsAsk=true;refresh()}
+  else if(d.act==="smsSendNo"){S.smsAsk=false;refresh()}
+  else if(d.act==="smsSendGo"){smsSendRun()}
+  else if(d.smshf){S.smsH.f=d.smshf;refresh()}
+  else if(d.act==="smsReload"){S.sms=null;loadSms()}
+  else if(d.act==="smsClear"){if(confirm("Clear the whole SMS history?")){try{await obApi("smslogclear",{});S.sms=null;loadSms()}catch(e){toast(e.message)}}}
+  else if(d.act==="oSms"){const o=oFind(S.ov);if(o){S.smsS={mode:"one",num:o.phone||"",name:o.name||"",order:o.id,status:"Pending",paste:"",msg:""};S.smsTab="send";S.smsDone=null;go("admin-sms")}}
   else if(d.act==="trkSave")trkSave();
   else if(d.act==="capiTest"){try{const r=await obApi("capitest",{});toast(r.ok?"Test event received by Meta":"Not received: "+String(r.info).slice(0,120))}catch(e){toast(e.message)}S.trk=null;loadTrack()}
   else if(d.act==="otpReg"){const ph=$("rgPhone").value.trim(),keep={n:$("rgName").value,e:$("rgEmail").value};try{await obApi("otpsend",{phone:ph,purpose:"register"});S.otpSent=ph;toast("Code sent by SMS");refresh();$("rgPhone").value=ph;$("rgName").value=keep.n;$("rgEmail").value=keep.e}catch(e){toast(e.message)}}
