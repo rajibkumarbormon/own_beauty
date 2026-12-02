@@ -21,21 +21,35 @@ UNIT={'ml':'ml','g':'g','gm':'g','gms':'g','gram':'g','grams':'g','oz':'oz','pcs
 SIZE=r'(\d+(?:\.\d+)?)\s*(ml|gms?|grams?|g|oz|pcs|pc|pads?|sheets?|patches|ea|l|kg|capsules|caps|tablets)\b'
 def clean(n,b):
     exp=''
-    m=re.search(r'\*?\s*Expiry\s*Date\s*:?\s*([0-9/.\- A-Za-z]+?)\s*\*',n,re.I)
+    m=re.search(r'[(*]\s*Expiry\s*Date(?:\s*of\s*[^=)]*=)?\s*:?\s*([0-9/.\- ]+?)\s*[)*]',n,re.I)
     if m:exp=m.group(1).strip();n=n.replace(m.group(0),' ')
-    n=re.sub(r'\s+[:|]\s+',' ',n)
-    n=re.sub(r'\s+[–-]\s+(?=\(?\d)',' ',n)
-    n=re.sub(r'\(\s*'+SIZE+r'\s*\)',lambda m:m.group(1)+UNIT[m.group(2).lower()],n,flags=re.I)
-    n=re.sub(r'\(\s*mini\s*\)','Mini',n,flags=re.I)
+    n=re.sub(r'\(\s*\)','',re.sub(r'\s+\)',')',n))
     n=re.sub(r'\s{2,}',' ',n).strip(' -–,')
     B=BR.get(b.lower(),b)
-    if B and n.lower().startswith(b.lower()) and not B.isupper():n=B+n[len(b):]
     return n,exp,B
+import unicodedata
+def plain(t):return ''.join(c for c in unicodedata.normalize('NFD',t) if unicodedata.category(c)!='Mn').lower()
+def strip_brand(n,bs):
+    """The product name without the brand in front (the brand is shown on its own above the name)."""
+    for b in sorted({x for x in bs if x},key=len,reverse=True):
+        if plain(n).startswith(plain(b)+' ') or plain(n).startswith(plain(b)+'-'):
+            r=n[len(b):].lstrip(' -–:,')
+            if b.lower().startswith("l'or") and r.startswith('Paris '):r=r[6:]
+            return r if len(r)>3 else n
+    return n
 def size_of(n):
     m=re.search(SIZE,n,re.I);return (m.group(1)+UNIT[m.group(2).lower()]) if m else ''
 MAXT=60
 NOUNS=r'\b(cleanser|cleansing|oil|serum|cream|creme|toner|shampoo|conditioner|mask|lotion|wash|sunscreen|sun|gel|essence|ampoule|foam|balm|mist|highlighter|lipstick|tint|pads?|patch(?:es)?|deodorant|spray|powder|foundation|cushion|primer|scrub|stick|soap|perfume|cologne|treatment|emulsion|water|milk|peel|exfoliator|blush|concealer|mascara|liner|palette|brush|set|kit|capsules?|tablets?|gummies|butter|jelly|pack|sheet|spf|fluid|tonic|soother|moisturi[sz]er)\b'
+def seo_name(n):
+    """Tidy version of a name for Google titles only (the shop shows the name as written)."""
+    n=re.sub(r'\s+[:|]\s+',' ',n)
+    n=re.sub(r'\s+[–-]\s+(?=\(?\d)',' ',n)
+    n=re.sub(r'\(\s*'+SIZE+r'\s*\)',lambda m:m.group(1)+UNIT[m.group(2).lower()],n,flags=re.I)
+    n=re.sub(r'\(\s*mini\s*\)','Mini',n,flags=re.I)
+    return re.sub(r'\s{2,}',' ',n).strip(' -–,')
 def title(n,B):
+    n=seo_name(n)
     core=re.sub(r'\s*\([^)]*\)','',n).strip()
     for c in (f'{n} Price in Bangladesh',f'{core} Price in Bangladesh',f'{n} Price in BD',f'{core} Price in BD'):
         if len(c)<=MAXT:return c
@@ -101,14 +115,16 @@ def cut(t,n):return t if len(t)<=n else t[:n-1].rsplit(' ',1)[0]+'…'
 changed=0
 for pid,p in prods.items():
     full=descs.get(p.get('dk',''),{})
-    n,exp,B=clean(p['n'],p.get('b',''))
-    p['n']=n;p['b']=B
+    n0,exp,B=clean(p['n'],p.get('b',''))
+    short=strip_brand(n0,[p.get('b',''),B])
+    n=n0 if (short!=n0 or plain(B) in plain(n0)) else f'{B} {short}'   # full name with the brand once, for Google   # full name with brand, for Google
+    p['n']=short;p['b']=B
     if p.get('k') and not concern_of(p):p.pop('k')   # a skin concern only on skin products (hair fall on hair care)
     if exp:p['exp']=exp
-    p['slug']=slug(n)
+    p['slug']=p.get('slug') or slug(n)   # the address never changes once set
     p['seoTitle']=title(n,B)
-    p['seoDesc']=meta(pid,p,n,full)
-    txt=short_text(pid,p,n,B,full)
+    p['seoDesc']=meta(pid,p,seo_name(n),full)
+    txt=short_text(pid,p,seo_name(n),B,full)
     p['d']=cut(txt,150)
     p.pop('forceStock',None)          # keep the stock the shop has now
     if p.get('dk') and p['dk'] in descs and not descs[p['dk']].get('_ours'):

@@ -54,6 +54,8 @@ if ($seg === '') {
     if ($canon !== SEO_SITE . '/product/' . $arg) { header('Location: ' . substr($canon, strlen(SEO_SITE)), true, 301); exit; }
     $p = seo_products()[$id];
     $n = (string)($p['n'] ?? ''); $b = (string)($p['b'] ?? '');
+    $pl = fn($t) => strtolower((string)(function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT', $t) : $t));
+    if ($b !== '' && strpos($pl($n), $pl($b)) === false) $n = $b . ' ' . $n;   // full name with the brand once, for Google
     $seo['url'] = $canon;
     $seo['title'] = trim((string)($p['seoTitle'] ?? '')) ?: $n . ($b !== '' && stripos($n, $b) === false ? ' — ' . $b : '') . ' Price in Bangladesh';
     $full = (!empty($p['dk']) && $GLOBALS['seo_db']) ? (ob_get('pdesc', (string)$p['dk']) ?: []) : [];

@@ -3072,18 +3072,11 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 [data-theme="dark"] .smsnote,[data-theme="dark"] .smsvars button{background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .smsprev{background:#1d2a3a;color:#cfe2f7}[data-theme="dark"] .smskpi .ok{background:#16301f}[data-theme="dark"] .smskpi .no{background:#3a1a1a}[data-theme="dark"] .smsmodes label.on{background:#3a1d2a}
 
 /* sold out cards */
-.card.soldout{background:repeating-linear-gradient(135deg,var(--surface) 0 14px,#FAF3F6 14px 28px)}
-.card.soldout .img img,.card.soldout .img svg{filter:grayscale(1);opacity:.38;transition:opacity .3s,filter .3s}
-.card.soldout:hover .img img{opacity:.7;filter:grayscale(.4)}
-.card.soldout .body{opacity:.62}.card.soldout:hover .body{opacity:.9}
 .card.soldout .pills .tag.out{background:#2B1824;color:#fff}
-.soldstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);display:grid;justify-items:center;padding:8px 16px;border:2px dashed #A8235A;border-radius:14px;background:#ffffffd9;backdrop-filter:blur(2px);color:#A8235A;pointer-events:none;box-shadow:0 8px 20px -12px #A8235A88}
-.soldstamp b{font:800 15px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase}.soldstamp small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
 .card .img{position:relative}
 .add.soldask{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:transparent;border:1.5px dashed #A8235A;color:#A8235A;opacity:1}.add.soldask svg{width:15px;height:15px}.add.soldask:hover{background:#A8235A;color:#fff;border-style:solid}
 .card.soldout .body .add.soldask{opacity:1}
-[data-theme="dark"] .card.soldout{background:repeating-linear-gradient(135deg,var(--surface) 0 14px,#2a1820 14px 28px)}[data-theme="dark"] .soldstamp{background:#2B1824d9;color:#FFB3C8;border-color:#FFB3C8}
-/* track order */
+[data-theme="dark"] /* track order */
 .trkrow{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--bg)}.trkrow:focus-within{box-shadow:inset 0 0 0 2px #E5436A}
 .trkicon svg{width:22px;height:22px;color:#E5436A}.trkrow .in{border:0;background:transparent;flex:1;min-width:0;font-size:16px;padding:10px 4px;box-shadow:none}.trkrow .in:focus{outline:0}
 .trkmsg{margin:0;padding:10px 12px;border-radius:12px;background:#FFF5F8;font-weight:600}.trkmsg.st-Delivered{background:#ECF8F1;color:#2E7D4F}.trkmsg.st-Cancelled{background:#FDECEC;color:#C0392B}.trkmsg.st-Shipped{background:#F4EEFF;color:#6D4C9A}
@@ -3102,6 +3095,15 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .oactbar{gap:8px;flex-wrap:wrap}
 .omodal{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:#2B182499;backdrop-filter:blur(3px)}.omodal-card{width:min(440px,100%);display:grid;gap:12px;padding:22px;border-radius:22px;background:var(--surface);box-shadow:0 30px 60px -20px #0008}.omodal-card h3{margin:0;font-family:"Playfair Display",serif;font-size:22px}.omodal-card p{margin:0}
 [data-theme="dark"] .otable tr.sel td{background:#3a1d2a}[data-theme="dark"] .otrashnote{background:#3a3114;color:#f0d9a0}
+
+/* sold out: one simple look everywhere */
+.soldwrap{position:relative;display:grid;place-items:center;width:100%;height:100%;max-height:100%;overflow:hidden;container-type:inline-size}.soldwrap>img{max-width:100%;max-height:100%}.card .img .soldwrap{position:absolute;inset:0}
+.soldwrap>img,.soldwrap>svg{filter:grayscale(.85);opacity:.45}
+.soldtag{position:absolute;z-index:3;left:50%;bottom:8%;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border-radius:99px;background:#2B1824e0;color:#fff;font:600 10px/1.2 Poppins,sans-serif;letter-spacing:.05em;text-transform:uppercase;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.soldtag .st-s{display:none}
+@container (max-width:160px){.soldtag .st-l{display:none}.soldtag .st-s{display:inline}.soldtag{font-size:9px;padding:3px 9px}}
+@container (max-width:70px){.soldtag{display:none}}
+.card.soldout .body{opacity:.7}.card.soldout:hover .body{opacity:1}
 </style>
 
 </head>
@@ -3305,7 +3307,13 @@ function variantChips(x,asLinks){
 }
 const bsrc=v=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
 const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{16}$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
-const imgOf=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(x.n)}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const fullName=x=>{const n=String(x&&x.n||""),b=String(x&&x.b||"");return b&&!plainTxt(n).includes(plainTxt(b))?b+" "+n:n};
+const soldOut=x=>x&&x.stock!==undefined&&num(x.stock)<=0;
+const soldTag=x=>soldOut(x)?`<span class="soldtag" aria-label="Sold out"><span class="st-l">Sold out · back soon</span><span class="st-s">Sold out</span></span>`:"";
+const imgOf0=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(fullName(x))}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+/* every product picture: sold-out products get the same simple label everywhere (cards, home sections, offers, product page) */
+const imgOf=(x,w)=>soldOut(x)?`<span class="soldwrap">${imgOf0(x,w)}${soldTag(x)}</span>`:imgOf0(x,w);
 const tint=x=>`background:${hex(x.col)}66`;
 
 /* ---------- state ---------- */
@@ -3473,18 +3481,18 @@ function updateCounts(){const c=S.cart.reduce((a,l)=>a+l.q,0);$("cartCount").tex
 /* ---------- product card ---------- */
 function card(x){
   const out=num(x.stock)<=0;
-  const pills=`<span class="pills">${out?`<span class="tag out">${t("outStock")}</span>`:off(x)?`<span class="tag">-${off(x)}%</span>`:""}${!out&&x.tag&&x.tag!==typeOf(x)?`<span class="tag ${x.tag==="New"?"new":""}">${esc(x.tag)}</span>`:""}</span>`;
+  const pills=`<span class="pills">${out?"":off(x)?`<span class="tag">-${off(x)}%</span>`:""}${!out&&x.tag&&x.tag!==typeOf(x)?`<span class="tag ${x.tag==="New"?"new":""}">${esc(x.tag)}</span>`:""}</span>`;
   const inCart=S.cart.filter(l=>l.id===x.id).reduce((a,l)=>a+l.q,0);
   const r=ratingOf(x),w=S.wish.includes(x.id);
   const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");
   return `<article class="card ${out?"soldout":""}">
-   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${imgOf(x)}${out?`<span class="soldstamp" aria-hidden="true"><b>Sold out</b><small>back soon</small></span>`:""}</a>${pills}
+   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${imgOf(x)}</a>${pills}
    <button class="wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${w}" aria-label="Save to wishlist">${w?IC.heartF:IC.heart}</button>
    <div class="body"><span class="brand">${esc(x.b)}<i>${esc(typeOf(x))}</i></span><h3><a href="#product-${esc(x.id)}">${esc(x.n)}</a></h3>
     ${r.n?`<span class="meta"><span class="stars">${starStr(r.avg)}</span> (${r.n})</span>`:""}
     ${variantChips(x)}
     <div class="price"><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>
-    ${out?(wa?`<a class="add soldask" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+x.n)}" target="_blank" rel="noopener">${IC.chat} Ask when back</a>`:`<button class="add" type="button" disabled>${t("outStock")}</button>`)
+    ${out?(wa?`<a class="add soldask" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+fullName(x))}" target="_blank" rel="noopener">${IC.chat} Ask when back</a>`:`<button class="add" type="button" disabled>${t("outStock")}</button>`)
      :`<button class="add ${inCart?"done":""}" type="button" data-add="${esc(x.id)}">${inCart?`${t("inBag")} (${inCart})`:`${lang==="bn"?"ব্যাগে যোগ করুন":"Add to cart"}`}${IC.bag}</button>`}</div></article>`;
 }
 const inStockFirst=L=>{const a=[],b=[];for(const p of L)(num(p.stock)>0?a:b).push(p);return a.concat(b)};
@@ -4660,7 +4668,7 @@ function customSlides(H){const sl=H.slides.filter(okSlide);if(!sl.length)return 
     ${x.btn?`<div class="row"><a class="btn" href="${esc(safeLink(x.link))}" ${/^https/.test(x.link||"")?'target="_blank" rel="noopener"':""}>${esc(x.btn)}</a></div>`:""}</div>
    ${okImg(x.img)?`<div class="slideimg"><img src="/_blob/${x.img}" alt="${esc(x.title||"")}"></div>`:`<div></div>`}</div>`).join("")}
 function chatButtons(x){const st=S.settings,wa=String(st.whatsapp||"").replace(/\D/g,""),ms=String(st.messenger||"").replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com|messenger\.com\/t)\//,"").replace(/[^A-Za-z0-9._-]/g,"");
-  const msg=`${st.waGreeting||"Hi! I want to order:"} ${x.n} – ${fmt(x.p)}`;
+  const msg=`${st.waGreeting||"Hi! I want to order:"} ${fullName(x)} – ${fmt(x.p)}`;
   const a=[];if(st.waOrder!==false&&wa)a.push(`<a class="btn chatbtn wa-c" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Order on WhatsApp</a>`);
   if(st.showMessenger!==false&&ms)a.push(`<a class="btn chatbtn ms-c" href="https://m.me/${ms}" target="_blank" rel="noopener">Ask on Messenger</a>`);
   return a.length?`<div class="row">${a.join("")}</div>`:""}
@@ -4942,7 +4950,7 @@ function obTrack(ev,p={},eventId){const items=(p.items||[]).map(i=>({item_id:i.i
   try{if(window.ttq){ev==="PageView"?ttq.page():ttq.track({ViewContent:"ViewContent",AddToCart:"AddToCart",InitiateCheckout:"InitiateCheckout",Purchase:"CompletePayment"}[ev],{currency:"BDT",value:p.value||0,contents:items.map(i=>({content_id:i.item_id,quantity:i.quantity,price:i.price}))})}}catch(e){}}
 function trackRoute(r){if(S._pv===location.pathname)return;S._pv=location.pathname;if(r.name.startsWith("admin"))return;obTrack("PageView");
   if(r.name==="product"){const x=P(r.arg);if(x)obTrack("ViewContent",{value:num(x.p),items:[{id:x.id,n:x.n,p:x.p,q:1}]})}
-  if(r.name==="checkout"){const tt=totals();if(tt.lines.length)obTrack("InitiateCheckout",{value:tt.total,items:tt.lines.map(l=>({id:l.p.id,n:l.p.n,p:l.p.p,q:l.q}))})}}
+  if(r.name==="checkout"){const tt=totals();if(tt.lines.length)obTrack("InitiateCheckout",{value:tt.total,items:tt.lines.map(l=>({id:l.p.id,n:fullName(l.p),p:l.p.p,q:l.q}))})}}
 V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p.c]=(cnt[p.c]||0)+1});
   return adminShell("categories",`<div class="panel stack"><h3>Categories</h3><p class="muted" style="font-size:14px">Add, rename, hide, reorder or remove categories, and choose the picture used in "Shop by category". The order here is the order on the home page and in the menu. Put products in a category from Products → Edit → Category.</p>
     <div class="row"><input class="in" id="cat_new" maxlength="40" placeholder="New category name, e.g. Fragrance" style="flex:1;min-width:200px"><button class="btn" type="button" data-act="catAdd">+ Add category</button></div></div>
@@ -5350,7 +5358,7 @@ document.addEventListener("click",async e=>{
   else if(d.oset){const o=oFind(S.ov);if(o)setOrderStatus(o._doc,o.id,d.oset)}
   else if(d.oeq&&S.oe){const [k,dl]=d.oeq.split(":").map(Number);const it=S.oe.items[k];if(it){it.q=Math.max(1,num(it.q)+dl);refresh()}}
   else if(d.oerm!==undefined&&S.oe){S.oe.items.splice(+d.oerm,1);refresh()}
-  else if(d.oeadd&&S.oe){const p=P(d.oeadd);if(p){const ex=S.oe.items.find(i=>i.id===p.id);if(ex)ex.q=num(ex.q)+1;else S.oe.items.push({id:p.id,n:p.n,p:num(p.p),q:1,shade:""});S.oe.q="";refresh()}}
+  else if(d.oeadd&&S.oe){const p=P(d.oeadd);if(p){const ex=S.oe.items.find(i=>i.id===p.id);if(ex)ex.q=num(ex.q)+1;else S.oe.items.push({id:p.id,n:fullName(p),p:num(p.p),q:1,shade:""});S.oe.q="";refresh()}}
   else if(d.act==="addVariant"){const cur=S.adminEdit;if(!cur)return;buildGroups();
     const grp=cur.group||GKEY[cur.id]||variantInfo({n:$("pf_n").value,b:$("pf_b").value}).key;
     const vt=$("pf_vtype").value||"size";
@@ -5568,7 +5576,7 @@ async function placeOrder(){
   if(!/^OB-\d+$/.test(id))id="OB-"+d.toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const o={id,date:today(),status:"Pending",name:$("coName").value.trim(),phone:$("coPhone").value.trim(),email:$("coEmail").value.trim(),district,addr:$("coAddr").value.trim(),note:$("coNote").value.trim(),
     pay,payNo:$("coPayNo")?.value.trim()||"",trx:($("coTrx")?.value.trim()||"").toUpperCase(),
-    items:tt.lines.map(l=>({id:l.p.id,n:l.p.n,p:num(l.p.p),q:l.q,shade:l.shade||""})),sub:tt.sub,ship:tt.ship,disc:tt.disc,coupon:tt.cp?.id||"",total:tt.total};
+    items:tt.lines.map(l=>({id:l.p.id,n:fullName(l.p),p:num(l.p.p),q:l.q,shade:l.shade||""})),sub:tt.sub,ship:tt.ship,disc:tt.disc,coupon:tt.cp?.id||"",total:tt.total};
   S.profile={...S.profile,name:o.name,phone:o.phone,email:o.email,addr:o.addr,district,pay};store("profile",S.profile);
   busy=true;$("placeBtn").disabled=true;$("placeBtn").textContent="Placing order…";
   let saved=false;
