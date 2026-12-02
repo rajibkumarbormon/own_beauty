@@ -35,6 +35,35 @@ try {
   $post = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_X_OB'] ?? '') === '1';
   $str = fn($k, $n = 200) => mb_substr(trim((string)($in[$k] ?? '')), 0, $n);
 
+  if ($a === 'orderno') {             // the next order number: OB-2001, OB-2002 …
+    if (!$admin && ob_rate_hit('orderno' . ob_ip(), 20, 3600)) ob_json(['error' => 'Too many tries. Please call us to order.'], 429);
+    ob_json(['id' => 'OB-' . ob_next_seq('order', 2001)]);
+  }
+  if ($a === 'track') {               // order tracking by order number or mobile number; shows no name or address
+    if (!$admin && ob_rate_hit('track' . ob_ip(), 30, 3600)) ob_json(['error' => 'Too many searches. Please try again later or call us.'], 429);
+    $q = strtoupper(trim((string)($in['q'] ?? ''))); $digits = preg_replace('/\D/', '', $q);
+    $byPhone = (bool)preg_match('/^(?:88)?(01[3-9]\d{8})$/', $digits, $pm) && !preg_match('/^OB/', $q);
+    $want = $byPhone ? $pm[1] : preg_replace('/\s+/', '', $q);
+    if (!$byPhone && $want !== '' && !preg_match('/^OB/', $want) && ctype_digit($want)) $want = 'OB-' . $want;   // "2001" also works
+    $hits = [];
+    foreach (ob_pdo()->query("SELECT data FROM ob_docs WHERE col='orders'") as $r) {
+      foreach ((json_decode($r['data'], true)['list'] ?? []) as $o) {
+        $ph = preg_replace('/\D/', '', (string)($o['phone'] ?? '')); $ph = substr($ph, -11);
+        $id = strtoupper((string)($o['id'] ?? ''));
+        if ($byPhone ? $ph === $want : ($id === $want || str_replace('-', '', $id) === str_replace('-', '', $want))) $hits[] = $o;
+      }
+    }
+    usort($hits, fn($a, $b) => strcmp((string)($b['date'] ?? ''), (string)($a['date'] ?? '')));
+    $mask = function ($o) {
+      $ph = preg_replace('/\D/', '', (string)($o['phone'] ?? '')); $n = trim((string)($o['name'] ?? ''));
+      return ['id' => $o['id'] ?? '', 'date' => $o['date'] ?? '', 'status' => $o['status'] ?? 'Pending', 'total' => $o['total'] ?? 0, 'pay' => $o['pay'] ?? '', 'paid' => !empty($o['paid']),
+        'district' => $o['district'] ?? '', 'courier' => $o['courier'] ?? '', 'trk' => $o['trk'] ?? '',
+        'name' => $n !== '' ? mb_substr($n, 0, 1) . str_repeat('•', max(2, min(6, mb_strlen($n) - 1))) : '', 'phone' => strlen($ph) >= 11 ? substr($ph, -11, 3) . '•••••' . substr($ph, -3) : '',
+        'items' => array_map(fn($i) => ['n' => (string)($i['n'] ?? ''), 'q' => (int)($i['q'] ?? 1)], (array)($o['items'] ?? [])),
+        'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? '')], array_filter((array)($o['history'] ?? []), fn($h) => in_array($h['s'] ?? '', ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'], true))))];
+    };
+    ob_json(['ok' => true, 'byPhone' => $byPhone, 'orders' => array_map($mask, array_slice($hits, 0, 5))]);
+  }
   if ($a === 'me') { $sc = ob_sms_cfg(); ob_json(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]]); }
 
   // ---- one-time codes by SMS ----

@@ -3070,6 +3070,26 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .sres{font-weight:700;font-size:12.5px;white-space:nowrap}.sres.ok{color:#2E7D4F}.sres.no{color:#C0392B}.sres.skip{color:#B7791F}
 @media (max-width:980px){.smskpi{grid-template-columns:repeat(2,minmax(0,1fr))}.smsgrid{grid-template-columns:minmax(0,1fr)}.smsmodes{grid-template-columns:1fr}}
 [data-theme="dark"] .smsnote,[data-theme="dark"] .smsvars button{background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .smsprev{background:#1d2a3a;color:#cfe2f7}[data-theme="dark"] .smskpi .ok{background:#16301f}[data-theme="dark"] .smskpi .no{background:#3a1a1a}[data-theme="dark"] .smsmodes label.on{background:#3a1d2a}
+
+/* sold out cards */
+.card.soldout{background:repeating-linear-gradient(135deg,var(--surface) 0 14px,#FAF3F6 14px 28px)}
+.card.soldout .img img,.card.soldout .img svg{filter:grayscale(1);opacity:.38;transition:opacity .3s,filter .3s}
+.card.soldout:hover .img img{opacity:.7;filter:grayscale(.4)}
+.card.soldout .body{opacity:.62}.card.soldout:hover .body{opacity:.9}
+.card.soldout .pills .tag.out{background:#2B1824;color:#fff}
+.soldstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);display:grid;justify-items:center;padding:8px 16px;border:2px dashed #A8235A;border-radius:14px;background:#ffffffd9;backdrop-filter:blur(2px);color:#A8235A;pointer-events:none;box-shadow:0 8px 20px -12px #A8235A88}
+.soldstamp b{font:800 15px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase}.soldstamp small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.card .img{position:relative}
+.add.soldask{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:transparent;border:1.5px dashed #A8235A;color:#A8235A;opacity:1}.add.soldask svg{width:15px;height:15px}.add.soldask:hover{background:#A8235A;color:#fff;border-style:solid}
+.card.soldout .body .add.soldask{opacity:1}
+[data-theme="dark"] .card.soldout{background:repeating-linear-gradient(135deg,var(--surface) 0 14px,#2a1820 14px 28px)}[data-theme="dark"] .soldstamp{background:#2B1824d9;color:#FFB3C8;border-color:#FFB3C8}
+/* track order */
+.trkrow{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--bg)}.trkrow:focus-within{box-shadow:inset 0 0 0 2px #E5436A}
+.trkicon svg{width:22px;height:22px;color:#E5436A}.trkrow .in{border:0;background:transparent;flex:1;min-width:0;font-size:16px;padding:10px 4px;box-shadow:none}.trkrow .in:focus{outline:0}
+.trkmsg{margin:0;padding:10px 12px;border-radius:12px;background:#FFF5F8;font-weight:600}.trkmsg.st-Delivered{background:#ECF8F1;color:#2E7D4F}.trkmsg.st-Cancelled{background:#FDECEC;color:#C0392B}.trkmsg.st-Shipped{background:#F4EEFF;color:#6D4C9A}
+.trkcour{display:flex;gap:8px;align-items:center;margin:0;font-size:14px}.trkcour svg{width:18px;height:18px;color:#E5436A;flex:none}
+.trkitems{display:grid;gap:4px}.trkitems>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.trkmine{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}.trkmine:hover .panel{box-shadow:inset 0 0 0 1.5px #E5436A}
 </style>
 
 </head>
@@ -3260,7 +3280,7 @@ function buildGroups(){
 function collapse(list){buildGroups();const seen=new Set(),out=[],by=new Map();
   for(const y of list){const k=GKEY[y.id];if(k){const a=by.get(k);if(a)a.push(y);else by.set(k,[y])}}
   for(const x of list){const k=GKEY[x.id]||x.id;if(seen.has(k))continue;seen.add(k);
-    const sel=S.sel[k],sp=sel&&P(sel);const grp=by.get(k);const pick=(sp&&GKEY[sel]===k&&inShop(sp)?sp:null)||(grp&&(grp.find(hasPic)||grp[0]))||x;out.push(pick)}
+    const sel=S.sel[k],sp=sel&&P(sel);const grp=by.get(k);const pick=(sp&&GKEY[sel]===k&&inShop(sp)?sp:null)||(grp&&(grp.find(p=>hasPic(p)&&num(p.stock)>0)||grp.find(hasPic)||grp[0]))||x;out.push(pick)}
   return out}
 function variantChips(x,asLinks){
   buildGroups();const g0=GROUPS[GKEY[x.id]];if(!g0||g0.length<2)return "";
@@ -3444,16 +3464,19 @@ function card(x){
   const pills=`<span class="pills">${out?`<span class="tag out">${t("outStock")}</span>`:off(x)?`<span class="tag">-${off(x)}%</span>`:""}${!out&&x.tag&&x.tag!==typeOf(x)?`<span class="tag ${x.tag==="New"?"new":""}">${esc(x.tag)}</span>`:""}</span>`;
   const inCart=S.cart.filter(l=>l.id===x.id).reduce((a,l)=>a+l.q,0);
   const r=ratingOf(x),w=S.wish.includes(x.id);
-  return `<article class="card">
-   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}">${imgOf(x)}</a>${pills}
+  const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");
+  return `<article class="card ${out?"soldout":""}">
+   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${imgOf(x)}${out?`<span class="soldstamp" aria-hidden="true"><b>Sold out</b><small>back soon</small></span>`:""}</a>${pills}
    <button class="wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${w}" aria-label="Save to wishlist">${w?IC.heartF:IC.heart}</button>
    <div class="body"><span class="brand">${esc(x.b)}<i>${esc(typeOf(x))}</i></span><h3><a href="#product-${esc(x.id)}">${esc(x.n)}</a></h3>
     ${r.n?`<span class="meta"><span class="stars">${starStr(r.avg)}</span> (${r.n})</span>`:""}
     ${variantChips(x)}
     <div class="price"><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>
-    <button class="add ${inCart?"done":""}" type="button" data-add="${esc(x.id)}" ${out?"disabled":""}>${out?t("outStock"):inCart?`${t("inBag")} (${inCart})`:`${lang==="bn"?"ব্যাগে যোগ করুন":"Add to cart"}`}${out?"":IC.bag}</button></div></article>`;
+    ${out?(wa?`<a class="add soldask" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+x.n)}" target="_blank" rel="noopener">${IC.chat} Ask when back</a>`:`<button class="add" type="button" disabled>${t("outStock")}</button>`)
+     :`<button class="add ${inCart?"done":""}" type="button" data-add="${esc(x.id)}">${inCart?`${t("inBag")} (${inCart})`:`${lang==="bn"?"ব্যাগে যোগ করুন":"Add to cart"}`}${IC.bag}</button>`}</div></article>`;
 }
-const gridHtml=(list,emptyMsg="No products here yet.")=>`<div class="grid">${list.length?collapse(list).map(card).join(""):`<p class="empty">${emptyMsg}</p>`}</div>`;
+const inStockFirst=L=>{const a=[],b=[];for(const p of L)(num(p.stock)>0?a:b).push(p);return a.concat(b)};
+const gridHtml=(list,emptyMsg="No products here yet.")=>`<div class="grid">${list.length?inStockFirst(collapse(list)).map(card).join(""):`<p class="empty">${emptyMsg}</p>`}</div>`;
 
 /* ---------- views ---------- */
 const V={};
@@ -4161,7 +4184,7 @@ function filtered(base){
     (f.min===""||num(x.p)>=num(f.min))&&(f.max===""||num(x.p)<=num(f.max))&&(!f.inStock||num(x.stock)>0)&&
     inShop(x)&&(!f.q||[x.n,x.b,x.c,x.k,x.d].join(" ").toLowerCase().includes(f.q.toLowerCase())));
   const s={pop:(a,b)=>num(b.sold)-num(a.sold)||hasPic(b)-hasPic(a),low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,off:(a,b)=>off(b)-off(a),new:(a,b)=>(b.tag==="New")-(a.tag==="New")}[f.sort]||(()=>0);
-  return collapse(list.sort(s));
+  return inStockFirst(collapse(list.sort(s)));
 }
 function brandFilter(base){const f=S.filter,bc={};(base||S.products).forEach(p=>{if(p.b&&inShop(p))bc[p.b]=(bc[p.b]||0)+1});
   const bl=Object.keys(bc).sort((a,b)=>(f.brands.includes(b)-f.brands.includes(a))||bc[b]-bc[a]||a.localeCompare(b)),q=String(S.fbq||"").toLowerCase();
@@ -4383,12 +4406,23 @@ V.done=id=>{
    ${o?`<div style="margin-top:16px">${orderCard(o,true)}</div>`:""}</div>`;
 };
 
-V.track=()=>`<div class="wrap" style="max-width:720px"><h1 class="pagetitle">${t("track")}</h1>
-  <form class="panel stack" id="trackForm"><p class="muted">Enter your order number and the mobile number you ordered with.</p>
-   <div class="grid2"><label class="f">Order number<input class="in" id="trId" required placeholder="OB-261128-AB12" style="text-transform:uppercase"></label><label class="f">Mobile number<input class="in" id="trPhone" required inputmode="tel"></label></div>
-   <button class="btn" type="submit">Track</button></form><div id="trackOut" style="margin-top:16px"></div>
-  ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>orderCard(o)).join("")}</div>`:""}</div>`;
-
+V.track=()=>{const T=S.trk2||{};
+  return `<div class="wrap" style="max-width:760px"><h1 class="pagetitle">${t("track")}</h1>
+  <form class="panel stack trkform" id="trackForm"><p class="muted" style="margin:0">Type your <b>order number</b> (like OB-2001) <b>or</b> the <b>mobile number</b> you ordered with.</p>
+   <div class="trkrow"><span class="trkicon">${IC.truck}</span><input class="in" id="trQ" required value="${esc(T.q||"")}" placeholder="OB-2001 or 01XXXXXXXXX" autocomplete="off" aria-label="Order number or mobile number"><button class="btn" type="submit" ${T.busy?"disabled":""}>${T.busy?"Searching…":"Track"}</button></div></form>
+  <div id="trackOut" class="stack" style="margin-top:16px">${T.err?`<div class="panel"><p class="aierr" style="margin:0">${esc(T.err)}</p></div>`:T.res?(T.res.length?T.res.map(trackCard).join(""):`<div class="panel"><p><b>We couldn't find an order for “${esc(T.q)}”.</b></p><p class="muted" style="margin:0">Check the number, or call ${esc(S.settings.hotline)} and we'll help.</p></div>`):""}</div>
+  ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>`<button type="button" class="trkmine" data-trkq="${esc(o.id)}">${orderCard(o)}</button>`).join("")}</div>`:""}</div>`};
+function trackCard(o){const st=o.status||"Pending",idx=OSTEP.indexOf(st),H=o.history||[],at=s=>{const h=[...H].reverse().find(x=>x.s===s);return h?dateStr(h.at):s==="Pending"?dateStr(o.date):""};
+  const msg={Pending:"We got your order and will call you to confirm it soon.",Confirmed:"Your order is confirmed. We are packing it now.",Shipped:"Your parcel is on the way.",Delivered:"Delivered. Thank you for shopping with us!",Cancelled:"This order was cancelled."}[st]||"";
+  return `<div class="panel stack trkcard"><div class="row between" style="align-items:flex-start;gap:10px"><div><small class="muted">Order</small><h3 style="margin:0">${esc(o.id)}</h3><small class="muted">${dateStr(o.date)}${o.name?` · ${esc(o.name)}`:""}${o.phone?` · ${esc(o.phone)}`:""}</small></div><span class="pill st-${esc(st)}">${esc(st)}</span></div>
+   <p class="trkmsg st-${esc(st)}">${msg}</p>
+   ${st==="Cancelled"?"":`<div class="otime">${OSTEP.map((s,i)=>`<div class="${i<=idx?"on":""} ${i===idx?"cur":""}"><i>${i<idx?IC.check:i+1}</i><b>${s==="Pending"?"Placed":s}</b><small>${i<=idx?at(s):""}</small></div>`).join("")}</div>`}
+   ${o.courier||o.trk?`<p class="trkcour">${IC.truck}<span>Courier: <b>${esc(o.courier||"")}</b>${o.trk?` · Tracking no. <b>${esc(o.trk)}</b>`:""}</span></p>`:""}
+   <div class="trkitems">${(o.items||[]).map(i=>`<div><span>${esc(i.n)}</span><b>× ${esc(i.q)}</b></div>`).join("")}</div>
+   <div class="row between"><b>Total · ${esc(String(o.pay||"").toUpperCase())}${o.paid?" · paid":""}</b><b class="num">${fmt(o.total)}</b></div></div>`}
+async function trackRun(q){const T=S.trk2={q,busy:true};refresh();
+  try{const r=await obApi("track",{q});T.res=r.orders||[]}catch(e){T.err=e.message||"Please try again."}
+  T.busy=false;refresh()}
 function authBox(){const m=S.authMode||"login";let nx="";try{nx=sessionStorage.getItem("ob_next")||""}catch(e){}
   const nxP=nx.startsWith("/product/")?P(p2r(nx.split("#")[0]).arg):null;
   return `<div class="auth"><div class="auth-card"><img src="/logo.png" alt="" class="auth-logo"><h1>${m==="login"?"Welcome back":m==="reset"?"Reset your password":"Create your account"}</h1><p class="muted">${m==="login"?"Log in with your mobile number to see your orders and write reviews.":"Sign up with your mobile number. It takes 20 seconds."}</p>
@@ -5237,6 +5271,7 @@ document.addEventListener("click",async e=>{
   else if(d.oview){S.ov=d.oview;S.oe=null;refresh();window.scrollTo({top:0})}
   else if(d.act==="oBack"){S.ov=null;S.oe=null;refresh()}
   else if(d.act==="oCsv"){oCsv()}
+  else if(d.trkq){trackRun(d.trkq);window.scrollTo({top:0,behavior:"smooth"})}
   else if(d.act==="oPrint"){const o=oFind(S.ov);if(o)oPrint(o)}
   else if(d.act==="oEdit"){const o=oFind(S.ov);if(o){S.oe=JSON.parse(JSON.stringify({name:o.name||"",phone:o.phone||"",email:o.email||"",district:o.district||"Dhaka City",addr:o.addr||"",note:o.note||"",pay:o.pay||"cod",trx:o.trx||"",items:o.items||[],ship:num(o.ship),disc:num(o.disc),coupon:o.coupon||"",q:""}));refresh();window.scrollTo({top:0})}}
   else if(d.act==="oEditCancel"){S.oe=null;refresh()}
@@ -5428,9 +5463,7 @@ document.addEventListener("submit",async e=>{
     if(!code){S.coupon=null}else if(!c){toast("That code isn't valid");return}else{S.coupon=c;toast(totals().cp?"Coupon applied":`Spend ${fmt(c.min)} to use ${c.id}`)}
     if(f.dataset.inline){const tt=totals($("coDistrict").value);$("coSum").innerHTML=checkoutSum(tt)}else refresh()}
   else if(f.id==="checkoutForm")placeOrder();
-  else if(f.id==="trackForm"){const id=$("trId").value.trim().toUpperCase(),ph=$("trPhone").value.replace(/\D/g,"");
-    const pool=[...allMine(),...S.allOrders];const o=pool.find(o=>o.id===id&&String(o.phone).replace(/\D/g,"").endsWith(ph.slice(-10)));
-    $("trackOut").innerHTML=o?orderCard(o,true):`<div class="panel"><p><b>We couldn't find that order.</b></p><p class="muted">Check the order number and phone, or call ${esc(S.settings.hotline)}. You can track orders placed from this account.</p></div>`}
+  else if(f.id==="trackForm"){const q=$("trQ").value.trim();if(q)trackRun(q)}
   else if(f.id==="profileForm"){S.profile={...S.profile,name:$("pfName").value.trim(),phone:$("pfPhone").value.trim(),email:$("pfEmail").value.trim(),addr:$("pfAddr").value.trim()};store("profile",S.profile);toast("Details saved")}
   else if(f.id==="reviewForm")postReview();
   else if(f.id==="rvmForm")submitRvm();
@@ -5459,7 +5492,9 @@ async function placeOrder(){
   const district=$("coDistrict").value,pay=document.querySelector('input[name="pay"]:checked').value,tt=totals(district);
   if(!tt.lines.length)return;
   for(const l of tt.lines)if(l.q>num(l.p.stock)){toast(`${l.p.n}: only ${num(l.p.stock)} left`);return}
-  const d=new Date(),id="OB-"+d.toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const d=new Date();let id="";
+  if(S.mode==="live"){try{id=(await obApi("orderno",{})).id||""}catch(e){}}
+  if(!/^OB-\d+$/.test(id))id="OB-"+d.toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const o={id,date:today(),status:"Pending",name:$("coName").value.trim(),phone:$("coPhone").value.trim(),email:$("coEmail").value.trim(),district,addr:$("coAddr").value.trim(),note:$("coNote").value.trim(),
     pay,payNo:$("coPayNo")?.value.trim()||"",trx:($("coTrx")?.value.trim()||"").toUpperCase(),
     items:tt.lines.map(l=>({id:l.p.id,n:l.p.n,p:num(l.p.p),q:l.q,shade:l.shade||""})),sub:tt.sub,ship:tt.ship,disc:tt.disc,coupon:tt.cp?.id||"",total:tt.total};

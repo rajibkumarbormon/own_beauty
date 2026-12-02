@@ -123,6 +123,18 @@ function ob_norm_phone(string $p): string {
 function ob_valid_email(string $e): bool { return (bool)filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 190; }
 function ob_ip(): string { return $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0'; }
 // true when the key has been used too often (simple limit for logins and reset emails)
+/** Next number of a running counter (order numbers), safe when two customers order at the same moment. */
+function ob_next_seq(string $name, int $start): int {
+  $pdo = ob_pdo(); $k = 'seq_' . $name;
+  if (ob_driver() === 'mysql') {
+    $pdo->prepare("INSERT INTO ob_meta (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = LAST_INSERT_ID(CAST(v AS UNSIGNED) + 1)")->execute([$k, (string)$start]);
+    $n = (int)$pdo->query('SELECT LAST_INSERT_ID()')->fetchColumn();
+    return $n > 0 ? $n : $start;
+  }
+  $pdo->exec('BEGIN IMMEDIATE');
+  try { $v = ob_meta_get($k); $n = $v === null ? $start : (int)$v + 1; ob_meta_set($k, (string)$n); $pdo->exec('COMMIT'); return $n; }
+  catch (Throwable $e) { $pdo->exec('ROLLBACK'); throw $e; }
+}
 function ob_rate_hit(string $key, int $max, int $seconds): bool {
   $k = 'rl_' . md5($key); $now = time(); $v = ob_meta_get($k);
   [$n, $t] = $v ? array_map('intval', explode('|', $v)) : [0, $now];
