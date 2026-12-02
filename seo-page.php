@@ -92,10 +92,11 @@ if ($seg === '') {
   else {
     $n = seo_cat_name($cat);
     $seo['title'] = trim((string)($cat['seoTitle'] ?? '')) ?: $n . ' Price in Bangladesh — Original ' . $n;
-    $seo['desc'] = trim((string)($cat['seoDesc'] ?? '')) ?: seo_cut('Shop original ' . $n . ' in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.');
+    $intro = trim((string)($cat['intro'] ?? '')) ?: (seo_cat_intro()[$cat['id']] ?? '');
+    $seo['desc'] = trim((string)($cat['seoDesc'] ?? '')) ?: seo_cut($intro ?: 'Shop original ' . $n . ' in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.');
     $list = array_filter($vis, fn($p) => ($p['c'] ?? '') === $cat['id']);
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$n, $seo['url']]]);
-    $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist($list, 100);
+    $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($intro ?: $seo['desc']) . '</p>' . $plist($list, 100);
   }
 } elseif ($kind === 'brand' && $arg !== '') {
   $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
@@ -118,10 +119,10 @@ if ($seg === '') {
     $seo['body'] = '<h1>' . seo_e($pg['title']) . '</h1><p>' . seo_e(($pg['intro'] ?? '') . ' ' . ($pg['body'] ?? '')) . '</p>' . $plist($list);
   }
 } elseif ($kind === 'blog' && $arg !== '') {
-  $g = seo_guides()[$arg] ?? null;
+  $G = seo_guide_list()[$arg] ?? null; $g = $G['title'] ?? null;
   if ($g === null) $seo['status'] = 404;
-  else { $seo['title'] = $g; $seo['type'] = 'article'; $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $g, 'url' => $seo['url'], 'publisher' => ['@type' => 'Organization', 'name' => $SITE, 'logo' => ['@type' => 'ImageObject', 'url' => SEO_SITE . '/logo.png']]];
-    $seo['body'] = '<h1>' . seo_e($g) . '</h1>'; }
+  else { $seo['title'] = $g; $seo['desc'] = seo_cut($G['body'][0] ?? $g); $seo['type'] = 'article'; $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $g, 'url' => $seo['url'], 'publisher' => ['@type' => 'Organization', 'name' => $SITE, 'logo' => ['@type' => 'ImageObject', 'url' => SEO_SITE . '/logo.png']]];
+    $seo['body'] = '<article><h1>' . seo_e($g) . '</h1>' . implode('', array_map(fn($p) => '<p>' . seo_e($p) . '</p>', $G['body'])) . '</article>'; }
 } elseif ($kind === 'type' && $arg !== '') {
   $seo['title'] = ucwords(str_replace('-', ' ', $arg)) . ' Price in Bangladesh';
   $seo['desc'] = seo_cut('Shop original ' . str_replace('-', ' ', $arg) . ' in Bangladesh at Own Beauty BD. Cash on delivery all over Bangladesh.');

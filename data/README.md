@@ -19,3 +19,4 @@ Files here are loaded into the shop database when the admin presses **Update web
 Fields: n (name), b (brand), c (category), k (skin concern), p (price), o (old price), stock,
 d (description), use (how to use), ing (ingredients), tag, group/vtype/vlabel/vcolor (size or colour options).
 - `seed/seo-products.py` tidies product names and writes slug, seoTitle, seoDesc, short text and expiry for every product.
+- `seed/own-details.py` rebuilds the long details in our own order (benefits, who it suits, how to use, ingredients, origin, our promise) without copied prose.

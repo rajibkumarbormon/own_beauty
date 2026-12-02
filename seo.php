@@ -88,10 +88,20 @@ function seo_cats(): array {
 }
 function seo_cat_name(array $c): string { return trim((string)($c['name'] ?? '')) !== '' ? trim($c['name']) : $c['id']; }
 function seo_brands(): array { $b = []; foreach (seo_visible() as $p) if (!empty($p['b'])) $b[(string)$p['b']] = 1; $b = array_keys($b); usort($b, 'strcasecmp'); return $b; }
-function seo_guides(): array {
+function seo_guides(): array { $o = []; foreach (seo_guide_list() as $id => $g) $o[$id] = $g['title']; return $o; }
+/** Blog posts written in index.html (GUIDES): id => [title, tag, body paragraphs] */
+function seo_guide_list(): array {
+  static $L = null; if ($L !== null) return $L;
+  $h = (string)@file_get_contents(__DIR__ . '/index.html'); $L = [];
+  preg_match_all('/\{id:"([a-z0-9-]+)",tag:"([^"]*)",title:"([^"]+)",type:"[^"]*",body:(\[.*?\])\}/s', $h, $m, PREG_SET_ORDER);
+  foreach ($m as $g) { $b = json_decode($g[4], true); $L[$g[1]] = ['title' => $g[3], 'tag' => $g[2], 'body' => is_array($b) ? $b : []]; }
+  return $L;
+}
+/** Ready-made intro text of each category (CAT_INTRO in index.html) */
+function seo_cat_intro(): array {
+  static $I = null; if ($I !== null) return $I;
   $h = (string)@file_get_contents(__DIR__ . '/index.html');
-  preg_match_all('/\{id:"([a-z0-9-]+)",tag:"[^"]*",title:"([^"]+)"/', $h, $m, PREG_SET_ORDER);
-  $o = []; foreach ($m as $g) $o[$g[1]] = $g[2]; return $o;
+  return $I = preg_match('/const CAT_INTRO=(\{.*?\});\n/s', $h, $m) ? (json_decode($m[1], true) ?: []) : [];
 }
 /** Real customer reviews of one product: [count, average] */
 function seo_rating(string $id): array {
