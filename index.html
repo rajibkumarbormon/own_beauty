@@ -3098,17 +3098,34 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 @media (max-width:600px){.pd-stage .pd-sold{top:18px;right:-44px;width:150px;font-size:10px;padding:5px 0}}
 .pd-sticky-sold{padding:10px 14px;border-radius:12px;background:#2B1824;color:#fff;font:600 12px Poppins,sans-serif;white-space:nowrap}
 /* sold out (option C, quiet ribbon) */
+.card.soldout .wish{right:auto;left:8px}
 .card.soldout{opacity:.5;transition:opacity .25s}.card.soldout:hover,.card.soldout:focus-within{opacity:.9}
-.soldribbon{position:absolute;z-index:4;top:14px;left:-38px;width:130px;transform:rotate(-45deg);background:#2B1824;color:#fff;text-align:center;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 0;pointer-events:none;box-shadow:0 4px 10px -4px #0006}
+.soldribbon{position:absolute;z-index:4;top:14px;right:-38px;width:130px;transform:rotate(45deg);background:#2B1824;color:#fff;text-align:center;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 0;pointer-events:none;box-shadow:0 4px 10px -4px #0006}
 .card.soldout .price b{color:var(--muted);text-decoration:line-through}.card.soldout .price s{display:none}
 .soldlink{display:block;margin-top:10px;padding:6px 0;color:#A8235A;font:600 13px Poppins,sans-serif;text-decoration:none}.soldlink:hover{text-decoration:underline}
 .soldwrap>img,.soldwrap>svg{opacity:.5}
-.soldwrap .soldribbon{top:10px;left:-36px;width:120px;font-size:9.5px;padding:4px 0}
-@container (max-width:130px){.soldwrap .soldribbon{top:7px;left:-30px;width:96px;font-size:7.5px;padding:3px 0;letter-spacing:.08em}}
+.soldwrap .soldribbon{top:10px;right:-36px;left:auto;width:120px;font-size:9.5px;padding:4px 0}
+@container (max-width:130px){.soldwrap .soldribbon{top:7px;right:-30px;left:auto;width:96px;font-size:7.5px;padding:3px 0;letter-spacing:.08em}}
 @container (max-width:64px){.soldwrap .soldribbon{display:none}}
-@media (max-width:600px){.card .soldribbon{top:10px;left:-34px;width:112px;font-size:9px;padding:4px 0}.soldlink{font-size:12px}}
+@media (max-width:600px){.card .soldribbon{top:10px;right:-34px;left:auto;width:112px;font-size:9px;padding:4px 0}.soldlink{font-size:12px}}
 [data-theme="dark"] .soldribbon{background:#F7DCE7;color:#2B1824}
 .soldwrap{position:relative;display:grid;place-items:center;width:100%;height:100%;max-height:100%;overflow:hidden;container-type:inline-size}.soldwrap>img{max-width:100%;max-height:100%}.card .img .soldwrap{position:absolute;inset:0}
+
+/* search suggestions */
+#searchForm{position:relative;z-index:40;overflow:visible}#searchForm .suggest{z-index:41}
+.suggest{max-height:min(70vh,560px);overflow:auto;padding:6px;border-radius:18px;box-shadow:0 24px 48px -18px #2B182455}
+.sg-sec{padding:8px 8px 6px}.sg-sec small{display:block;margin-bottom:6px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sg-chips{display:flex;gap:6px;flex-wrap:wrap}.sg-chips a,.sg-chips button{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:0;border-radius:99px;background:var(--blush,#F7DCE7);color:var(--ink);font:500 13px Poppins,sans-serif;text-decoration:none;cursor:pointer}.sg-chips a:hover,.sg-chips button:hover{background:#E5436A;color:#fff}.sg-chips svg{width:13px;height:13px}
+.suggest .sg-it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.suggest .sg-it:hover,.suggest .sg-it.on{background:#FFF0F5}.suggest .sg-it.out{opacity:.55}
+.suggest .th{width:44px;height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.suggest .th img{max-width:90%;max-height:90%;object-fit:contain}
+.sg-t{min-width:0}.sg-t small{display:block;font-size:11px;color:var(--muted)}.sg-t b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-t mark,.sg-chips mark{background:none;color:#E5436A;font-weight:700}
+.sg-p{display:grid;justify-items:end;font-size:13px}.sg-p b{color:#E5436A}.sg-p s{font-size:11px;color:var(--muted)}.sg-p em{font-style:normal;font-size:10.5px;font-weight:700;color:#2B1824;text-transform:uppercase;letter-spacing:.06em}
+.sg-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:4px;padding:11px;border:0;border-radius:12px;background:#2B1824;color:#fff;font:600 13px Poppins,sans-serif;cursor:pointer}.sg-all svg{width:15px;height:15px}.sg-all:hover{background:#E5436A}
+.sg-none{display:grid;gap:4px;padding:16px 12px;text-align:center}.sg-none small{color:var(--muted)}
+[data-theme="dark"] .suggest .sg-it:hover,[data-theme="dark"] .suggest .sg-it.on{background:#3a1d2a}[data-theme="dark"] .sg-all{background:#E5436A}
+@media (max-width:600px){.suggest{position:fixed;left:10px;right:10px;top:auto;max-height:62vh}.suggest .sg-it{grid-template-columns:40px minmax(0,1fr) auto}.suggest .th{width:40px;height:40px}}
 </style>
 
 </head>
@@ -4211,7 +4228,7 @@ function filtered(base){
   let list=(base||S.products).filter(x=>
     (!f.cats.length||f.cats.includes(x.c))&&(!f.brands.length||f.brands.includes(x.b))&&(!f.concern||x.k===f.concern)&&
     (f.min===""||num(x.p)>=num(f.min))&&(f.max===""||num(x.p)<=num(f.max))&&(!f.inStock||num(x.stock)>0)&&
-    inShop(x)&&(!f.q||[x.n,x.b,x.c,x.k,x.d].join(" ").toLowerCase().includes(f.q.toLowerCase())));
+    inShop(x)&&(!f.q||searchMatch(x,f.q)));
   const s={pop:(a,b)=>num(b.sold)-num(a.sold)||hasPic(b)-hasPic(a),low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,off:(a,b)=>off(b)-off(a),new:(a,b)=>(b.tag==="New")-(a.tag==="New")}[f.sort]||(()=>0);
   return inStockFirst(collapse(list.sort(s)));
 }
@@ -5492,14 +5509,47 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 $("langBtn").onclick=()=>{lang=lang==="en"?"bn":"en";store("lang",lang);refresh()};
 
 // search with suggestions
-$("q").addEventListener("input",()=>{const q=$("q").value.trim().toLowerCase();const box=$("suggest");
-  if(q.length<2){box.hidden=true;return}
-  const hits=shopProducts().filter(p=>[p.n,p.b,p.c,p.k].join(" ").toLowerCase().includes(q)).slice(0,6);
-  box.innerHTML=hits.length?hits.map(p=>`<a href="#product-${esc(p.id)}"><span class="th" style="${tint(p)}">${productSvg(p,22)}</span><span style="min-width:0"><b style="display:block;font-size:14px">${esc(p.n)}</b><small class="muted num">${fmt(p.p)}</small></span></a>`).join(""):`<a href="#shop" style="pointer-events:none"><span class="muted">No matches</span></a>`;
-  box.hidden=false});
+/* ---------- search: typing placeholder, live suggestions, keyboard ---------- */
+const srchText=p=>plainTxt([fullName(p),p.t||"",typeOf(p),catName(p.c),p.c,p.k||"",p.sku||""].join(" "));
+function srchWords(q){return plainTxt(q).replace(/[^a-z0-9%+ ]/g," ").split(/\s+/).filter(w=>w.length>0)}
+function searchMatch(p,q){const W=srchWords(q);if(!W.length)return true;const t=srchText(p);return W.every(w=>t.includes(w))}
+function srchScore(p,W){const n=plainTxt(fullName(p)),b=plainTxt(p.b||"");let s=0;
+  W.forEach(w=>{if(b.startsWith(w))s+=4;if(n.startsWith(w))s+=5;else if(new RegExp("\\b"+w.replace(/[^a-z0-9]/g,"")).test(n))s+=3;else if(n.includes(w))s+=1});
+  return s+(num(p.stock)>0?2:0)+Math.min(2,num(p.sold)/10)}
+function srchMark(text,W){let h=esc(text);W.filter(w=>w.length>1).sort((a,b)=>b.length-a.length).forEach(w=>{h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")});return h}
+let srchSel=-1;
+function srchRender(){const box=$("suggest"),raw=$("q").value.trim(),W=srchWords(raw);srchSel=-1;
+  if(W.length===0||raw.length<2){const pop=["Sunscreen","Serum","Cleanser","Toner","Moisturizer","Lip"],br=brands().slice(0).sort((a,b)=>shopProducts().filter(p=>p.b===b).length<shopProducts().filter(p=>p.b===a).length?-1:1).slice(0,6);
+    box.innerHTML=`<div class="sg-sec"><small>Popular searches</small><div class="sg-chips">${pop.map(x=>`<button type="button" data-sgq="${esc(x)}">${esc(x)}</button>`).join("")}</div></div><div class="sg-sec"><small>Top brands</small><div class="sg-chips">${br.map(b=>`<a href="#brand-${slug(b)}">${esc(b)}</a>`).join("")}</div></div>`;
+    box.hidden=false;return}
+  const all=collapse(shopProducts().filter(p=>searchMatch(p,raw))).map(p=>[srchScore(p,W),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const bm=brands().filter(b=>W.every(w=>plainTxt(b).includes(w))).slice(0,3),cm=CATS.filter(c=>W.every(w=>plainTxt(catName(c)).includes(w))).slice(0,2);
+  box.innerHTML=(bm.length||cm.length?`<div class="sg-sec"><div class="sg-chips">${cm.map(c=>`<a href="#cat-${slug(c)}" class="cat">${IC.tag}${srchMark(catName(c),W)}</a>`).join("")}${bm.map(b=>`<a href="#brand-${slug(b)}">${srchMark(b,W)}</a>`).join("")}</div></div>`:"")
+    +(all.length?`<div class="sg-list">${all.slice(0,6).map(p=>`<a class="sg-it ${num(p.stock)>0?"":"out"}" href="#product-${esc(p.id)}"><span class="th">${imgOf0(p,22)}</span><span class="sg-t"><small>${esc(p.b||"")}${p.t?" · "+esc(p.t):""}</small><b>${srchMark(p.n,W)}</b></span><span class="sg-p"><b class="num">${fmt(p.p)}</b>${num(p.stock)>0?(num(p.o)>num(p.p)?`<s class="num">${fmt(p.o)}</s>`:""):`<em>Sold out</em>`}</span></a>`).join("")}</div>
+      <button type="submit" class="sg-all">See all ${all.length} result${all.length===1?"":"s"} for “${esc(raw)}” ${IC.arrow}</button>`
+    :`<div class="sg-none"><b>No products found for “${esc(raw)}”</b><small>Try a brand (COSRX), a product type (sunscreen) or a skin concern (acne).</small></div>`);
+  box.hidden=false}
+$("q").addEventListener("input",srchRender);
+$("q").addEventListener("focus",srchRender);
+$("q").addEventListener("keydown",e=>{const box=$("suggest"),it=[...box.querySelectorAll(".sg-it")];if(box.hidden||!it.length)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();srchSel=(srchSel+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((a,i)=>a.classList.toggle("on",i===srchSel));it[srchSel].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"&&srchSel>=0){e.preventDefault();it[srchSel].click()}
+  else if(e.key==="Escape"){box.hidden=true}});
 document.addEventListener("click",e=>{if(!e.target.closest("#searchForm"))$("suggest").hidden=true});
-$("suggest").addEventListener("click",()=>{$("suggest").hidden=true;$("q").value=""});
-$("searchForm").onsubmit=e=>{e.preventDefault();$("suggest").hidden=true;S.filter={...S.filter,cats:[],brands:[],concern:"",q:$("q").value.trim(),page:1};go("shop")};
+$("suggest").addEventListener("click",e=>{const c=e.target.closest("[data-sgq]");if(c){$("q").value=c.dataset.sgq;srchRender();$("q").focus();return}
+  if(e.target.closest("a")){$("suggest").hidden=true;$("q").value="";$("q").blur()}});
+$("searchForm").onsubmit=e=>{e.preventDefault();$("suggest").hidden=true;S.filter={...S.filter,cats:[],brands:[],concern:"",q:$("q").value.trim(),page:1};$("q").blur();go("shop")};
+/* placeholder that types product names */
+(function(){const el=$("q"),base=()=>t("ph");if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  let words=[],wi=0,ci=0,del=false,wait=0;
+  let real=false;
+  const pick=()=>{const L=shopProducts().filter(p=>num(p.stock)>0&&fullName(p).length<=38);if(L.length<6){real=false;return ["sunscreen","vitamin C serum","COSRX","lip tint","Anua toner","niacinamide"]}
+    real=true;const o=[];for(let i=0;i<8;i++)o.push(fullName(L[Math.floor(Math.random()*L.length)]));return ["sunscreen"].concat(o)};
+  setInterval(()=>{if(document.activeElement===el||el.value){el.placeholder=base();return}
+    if(!words.length||wi>=words.length||(!real&&ci===0&&shopProducts().length>20)){words=pick();wi=0}
+    const w=words[wi];if(wait>0){wait--;return}
+    if(!del){ci++;if(ci>=w.length){del=true;wait=18}}else{ci-=2;if(ci<=0){ci=0;del=false;wi++;wait=3}}
+    el.placeholder=(lang==="bn"?"খুঁজুন: ":"Search “")+w.slice(0,ci)+(lang==="bn"?"":(ci>=w.length?"”":""))+"|"},70)})();
 
 document.addEventListener("change",async e=>{
   const el=e.target,d=el.dataset;
