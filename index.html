@@ -3094,21 +3094,6 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 [data-theme="dark"] .otable tr.sel td{background:#3a1d2a}[data-theme="dark"] .otrashnote{background:#3a3114;color:#f0d9a0}
 
 /* sold out: one simple look everywhere */
-.pd-stage .pd-sold{top:26px;left:auto;right:-40px;width:170px;transform:rotate(45deg);font-size:12px;padding:7px 0}.pd-disc.sold img{opacity:.5}
-@media (max-width:600px){.pd-stage .pd-sold{top:18px;right:-44px;width:150px;font-size:10px;padding:5px 0}}
-.pd-sticky-sold{padding:10px 14px;border-radius:12px;background:#2B1824;color:#fff;font:600 12px Poppins,sans-serif;white-space:nowrap}
-/* sold out (option C, quiet ribbon) */
-.card.soldout .wish{right:auto;left:8px}
-.card.soldout{opacity:.5;transition:opacity .25s}.card.soldout:hover,.card.soldout:focus-within{opacity:.9}
-.soldribbon{position:absolute;z-index:4;top:14px;right:-38px;width:130px;transform:rotate(45deg);background:#2B1824;color:#fff;text-align:center;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 0;pointer-events:none;box-shadow:0 4px 10px -4px #0006}
-.card.soldout .price b{color:var(--muted);text-decoration:line-through}.card.soldout .price s{display:none}
-.soldlink{display:block;margin-top:10px;padding:6px 0;color:#A8235A;font:600 13px Poppins,sans-serif;text-decoration:none}.soldlink:hover{text-decoration:underline}
-.soldwrap>img,.soldwrap>svg{opacity:.5}
-.soldwrap .soldribbon{top:10px;right:-36px;left:auto;width:120px;font-size:9.5px;padding:4px 0}
-@container (max-width:130px){.soldwrap .soldribbon{top:7px;right:-30px;left:auto;width:96px;font-size:7.5px;padding:3px 0;letter-spacing:.08em}}
-@container (max-width:64px){.soldwrap .soldribbon{display:none}}
-@media (max-width:600px){.card .soldribbon{top:10px;right:-34px;left:auto;width:112px;font-size:9px;padding:4px 0}.soldlink{font-size:12px}}
-[data-theme="dark"] .soldribbon{background:#F7DCE7;color:#2B1824}
 .soldwrap{position:relative;display:grid;place-items:center;width:100%;height:100%;max-height:100%;overflow:hidden;container-type:inline-size}.soldwrap>img{max-width:100%;max-height:100%}.card .img .soldwrap{position:absolute;inset:0}
 
 /* search suggestions */
@@ -3127,13 +3112,34 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 [data-theme="dark"] .suggest .sg-it:hover,[data-theme="dark"] .suggest .sg-it.on{background:#3a1d2a}[data-theme="dark"] .sg-all{background:#E5436A}
 @media (max-width:600px){.suggest{position:fixed;left:10px;right:10px;top:auto;max-height:62vh}.suggest .sg-it{grid-template-columns:40px minmax(0,1fr) auto}.suggest .th{width:40px;height:40px}}
 
-.soldchip{position:absolute;z-index:4;top:8px;right:8px;padding:5px 10px;border-radius:8px;background:#2B1824;color:#fff;font:700 10px/1 Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;box-shadow:0 6px 14px -8px #0008;white-space:nowrap}
-@container (max-width:130px){.soldchip{top:5px;right:5px;padding:3px 6px;font-size:8px;letter-spacing:.06em;border-radius:6px}}
-@container (max-width:60px){.soldchip{display:none}}
-[data-theme="dark"] .soldchip{background:#F7DCE7;color:#2B1824}
-.cb-card.sold .cb-b>*:not(.cb-add){opacity:.55}.cb-card.sold .cb-pr b{text-decoration:line-through;color:var(--muted)}
-.cb-add.cb-notify{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:#2B1824;color:#fff}.cb-add.cb-notify svg{width:15px;height:15px}
-.btn.soldbtn{background:#2B1824;border-color:#2B1824;color:#fff;display:inline-flex;align-items:center;gap:6px}.btn.soldbtn svg{width:16px;height:16px}
+
+/* ===== sold out: "Restocking soon" — same look on every page ===== */
+.soldwrap>img,.soldwrap>svg{filter:grayscale(.55) saturate(.8);opacity:.6;transition:opacity .3s,filter .3s}
+a:hover .soldwrap>img,.soldwrap:hover>img{opacity:.85;filter:grayscale(.2)}
+.restock{position:absolute;z-index:4;left:50%;bottom:8%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:99px;background:#ffffffde;backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);box-shadow:0 10px 24px -12px #A8235A99,inset 0 0 0 1px #F4C9D6;white-space:nowrap;pointer-events:none;max-width:92%}
+.restock i{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F0628A,#A8235A);color:#fff}
+.restock i svg{width:13px;height:13px;animation:rsSpin 3.2s linear infinite}
+.restock b{font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A8235A}.restock .rs-s{display:none}
+@keyframes rsSpin{to{transform:rotate(360deg)}}
+@container (max-width:175px){.restock{gap:5px;padding:3px 9px 3px 3px;bottom:6%}.restock i{width:17px;height:17px}.restock i svg{width:10px;height:10px}.restock b{font-size:8.5px}.restock .rs-l{display:none}.restock .rs-s{display:inline}}
+@container (max-width:80px){.restock{padding:3px}.restock b{display:none!important}}
+.card.soldout .price b,.cb-card.sold .cb-pr b{color:var(--muted);text-decoration:line-through;text-decoration-color:#E5436A}.card.soldout .price s,.cb-card.sold .cb-pr s{display:none}
+.card.soldout h3 a{color:var(--muted)}.cb-card.sold .cb-st{color:#A8235A;font-weight:600}
+.notifybtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #E5436A;background:linear-gradient(135deg,#FFF5F8,#FFE6EE);color:#A8235A;font:700 12.5px Poppins,sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.notifybtn svg{width:16px;height:16px;flex:none;transform-origin:50% 10%}.notifybtn:hover{background:#E5436A;color:#fff}.notifybtn:hover svg{animation:bellRing .7s ease-in-out}
+@keyframes bellRing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.card .notifybtn.add{margin-top:10px}
+.notifybtn.btn{width:auto;display:inline-flex}
+.notifybtn.big{flex:1;width:auto;padding:14px 18px;font-size:14px;border-radius:14px;background:linear-gradient(135deg,#E5436A,#A8235A);color:#fff;border:0;box-shadow:0 14px 26px -14px #A8235A}.notifybtn.big:hover{filter:brightness(1.07)}
+.notifybtn.sticky{width:auto;padding:11px 16px;background:linear-gradient(135deg,#E5436A,#A8235A);color:#fff;border:0}
+.pd-restock{display:flex;gap:12px;align-items:flex-start;margin:4px 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#FFF5F8,#FFEAF0);box-shadow:inset 0 0 0 1px #F6D1DC}
+.pd-rs-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F0628A,#A8235A);color:#fff}.pd-rs-ic svg{width:20px;height:20px;animation:rsSpin 3.2s linear infinite}
+.pd-restock b{display:block;font-size:15px;color:#A8235A}.pd-restock p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.pd-stage .restock{bottom:10%;padding:8px 18px 8px 8px;gap:10px}.pd-stage .restock i{width:30px;height:30px}.pd-stage .restock i svg{width:17px;height:17px}.pd-stage .restock b{font-size:13px}
+.pd-sticky .restock{display:none}
+@media (max-width:600px){.pd-stage .restock{padding:5px 13px 5px 5px;gap:7px}.pd-stage .restock i{width:22px;height:22px}.pd-stage .restock i svg{width:13px;height:13px}.pd-stage .restock b{font-size:10.5px}}
+[data-theme="dark"] .restock{background:#2B1824e0;box-shadow:inset 0 0 0 1px #ffffff22}[data-theme="dark"] .restock b{color:#FFB3C8}[data-theme="dark"] .notifybtn:not(.big):not(.sticky){background:#3a1d2a;color:#FFB3C8}[data-theme="dark"] .pd-restock{background:#3a1d2a;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.restock i svg,.pd-rs-ic svg{animation:none}}
 </style>
 
 </head>
@@ -3340,7 +3346,9 @@ const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{1
 const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const fullName=x=>{const n=String(x&&x.n||""),b=String(x&&x.b||"");return b&&!plainTxt(n).includes(plainTxt(b))?b+" "+n:n};
 const soldOut=x=>x&&x.stock!==undefined&&num(x.stock)<=0;
-const soldTag=x=>soldOut(x)?`<span class="soldchip" aria-label="Sold out">Sold out</span>`:"";
+const IC_RESTOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',IC_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+const soldTag=x=>soldOut(x)?`<span class="restock" aria-label="Sold out, restocking soon"><i>${IC_RESTOCK}</i><b class="rs-l">Restocking soon</b><b class="rs-s">Sold out</b></span>`:"";
+const notifyBtn=(x,cls="")=>`<a class="notifybtn ${cls}" href="${notifyHref(x)}" target="_blank" rel="noopener">${IC_BELL}<span>Notify me</span></a>`;
 const notifyHref=x=>{const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");return wa?`https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+fullName(x))}`:"#contact"};
 const imgOf0=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(fullName(x))}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 /* every product picture: sold-out products get the same simple label everywhere (cards, home sections, offers, product page) */
@@ -3516,14 +3524,14 @@ function card(x){
   const inCart=S.cart.filter(l=>l.id===x.id).reduce((a,l)=>a+l.q,0);
   const r=ratingOf(x),w=S.wish.includes(x.id);
   const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");
-  return `<article class="card ${out?"soldout":""}">${out?`<span class="soldribbon" aria-label="Sold out">Sold out</span>`:""}
-   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${out?imgOf0(x):imgOf(x)}</a>${pills}
+  return `<article class="card ${out?"soldout":""}">
+   <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${imgOf(x)}</a>${pills}
    <button class="wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${w}" aria-label="Save to wishlist">${w?IC.heartF:IC.heart}</button>
    <div class="body"><span class="brand">${esc(x.b)}<i>${esc(typeOf(x))}</i></span><h3><a href="#product-${esc(x.id)}">${esc(x.n)}</a></h3>
     ${r.n?`<span class="meta"><span class="stars">${starStr(r.avg)}</span> (${r.n})</span>`:""}
     ${variantChips(x)}
     <div class="price"><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>
-    ${out?(wa?`<a class="soldlink" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+fullName(x))}" target="_blank" rel="noopener">Notify me on WhatsApp →</a>`:`<span class="soldlink">Sold out · back soon</span>`)
+    ${out?notifyBtn(x,"add")
      :`<button class="add ${inCart?"done":""}" type="button" data-add="${esc(x.id)}">${inCart?`${t("inBag")} (${inCart})`:`${lang==="bn"?"ব্যাগে যোগ করুন":"Add to cart"}`}${IC.bag}</button>`}</div></article>`;
 }
 const inStockFirst=L=>{const a=[],b=[];for(const p of L)(num(p.stock)>0?a:b).push(p);return a.concat(b)};
@@ -3762,7 +3770,7 @@ function shInfo(p,k,n,cat){if(!p)return "";const o=off(p),r=ratingOf(p),st=num(p
    <div class="shi-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}${o?`<em>-${o}%</em>`:""}</div>
    ${p.d?`<p class="shi-d">${esc(p.d)}</p>`:""}
    <div class="shi-chips">${p.k&&CONCERN_LABEL[p.k]?`<span>${CONCERN_ICONS[p.k]||""}${esc(CONCERN_LABEL[p.k])}</span>`:""}<span class="${st>0?"ok":"no"}">${st>0?`✓ ${st} in stock`:"Sold out"}</span><span>🚚 Cash on delivery</span></div>
-   <div class="shi-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div>
+   <div class="shi-cta">${st<=0?notifyBtn(p,"btn"):`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div>
    <div class="shi-nav"><button type="button" data-tbstep="-1" aria-label="Previous">${IC.chevL}</button><span class="num">${k+1} of ${n}</span><button type="button" data-tbstep="1" aria-label="Next">${IC.chevR}</button></div></div>`)}
 function tbBody(cat){const list=tbList(cat);S._tbl=list;if(!list.length)return `<p class="muted">No bestsellers in this category yet.</p>`;const cur=(S.tbI||0)%list.length;S.tbI=cur;
   return eager(`<div class="sh-case"><span class="sh-lamp"></span><span class="sh-sign">The bestseller shelf</span>
@@ -3798,15 +3806,15 @@ function fcInfo(p,i,n){if(!p)return "";const st=num(p.stock),save=Math.max(0,num
    <div class="fci-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}</div>
    ${save?`<span class="fci-save num">You save ${fmt(save)}</span>`:""}
    <p class="fci-st ${st>0&&st<=10?"low":""}">${st<=0?"Sold out":st<=10?`⏳ Only ${st} left`:`✓ In stock · ${st} left`}</p>
-   <div class="fci-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div>`)}
+   <div class="fci-cta">${st<=0?notifyBtn(p,"btn"):`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div>`)}
 function fcRings(){const R=[["h",70,"#E5436A"],["m",56,"#FF7A59"],["s",42,"#F4A62A"]];
   return `<svg class="fc-rings" viewBox="0 0 160 160" aria-hidden="true">${R.map(([k,r,c])=>{const L=(2*Math.PI*r).toFixed(1);return `<circle cx="80" cy="80" r="${r}" class="fcr-t"/><circle cx="80" cy="80" r="${r}" class="fcr" data-ring="${k}" data-len="${L}" stroke="${c}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/>`}).join("")}</svg>`}
 function cbCard(p,dup){const o=off(p),st=num(p.stock),t=dup?' tabindex="-1"':"";
-  return `<article class="cb-card ${st<=0?"sold":""}"${dup?' aria-hidden="true"':""}><a class="cb-img" href="#product-${esc(p.id)}"${t} aria-label="${esc(p.n)}">${eager(imgOf(p))}</a>${o?`<span class="cb-off"><b>-${o}%</b></span>`:""}
+  return `<article class="cb-card ${st<=0?"sold":""}"${dup?' aria-hidden="true"':""}><a class="cb-img" href="#product-${esc(p.id)}"${t} aria-label="${esc(p.n)}">${eager(imgOf(p))}</a>${o&&st>0?`<span class="cb-off"><b>-${o}%</b></span>`:""}
    <div class="cb-b"><small>${esc(p.b)}</small><a class="cb-n" href="#product-${esc(p.id)}"${t}>${esc(p.n)}</a>
     <div class="cb-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}</div>
-    <p class="cb-st ${st>0&&st<=10?"low":""}">${st<=0?"Sold out":st<=10?`⏳ Only ${st} left`:`In stock · ${st} left`}</p>
-    ${st<=0?`<a class="cb-add cb-notify" href="${notifyHref(p)}" target="_blank" rel="noopener"${t}>${IC.chat} Notify me</a>`:`<button type="button" class="cb-add" data-add="${esc(p.id)}"${t}>${IC.bag} Add to cart</button>`}</div></article>`}
+    <p class="cb-st ${st>0&&st<=10?"low":""}">${st<=0?"Back in stock soon":st<=10?`⏳ Only ${st} left`:`In stock · ${st} left`}</p>
+    ${st<=0?notifyBtn(p,"cb-add"):`<button type="button" class="cb-add" data-add="${esc(p.id)}"${t}>${IC.bag} Add to cart</button>`}</div></article>`}
 function hourglass(){return `<svg class="hg" viewBox="0 0 120 180" aria-hidden="true"><defs>
    <clipPath id="hgTop"><path d="M22 22H98C98 58 70 76 62 90H58C50 76 22 58 22 22Z"/></clipPath><clipPath id="hgBot"><path d="M58 90H62C70 104 98 122 98 158H22C22 122 50 104 58 90Z"/></clipPath>
    <linearGradient id="hgSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient></defs>
@@ -3962,7 +3970,7 @@ function naSpot(p,i,n){if(!p)return "";const o=off(p),st=num(p.stock);
   return eager(`<div class="nas-in"><a class="nas-photo" href="#product-${esc(p.id)}" aria-label="${esc(p.n)}"><span class="nas-img">${imgOf(p)}</span><span class="nas-cap">${esc(p.b)}</span></a>
    <div class="nas-txt"><small>${esc(typeOf(p))} · ${pad2(i+1)} of ${pad2(n)}</small><h3><a href="#product-${esc(p.id)}">${esc(p.n)}</a></h3>
     <div class="nas-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}${o?`<em>-${o}%</em>`:""}</div>
-    <div class="nas-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div></div>`)}
+    <div class="nas-cta">${st<=0?notifyBtn(p,"btn"):`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div></div>`)}
 function newArrivals(H,fresh){const list=collapse(fresh);if(!list.length)return "";const spot=list.slice(0,Math.min(4,list.length)),wall=(list.length>6?list.slice(4):list).slice(0,6),i=(S.naI||0)%spot.length;S._na=spot;
   return `<section class="s wrap" id="newArr"><div class="na">
    <div class="na-head"><div><span class="t10eye">${IC.spark} ${SX("newArr","eyebrow")}</span><h2>${esc(H.newArr.title&&H.newArr.title!=="New arrivals & combos"?H.newArr.title:"Just landed")}</h2><p>${SX("newArr","sub")}</p></div><a class="fc-all" href="#new">See all new ${IC.arrow}</a></div>
@@ -4349,8 +4357,8 @@ V.product=id=>{
   return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / <a href="#cat-${slug(x.c)}">${esc(catName(x.c))}</a> / ${esc(x.n)}</div>
   <div class="pd2">
    <div class="pd-gal"><div class="pd-stage" id="pdStage"><span class="pd-ring" aria-hidden="true"></span>
-     ${soldOut(x)?`<span class="soldribbon pd-sold" aria-label="Sold out">Sold out</span>`:off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
-     <div class="pd-disc ${soldOut(x)?"sold":""}"><div class="pd-zoom">${imgOf0(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
+     ${soldOut(x)?"":off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
+     <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
     ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
@@ -4362,19 +4370,21 @@ V.product=id=>{
     <div class="pd-hi">${hi.map(([a,b,i])=>`<div><span class="pd-hii">${i}</span><span><small>${a}</small><b>${esc(b)}</b></span></div>`).join("")}</div>
     ${variantChips(x,true)}
     ${shades.length?`<div><b>Shade: ${esc(shades[pd.shade]?.[0]||"")}</b><div class="shades" style="margin-top:6px">${shades.map((s,i)=>`<button type="button" data-shade="${i}" aria-pressed="${pd.shade===i}" aria-label="${esc(s[0])}" style="background:${hex(s[1])}"></button>`).join("")}</div></div>`:""}
-    <div class="pd-buy"><div class="pd-stock ${stockCls}"><i></i>${stockTxt}${stock>0&&stock<=10?" · order soon":""}${x.exp?`<span class="pd-exp">Expiry ${esc(x.exp)}</span>`:""}</div>
-     <div class="pd-row"><div class="qtybox"><button type="button" data-pq="-1" aria-label="Decrease">−</button><input id="pdpQty" class="num" value="${pd.qty}" inputmode="numeric" aria-label="Quantity"><button type="button" data-pq="1" aria-label="Increase">+</button></div>
-      <button class="btn pd-add" type="button" data-addpdp="${esc(x.id)}" ${stock<=0?"disabled":""}>${IC.bag} ${t("addToBag")}</button>
+    <div class="pd-buy">${stock<=0?"":`<div class="pd-stock ${stockCls}"><i></i>${stockTxt}${stock>0&&stock<=10?" · order soon":""}${x.exp?`<span class="pd-exp">Expiry ${esc(x.exp)}</span>`:""}</div>`}
+     ${stock<=0?`<div class="pd-restock"><span class="pd-rs-ic">${IC_RESTOCK}</span><div><b>Restocking soon</b><p>This one is sold out right now. Tap Notify me and we will message you on WhatsApp as soon as it is back.</p></div></div>
+     <div class="pd-row">${notifyBtn(x,"big")}<button class="pd-wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${S.wish.includes(x.id)}" aria-label="Save to wishlist">${S.wish.includes(x.id)?IC.heartF:IC.heart}</button></div>
+     ${chatButtons(x)}`:`<div class="pd-row"><div class="qtybox"><button type="button" data-pq="-1" aria-label="Decrease">−</button><input id="pdpQty" class="num" value="${pd.qty}" inputmode="numeric" aria-label="Quantity"><button type="button" data-pq="1" aria-label="Increase">+</button></div>
+      <button class="btn pd-add" type="button" data-addpdp="${esc(x.id)}">${IC.bag} ${t("addToBag")}</button>
       <button class="pd-wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${S.wish.includes(x.id)}" aria-label="Save to wishlist">${S.wish.includes(x.id)?IC.heartF:IC.heart}</button></div>
-     <button class="btn ghost pd-now" type="button" data-buynow="${esc(x.id)}" ${stock<=0?"disabled":""}>${t("buyNow")} ${IC.arrow}</button>
-     ${chatButtons(x)}</div>
+     <button class="btn ghost pd-now" type="button" data-buynow="${esc(x.id)}">${t("buyNow")} ${IC.arrow}</button>
+     ${chatButtons(x)}`}</div>
     <div class="pd-del">${IC.truck}<span>Delivery: Dhaka <b>${fmt(S.settings.inside)}</b> · Outside Dhaka <b>${fmt(S.settings.outside)}</b> · <b>Free</b> over ${fmt(S.settings.freeOver)}</span></div>
     <div class="pd-help">${IC.headset}<span>Not sure if it suits your skin? Call <b>${esc(S.settings.hotline)}</b>${wa?` or <a class="link" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I want to ask about: "+x.n)}" target="_blank" rel="noopener">ask on WhatsApp</a>`:""}.</span></div>
    </div></div>
   <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${tabBody[pd.tab]||tabBody.desc}</div></section>
   ${pdReviews(x)}
   ${related.length?`<section class="s"><div class="archhead"><div><span class="t10eye">${IC.spark} Pairs well with</span><h2>You may also like</h2></div><a class="viewall" href="#cat-${slug(x.c)}">More ${esc(catName(x.c))} ${IC.arrow}</a></div>${gridHtml(related)}</section>`:""}
-  <div class="pd-sticky"><span class="pd-sticky-img">${imgOf(x)}</span><span class="pd-sticky-t"><small>${esc(x.b)}</small><b class="num">${fmt(x.p)}</b></span>${stock<=0?`<span class="pd-sticky-sold">Sold out · back soon</span>`:`<button class="btn" type="button" data-addpdp="${esc(x.id)}">${t("addToBag")}</button>`}</div></div>`;
+  <div class="pd-sticky"><span class="pd-sticky-img">${imgOf(x)}</span><span class="pd-sticky-t"><small>${esc(x.b)}</small><b class="num">${fmt(x.p)}</b></span>${stock<=0?notifyBtn(x,"sticky"):`<button class="btn" type="button" data-addpdp="${esc(x.id)}">${t("addToBag")}</button>`}</div></div>`;
 };
 document.addEventListener("mousemove",e=>{const z=e.target.closest&&e.target.closest("#pdStage");if(!z)return;const r=z.getBoundingClientRect();z.style.setProperty("--zx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");z.style.setProperty("--zy",((e.clientY-r.top)/r.height*100).toFixed(1)+"%")},{passive:true});
 
