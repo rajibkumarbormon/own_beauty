@@ -3126,6 +3126,14 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .sg-none{display:grid;gap:4px;padding:16px 12px;text-align:center}.sg-none small{color:var(--muted)}
 [data-theme="dark"] .suggest .sg-it:hover,[data-theme="dark"] .suggest .sg-it.on{background:#3a1d2a}[data-theme="dark"] .sg-all{background:#E5436A}
 @media (max-width:600px){.suggest{position:fixed;left:10px;right:10px;top:auto;max-height:62vh}.suggest .sg-it{grid-template-columns:40px minmax(0,1fr) auto}.suggest .th{width:40px;height:40px}}
+
+.soldchip{position:absolute;z-index:4;top:8px;right:8px;padding:5px 10px;border-radius:8px;background:#2B1824;color:#fff;font:700 10px/1 Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;box-shadow:0 6px 14px -8px #0008;white-space:nowrap}
+@container (max-width:130px){.soldchip{top:5px;right:5px;padding:3px 6px;font-size:8px;letter-spacing:.06em;border-radius:6px}}
+@container (max-width:60px){.soldchip{display:none}}
+[data-theme="dark"] .soldchip{background:#F7DCE7;color:#2B1824}
+.cb-card.sold .cb-b>*:not(.cb-add){opacity:.55}.cb-card.sold .cb-pr b{text-decoration:line-through;color:var(--muted)}
+.cb-add.cb-notify{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:#2B1824;color:#fff}.cb-add.cb-notify svg{width:15px;height:15px}
+.btn.soldbtn{background:#2B1824;border-color:#2B1824;color:#fff;display:inline-flex;align-items:center;gap:6px}.btn.soldbtn svg{width:16px;height:16px}
 </style>
 
 </head>
@@ -3332,7 +3340,8 @@ const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{1
 const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const fullName=x=>{const n=String(x&&x.n||""),b=String(x&&x.b||"");return b&&!plainTxt(n).includes(plainTxt(b))?b+" "+n:n};
 const soldOut=x=>x&&x.stock!==undefined&&num(x.stock)<=0;
-const soldTag=x=>soldOut(x)?`<span class="soldribbon" aria-label="Sold out">Sold out</span>`:"";
+const soldTag=x=>soldOut(x)?`<span class="soldchip" aria-label="Sold out">Sold out</span>`:"";
+const notifyHref=x=>{const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");return wa?`https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+fullName(x))}`:"#contact"};
 const imgOf0=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(fullName(x))}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 /* every product picture: sold-out products get the same simple label everywhere (cards, home sections, offers, product page) */
 const imgOf=(x,w)=>soldOut(x)?`<span class="soldwrap">${imgOf0(x,w)}${soldTag(x)}</span>`:imgOf0(x,w);
@@ -3753,7 +3762,7 @@ function shInfo(p,k,n,cat){if(!p)return "";const o=off(p),r=ratingOf(p),st=num(p
    <div class="shi-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}${o?`<em>-${o}%</em>`:""}</div>
    ${p.d?`<p class="shi-d">${esc(p.d)}</p>`:""}
    <div class="shi-chips">${p.k&&CONCERN_LABEL[p.k]?`<span>${CONCERN_ICONS[p.k]||""}${esc(CONCERN_LABEL[p.k])}</span>`:""}<span class="${st>0?"ok":"no"}">${st>0?`✓ ${st} in stock`:"Sold out"}</span><span>🚚 Cash on delivery</span></div>
-   <div class="shi-cta"><button type="button" class="btn" data-add="${esc(p.id)}" ${st<=0?"disabled":""}>Add to cart ${IC.bag}</button><a class="btn ghost" href="#product-${esc(p.id)}">View</a></div>
+   <div class="shi-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div>
    <div class="shi-nav"><button type="button" data-tbstep="-1" aria-label="Previous">${IC.chevL}</button><span class="num">${k+1} of ${n}</span><button type="button" data-tbstep="1" aria-label="Next">${IC.chevR}</button></div></div>`)}
 function tbBody(cat){const list=tbList(cat);S._tbl=list;if(!list.length)return `<p class="muted">No bestsellers in this category yet.</p>`;const cur=(S.tbI||0)%list.length;S.tbI=cur;
   return eager(`<div class="sh-case"><span class="sh-lamp"></span><span class="sh-sign">The bestseller shelf</span>
@@ -3789,15 +3798,15 @@ function fcInfo(p,i,n){if(!p)return "";const st=num(p.stock),save=Math.max(0,num
    <div class="fci-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}</div>
    ${save?`<span class="fci-save num">You save ${fmt(save)}</span>`:""}
    <p class="fci-st ${st>0&&st<=10?"low":""}">${st<=0?"Sold out":st<=10?`⏳ Only ${st} left`:`✓ In stock · ${st} left`}</p>
-   <div class="fci-cta"><button type="button" class="btn" data-add="${esc(p.id)}" ${st<=0?"disabled":""}>Add to cart ${IC.bag}</button><a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div>`)}
+   <div class="fci-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div>`)}
 function fcRings(){const R=[["h",70,"#E5436A"],["m",56,"#FF7A59"],["s",42,"#F4A62A"]];
   return `<svg class="fc-rings" viewBox="0 0 160 160" aria-hidden="true">${R.map(([k,r,c])=>{const L=(2*Math.PI*r).toFixed(1);return `<circle cx="80" cy="80" r="${r}" class="fcr-t"/><circle cx="80" cy="80" r="${r}" class="fcr" data-ring="${k}" data-len="${L}" stroke="${c}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/>`}).join("")}</svg>`}
 function cbCard(p,dup){const o=off(p),st=num(p.stock),t=dup?' tabindex="-1"':"";
-  return `<article class="cb-card"${dup?' aria-hidden="true"':""}><a class="cb-img" href="#product-${esc(p.id)}"${t} aria-label="${esc(p.n)}">${eager(imgOf(p))}</a>${o?`<span class="cb-off"><b>-${o}%</b></span>`:""}
+  return `<article class="cb-card ${st<=0?"sold":""}"${dup?' aria-hidden="true"':""}><a class="cb-img" href="#product-${esc(p.id)}"${t} aria-label="${esc(p.n)}">${eager(imgOf(p))}</a>${o?`<span class="cb-off"><b>-${o}%</b></span>`:""}
    <div class="cb-b"><small>${esc(p.b)}</small><a class="cb-n" href="#product-${esc(p.id)}"${t}>${esc(p.n)}</a>
     <div class="cb-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}</div>
     <p class="cb-st ${st>0&&st<=10?"low":""}">${st<=0?"Sold out":st<=10?`⏳ Only ${st} left`:`In stock · ${st} left`}</p>
-    <button type="button" class="cb-add" data-add="${esc(p.id)}"${t} ${st<=0?"disabled":""}>${IC.bag} Add to cart</button></div></article>`}
+    ${st<=0?`<a class="cb-add cb-notify" href="${notifyHref(p)}" target="_blank" rel="noopener"${t}>${IC.chat} Notify me</a>`:`<button type="button" class="cb-add" data-add="${esc(p.id)}"${t}>${IC.bag} Add to cart</button>`}</div></article>`}
 function hourglass(){return `<svg class="hg" viewBox="0 0 120 180" aria-hidden="true"><defs>
    <clipPath id="hgTop"><path d="M22 22H98C98 58 70 76 62 90H58C50 76 22 58 22 22Z"/></clipPath><clipPath id="hgBot"><path d="M58 90H62C70 104 98 122 98 158H22C22 122 50 104 58 90Z"/></clipPath>
    <linearGradient id="hgSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient></defs>
@@ -3953,7 +3962,7 @@ function naSpot(p,i,n){if(!p)return "";const o=off(p),st=num(p.stock);
   return eager(`<div class="nas-in"><a class="nas-photo" href="#product-${esc(p.id)}" aria-label="${esc(p.n)}"><span class="nas-img">${imgOf(p)}</span><span class="nas-cap">${esc(p.b)}</span></a>
    <div class="nas-txt"><small>${esc(typeOf(p))} · ${pad2(i+1)} of ${pad2(n)}</small><h3><a href="#product-${esc(p.id)}">${esc(p.n)}</a></h3>
     <div class="nas-pr"><b class="num">${fmt(p.p)}</b>${p.o>p.p?`<s class="num">${fmt(p.o)}</s>`:""}${o?`<em>-${o}%</em>`:""}</div>
-    <div class="nas-cta"><button type="button" class="btn" data-add="${esc(p.id)}" ${st<=0?"disabled":""}>Add to cart ${IC.bag}</button><a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div></div>`)}
+    <div class="nas-cta">${st<=0?`<a class="btn soldbtn" href="${notifyHref(p)}" target="_blank" rel="noopener">${IC.chat} Notify me when back</a>`:`<button type="button" class="btn" data-add="${esc(p.id)}">Add to cart ${IC.bag}</button>`}<a class="btn ghost" href="#product-${esc(p.id)}">View</a></div></div></div>`)}
 function newArrivals(H,fresh){const list=collapse(fresh);if(!list.length)return "";const spot=list.slice(0,Math.min(4,list.length)),wall=(list.length>6?list.slice(4):list).slice(0,6),i=(S.naI||0)%spot.length;S._na=spot;
   return `<section class="s wrap" id="newArr"><div class="na">
    <div class="na-head"><div><span class="t10eye">${IC.spark} ${SX("newArr","eyebrow")}</span><h2>${esc(H.newArr.title&&H.newArr.title!=="New arrivals & combos"?H.newArr.title:"Just landed")}</h2><p>${SX("newArr","sub")}</p></div><a class="fc-all" href="#new">See all new ${IC.arrow}</a></div>
