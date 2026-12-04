@@ -2808,7 +2808,7 @@ button.adm-a{font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 @media (max-width:760px){header.site .hicons .themebtn{display:none}}
 .navdrawer{z-index:97}
 /* dark mode: light "cards" keep dark text, logos on white */
-:root[data-theme="dark"] :is(.hero3,.acp,.sh-case,.shi-in,.rt2,.combo2,.combo-wide .combo2,.rx-in,.cxb,.fxh,.fci-in,.cb-card,.tbp-card,.pz-card,.pol,.nas-photo,.stc,.club-card,.pd-stage,.brf-logo,.mag-cover){--ink:#2B1824;--muted:#7A6571;--surface:#ffffff;--line:#EEDFE6;color:#2B1824;color-scheme:light}
+:root[data-theme="dark"] :is(.hero3,.acp,.sh-case,.shi-in,.rt2,.rt3.am,.combo2,.combo-wide .combo2,.rx-in,.cxb,.fxh,.fci-in,.cb-card,.tbp-card,.pz-card,.pol,.nas-photo,.stc,.club-card,.pd-stage,.brf-logo,.mag-cover){--ink:#2B1824;--muted:#7A6571;--surface:#ffffff;--line:#EEDFE6;color:#2B1824;color-scheme:light}
 :root[data-theme="dark"] .combo-wide .combo2{background:linear-gradient(160deg,#FFF1F5,#FFE3EB)}
 :root[data-theme="dark"] .cxb{background:radial-gradient(circle at 30% 24%,#ffffffee 0 7%,#ffffff00 8%),radial-gradient(circle at 50% 50%,#FFE9F0 55%,#FFD0DD 100%)}
 :root[data-theme="dark"] .cxw .t10eye,:root[data-theme="dark"] .t10eye{color:#FF8FAA}
@@ -3255,6 +3255,77 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 .subt-i{background:radial-gradient(circle at 50% 30%,#FFFFFF 0 45%,#FDE3EA 75%,#F9C9D6 100%);border:2px solid #FBDCE5}
 .subt-i img{width:80%;height:80%;mix-blend-mode:multiply}
 :root[data-theme="dark"] .subt-i img{mix-blend-mode:normal}
+
+/* ===== routine v6: Glow Clock (sunrise dial / night-sky dial) ===== */
+.rt3{position:relative;overflow:hidden;isolation:isolate;border-radius:32px;padding:34px 38px;transition:background .8s,color .6s;color:#2B1824;
+ background:radial-gradient(520px 320px at 8% 0%,#FFE3A6aa,transparent 62%),radial-gradient(640px 420px at 100% 100%,#FFC9D8,transparent 60%),linear-gradient(160deg,#FFF6EA 0%,#FFE9EF 58%,#FFF8FA 100%)}
+.rt3.pm{color:#F4ECFF;background:radial-gradient(560px 340px at 85% -5%,#7B4FC266,transparent 62%),radial-gradient(700px 420px at -5% 105%,#B0306A66,transparent 60%),linear-gradient(165deg,#100A26 0%,#1F1442 48%,#371A4E 100%)}
+.rt3-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}.rt3.pm .rt3-sky{opacity:1}
+.rt3-sky i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #ffffffaa;animation:rt3tw 3s ease-in-out var(--d) infinite}
+@keyframes rt3tw{50%{opacity:.2;transform:scale(.5)}}
+.rt3-grid{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:46px;align-items:center}
+.rt3-dial{--hand:0deg;position:relative;aspect-ratio:1;width:100%;max-width:500px;margin:0 auto;border-radius:50%;
+ background:radial-gradient(circle,#FFFFFF 0 33%,#FFF3E4 34% 58%,#FFE6EC 59% 100%);box-shadow:inset 0 0 0 1px #FFFFFF,0 30px 60px -36px #E5436A99}
+.rt3.pm .rt3-dial{background:radial-gradient(circle,#2C1F5C 0 33%,#21164A 34% 58%,#1A1140 59% 100%);box-shadow:inset 0 0 0 1px #FFFFFF1f,0 0 80px -20px #8E6BD8aa}
+.rt3-glow{position:absolute;inset:-14%;border-radius:50%;z-index:-1;background:radial-gradient(circle at 22% 18%,#FFD36E 0 6%,#FFD36E66 12%,transparent 34%);transition:opacity .8s}
+.rt3.pm .rt3-glow{background:none}
+.rt3-glow::after{content:"";position:absolute;right:13%;top:9%;width:9%;aspect-ratio:1;border-radius:50%;opacity:0;transition:opacity .8s;box-shadow:inset -9px 5px 0 0 #FFF4D2,0 0 26px 4px #FFF3C855}
+.rt3.pm .rt3-glow::after{opacity:1}
+.rt3-ring{position:absolute;inset:9%;border-radius:50%;border:2px dashed #E5436A4d}.rt3.pm .rt3-ring{border-color:#C9B2FF40}
+.rt3-tick{position:absolute;left:50%;top:50%;width:2px;height:50%;margin-left:-1px;transform-origin:50% 0;transform:rotate(calc(var(--t) + 180deg));pointer-events:none}
+.rt3-tick::after{content:"";position:absolute;left:0;bottom:2%;width:2px;height:4%;border-radius:2px;background:#E5436A66}.rt3.pm .rt3-tick::after{background:#C9B2FF66}
+.rt3-hand{position:absolute;inset:0;transform:rotate(var(--hand));transition:transform 1s cubic-bezier(.65,0,.35,1);pointer-events:none}
+.rt3-hand i{position:absolute;left:50%;top:17%;width:4px;height:16%;margin-left:-2px;border-radius:4px;background:linear-gradient(#E5436A,#E5436A00)}
+.rt3-hand i::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#E5436A;box-shadow:0 0 0 5px #E5436A2e,0 0 16px #E5436A}
+.rt3.pm .rt3-hand i{background:linear-gradient(#B794FF,#B794FF00)}.rt3.pm .rt3-hand i::before{background:#D9C6FF;box-shadow:0 0 0 5px #B794FF33,0 0 18px #B794FF}
+.rt3-core{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;padding:6%;
+ background:#FFFFFF;box-shadow:0 0 0 10px #FFFFFF99,0 24px 44px -22px #E5436A88}
+.rt3.pm .rt3-core{background:radial-gradient(circle at 35% 28%,#3E2C7E,#1E1446 70%);box-shadow:0 0 0 10px #FFFFFF0d,0 0 0 11px #C9B2FF33,0 0 60px -6px #8E6BD8aa}
+.rt3-core.pop>*{animation:rt3pop .45s cubic-bezier(.2,.9,.3,1.2) both}.rt3-core.pop>small{animation-delay:.05s}.rt3-core.pop>b{animation-delay:.1s}
+@keyframes rt3pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.rt3-cimg{width:54%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;padding:9%;box-shadow:inset 0 0 0 1px #F6DDE5}
+.rt3.pm .rt3-cimg{box-shadow:0 0 0 3px #FFFFFF22,0 10px 24px -10px #000}
+.rt3-cimg img{width:100%;height:100%;object-fit:contain}.rt3-cimg svg{width:46%;height:46%;color:#E5436A}
+.rt3-core small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#E5436A;margin-top:4px}.rt3.pm .rt3-core small{color:#C9B2FF}
+.rt3-core b{font-family:"Playfair Display",serif;font-size:clamp(17px,2vw,24px);line-height:1.1}
+.rt3-node{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:5px;width:104px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.rt3-disc{width:78px;height:78px;border-radius:50%;background:#fff;padding:10px;display:grid;place-items:center;overflow:hidden;box-shadow:0 12px 24px -14px #A8235A99,inset 0 0 0 3px #FFF0F4;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),box-shadow .45s}
+.rt3.pm .rt3-disc{box-shadow:0 0 0 2px #FFFFFF26,0 14px 28px -12px #000}
+.rt3-disc img{width:100%;height:100%;object-fit:contain}.rt3-disc svg{width:40%;height:40%;color:#E5436A}
+.rt3-node:hover .rt3-disc{transform:translateY(-3px)}
+.rt3-node.on .rt3-disc{transform:scale(1.14);box-shadow:0 0 0 4px #E5436A,0 0 0 10px #E5436A26,0 18px 30px -14px #E5436A}
+.rt3.pm .rt3-node.on .rt3-disc{box-shadow:0 0 0 4px #B794FF,0 0 0 11px #B794FF2e,0 0 34px #B794FF88}
+.rt3-num{position:absolute;top:-6px;left:50%;margin-left:16px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#E5436A;color:#fff;font-size:12px;font-weight:800;box-shadow:0 4px 10px -4px #E5436A}
+.rt3.pm .rt3-num{background:#7B5BE0}.rt3-node.past .rt3-num{background:#2E7D4F}.rt3-num svg{width:13px;height:13px}
+.rt3-node b{font-size:13px;font-weight:700;padding:2px 9px;white-space:nowrap;border-radius:99px;background:#FFFFFFb3}
+.rt3.pm .rt3-node b{background:#FFFFFF14;color:#EDE3FF}
+.rt3-node.on b{background:#E5436A;color:#fff}.rt3.pm .rt3-node.on b{background:#7B5BE0;color:#fff}
+.rt3-eye{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#E5436A}.rt3-eye svg{width:17px;height:17px}
+.rt3.pm .rt3-eye{color:#F2B8D0}
+.rt3-side h2{margin:8px 0 0;font-family:"Playfair Display",serif;font-size:clamp(28px,3.3vw,42px);line-height:1.08}
+.rt3-sub{margin:8px 0 0;font-size:14.5px;color:#6E5862;max-width:520px}.rt3.pm .rt3-sub{color:#CBBDE6}
+.rt3-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 16px;max-width:520px}
+.rt3-switch button{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:18px;border:1px solid #F3D3DD;background:#FFFFFFb3;color:#2B1824;font:inherit;text-align:left;cursor:pointer;transition:background .4s,color .4s,border-color .4s,transform .2s,box-shadow .4s}
+.rt3-switch button:hover{transform:translateY(-2px)}
+.rt3-switch b{display:block;font-size:15px}.rt3-switch small{display:block;font-size:11.5px;opacity:.75;margin-top:1px}
+.rt3-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#FFF0E0;color:#F08A24}.rt3-ic svg{width:20px;height:20px}
+.rt3-switch .pm .rt3-ic{background:#EEE6FF;color:#6B4BD8}
+.rt3-switch .am[aria-selected="true"]{background:linear-gradient(120deg,#FFB04A,#E5436A);border-color:transparent;color:#fff;box-shadow:0 14px 26px -14px #E5436A}
+.rt3-switch .pm[aria-selected="true"]{background:linear-gradient(120deg,#5B3FC4,#B0306A);border-color:transparent;color:#fff;box-shadow:0 14px 30px -12px #7B4FC2}
+.rt3-switch [aria-selected="true"] .rt3-ic{background:#FFFFFF33;color:#fff}
+.rt3.pm .rt3-switch .am{background:#FFFFFF0f;border-color:#FFFFFF24;color:#EDE3FF}.rt3.pm .rt3-switch .am .rt3-ic{background:#FFFFFF1a;color:#FFD36E}
+.rt3-card{max-width:520px}.rt3-card .rt2c-in{background:#FFFFFFf2}
+.rt3.pm .rt2c-n,.rt3.pm .rt2c-top small{color:#6B4BD8}.rt3.pm .rt2c-add{background:#6B4BD8}.rt3.pm .rt2c-ing{background:#F1EBFF}.rt3.pm .rt2c-ing b{color:#5B3FC4}
+.rt3-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;border-radius:18px;background:#FFFFFFb3;max-width:520px}
+.rt3.pm .rt3-foot{background:#FFFFFF12;box-shadow:inset 0 0 0 1px #FFFFFF1f}
+.rt3-foot small{display:block;font-size:12px;opacity:.75}.rt3-foot b{font-size:22px;font-weight:700}
+.rt3.pm .rt3-foot .btn:not(.ghost){background:linear-gradient(120deg,#6B4BD8,#C2477A)}.rt3.pm .rt3-foot .btn.ghost{color:#fff;border-color:#FFFFFF55}
+@media (max-width:900px){.rt3{padding:24px 16px 18px;border-radius:26px}.rt3-grid{grid-template-columns:1fr;gap:0}.rt3-side{display:contents}.rt3-dial{order:5;max-width:400px;width:calc(100% - 44px);margin:26px auto 30px}.rt3-card{order:6}.rt3-foot{order:7}
+ .rt3-switch,.rt3-card,.rt3-foot{max-width:none}}
+@media (max-width:600px){.rt3-node{width:74px}.rt3-disc{width:56px;height:56px;padding:7px}.rt3-num{width:20px;height:20px;font-size:10px;margin-left:12px;top:-5px}.rt3-num svg{width:10px;height:10px}
+ .rt3-node b{font-size:11px;padding:1px 7px}.rt3-core{width:44%;padding:5%}.rt3-core small{font-size:9px;letter-spacing:.06em}.rt3-core b{font-size:16px}
+ .rt3-switch button{padding:9px 10px;gap:8px}.rt3-ic{width:32px;height:32px}.rt3-switch b{font-size:14px}.rt3-switch small{font-size:10.5px}.rt3-side h2{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.rt3-hand{transition:none}.rt3-sky i,.rt3-core.pop>*{animation:none}}
 </style>
 
 </head>
@@ -4073,27 +4144,40 @@ function rtnDetail(st,i){const g=st.ing>=0?INGS[st.ing]:null;
   return eager(`<div class="rt2c-in"><div class="rt2c-top"><span class="rt2c-n">${String(i+1).padStart(2,"0")}</span><div><small>Step ${i+1} · ${esc(st.title)}</small><p>${esc(st.how)}</p></div></div>
    ${g?`<span class="rt2c-ing"><i>${esc(g[0].replace(/[^A-Za-z]/g,"").slice(0,2))}</i><span><b>${esc(g[0])}</b> · ${esc(g[2])}</span></span>`:""}
    ${st.p?`<div class="rt2c-prod"><a class="rt2c-img" href="#product-${esc(st.p.id)}" aria-label="${esc(st.p.n)}">${imgOf(st.p)}</a><div><small>${esc(st.p.b)}</small><a href="#product-${esc(st.p.id)}">${esc(st.p.n)}</a></div><b class="num">${fmt(st.p.p)}</b><button type="button" class="rt2c-add" data-add="${esc(st.p.id)}" aria-label="Add ${esc(st.p.n)} to cart">${IC.bag}</button></div>`:""}</div>`)}
+/* Routine v6: "Glow Clock" — a sunrise dial for the morning and a starry night-sky dial for the night; steps sit around the dial like hours */
+function rtCore(st,i,n,tab){return eager(`<span class="rt3-cimg">${st.p?imgOf(st.p):ICONS[st.ic]}</span><small>Step ${i+1} of ${n}</small><b>${esc(st.title)}</b>`)}
 function routineSection(){
-  const tab=S.rtab==="pm"?"pm":"am",steps=ritualSteps(tab),n=steps.length,i=Math.min(S.rtnI||0,n-1);
+  const tab=S.rtab==="pm"?"pm":"am",steps=ritualSteps(tab),n=steps.length,i=Math.min(S.rtnI||0,n-1),step=360/n;
   const picks=steps.filter(x=>x.p),tot=picks.reduce((a,x)=>a+num(x.p.p),0);
-  return eager(`<section class="s wrap" id="routine"><div class="rt2 ${tab}" data-tab="${tab}">
-   <span class="rt2-stars" aria-hidden="true">${Array.from({length:18},(_,j)=>`<i style="left:${(j*37+11)%97}%;top:${(j*23+7)%58}%;--d:${(j%5)*.6}s"></i>`).join("")}</span>
-   <div class="rt2-head"><div><span class="rtn-eye">${tab==="am"?"☀️ Morning ritual":"🌙 Night ritual"}</span><h2>${SX("routine","title")}</h2><p>${SX("routine","sub")}</p></div>
-    <div class="rt2-switch" role="tablist"><i class="rt2-knob"></i><button type="button" role="tab" aria-selected="${tab==="am"}" data-rtab="am">☀️ Morning</button><button type="button" role="tab" aria-selected="${tab==="pm"}" data-rtab="pm">🌙 Night</button></div></div>
-   <div class="rt2-stage" style="--ang:${rtAng(i,n)}deg">
-    <svg class="rt2-arc" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50A42 50 0 0 1 92 50"/></svg>
-    <span class="rt2-sun" aria-hidden="true"><i></i></span>
-    ${steps.map((x,k)=>`<button type="button" class="rt2-node ${k===i?"on":""} ${k<i?"past":""}" data-rtni="${k}" style="--a:${rtAng(k,n)}deg"><span class="rt2-disc">${x.p?imgOf(x.p):ICONS[x.ic]}</span><span class="rt2-num">${k<i?IC.check:k+1}</span><b>${esc(x.title)}</b><small>${x.p?fmt(x.p.p):esc(x.tip)}</small></button>`).join("")}
-    <div class="rt2-card" id="rtnDetail">${rtnDetail(steps[i],i)}</div>
+  return eager(`<section class="s wrap" id="routine"><div class="rt3 ${tab}" data-tab="${tab}">
+   <span class="rt3-sky" aria-hidden="true">${Array.from({length:26},(_,j)=>`<i style="left:${(j*37+11)%97}%;top:${(j*23+7)%92}%;--d:${(j%6)*.5}s;--s:${1+(j%3)}px"></i>`).join("")}</span>
+   <div class="rt3-grid">
+    <div class="rt3-dial" style="--hand:${i*step}deg">
+     <span class="rt3-glow" aria-hidden="true"></span><span class="rt3-ring" aria-hidden="true"></span>
+     ${steps.map((x,k)=>`<span class="rt3-tick" style="--t:${k*step}deg" aria-hidden="true"></span>`).join("")}
+     <span class="rt3-hand" aria-hidden="true"><i></i></span>
+     <div class="rt3-core" id="rt3Core">${rtCore(steps[i],i,n,tab)}</div>
+     ${steps.map((x,k)=>{const a=(-90+k*step)*Math.PI/180;return `<button type="button" class="rt3-node ${k===i?"on":""} ${k<i?"past":""}" data-rtni="${k}" style="left:${(50+Math.cos(a)*41).toFixed(2)}%;top:${(50+Math.sin(a)*41).toFixed(2)}%" aria-label="Step ${k+1}: ${esc(x.title)}"><span class="rt3-disc">${x.p?imgOf(x.p):ICONS[x.ic]}</span><span class="rt3-num">${k<i?IC.check:k+1}</span><b>${esc(x.title)}</b></button>`}).join("")}
+    </div>
+    <div class="rt3-side">
+     <span class="rt3-eye">${tab==="am"?IC.sun+" Morning ritual":IC.moon+" Night ritual"}</span>
+     <h2>${SX("routine","title")}</h2><p class="rt3-sub">${SX("routine","sub")}</p>
+     <div class="rt3-switch" role="tablist">
+      <button type="button" role="tab" class="am" aria-selected="${tab==="am"}" data-rtab="am"><span class="rt3-ic">${IC.sun}</span><span><b>Morning</b><small>Fresh, light, protected</small></span></button>
+      <button type="button" role="tab" class="pm" aria-selected="${tab==="pm"}" data-rtab="pm"><span class="rt3-ic">${IC.moon}</span><span><b>Night</b><small>Cleanse, treat, repair</small></span></button>
+     </div>
+     <div class="rt3-card" id="rtnDetail">${rtnDetail(steps[i],i)}</div>
+     <div class="rt3-foot"><div><small>Complete ${tab==="am"?"morning":"night"} routine · ${picks.length} products</small><b class="num">${fmt(tot)}</b></div>
+      <div class="row"><button class="btn" type="button" data-addset="${picks.map(x=>x.p.id).join(",")}">Add full routine ${IC.arrow}</button><button class="btn ghost" type="button" data-jump="quiz">Skin quiz</button></div></div>
+    </div>
    </div>
-   <div class="rtn-foot"><div><small>Complete ${tab==="am"?"morning":"night"} routine · ${picks.length} products</small><b class="num">${fmt(tot)}</b></div>
-    <div class="row"><button class="btn" type="button" data-addset="${picks.map(x=>x.p.id).join(",")}">Add full routine ${IC.arrow}</button><button class="btn ghost" type="button" data-jump="quiz">Personalise with the skin quiz</button></div></div>
   </div></section>`);
 }
-function updateRtn(){const sec=$("routine");if(!sec)return false;const box=sec.querySelector(".rt2"),tab=S.rtab==="pm"?"pm":"am";if(!box||box.dataset.tab!==tab)return false;
+function updateRtn(){const sec=$("routine");if(!sec)return false;const box=sec.querySelector(".rt3"),tab=S.rtab==="pm"?"pm":"am";if(!box||box.dataset.tab!==tab)return false;
   const steps=ritualSteps(tab),n=steps.length,i=Math.min(S.rtnI||0,n-1);
-  sec.querySelector(".rt2-stage").style.setProperty("--ang",rtAng(i,n)+"deg");
-  sec.querySelectorAll(".rt2-node").forEach((b,k)=>{b.classList.toggle("on",k===i);b.classList.toggle("past",k<i);const num=b.querySelector(".rt2-num");const want=k<i?"c":String(k+1);if(num.dataset.v!==want){num.dataset.v=want;num.innerHTML=k<i?IC.check:String(k+1)}});
+  const dial=sec.querySelector(".rt3-dial");let cur=parseFloat(dial.style.getPropertyValue("--hand"))||0,want=i*360/n;while(want<cur-1)want+=360;if(want-cur>=360)want-=360;dial.style.setProperty("--hand",want+"deg");
+  sec.querySelectorAll(".rt3-node").forEach((b,k)=>{b.classList.toggle("on",k===i);b.classList.toggle("past",k<i);const num=b.querySelector(".rt3-num");const w=k<i?"c":String(k+1);if(num.dataset.v!==w){num.dataset.v=w;num.innerHTML=k<i?IC.check:String(k+1)}});
+  const core=$("rt3Core");core.innerHTML=rtCore(steps[i],i,n,tab);core.classList.remove("pop");void core.offsetWidth;core.classList.add("pop");
   $("rtnDetail").innerHTML=rtnDetail(steps[i],i);return true}
 function naSpot(p,i,n){if(!p)return "";const o=off(p),st=num(p.stock);
   return eager(`<div class="nas-in"><a class="nas-photo" href="#product-${esc(p.id)}" aria-label="${esc(p.n)}"><span class="nas-img">${imgOf(p)}</span><span class="nas-cap">${esc(p.b)}</span></a>
