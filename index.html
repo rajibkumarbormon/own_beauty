@@ -3371,8 +3371,11 @@ function buildGroups(){
 function collapse(list){buildGroups();const seen=new Set(),out=[],by=new Map();
   for(const y of list){const k=GKEY[y.id];if(k){const a=by.get(k);if(a)a.push(y);else by.set(k,[y])}}
   for(const x of list){const k=GKEY[x.id]||x.id;if(seen.has(k))continue;seen.add(k);
-    const sel=S.sel[k],sp=sel&&P(sel);const grp=by.get(k);const pick=(sp&&GKEY[sel]===k&&inShop(sp)?sp:null)||(grp&&(grp.find(p=>hasPic(p)&&num(p.stock)>0)||grp.find(hasPic)||grp[0]))||x;out.push(pick)}
+    const grp=by.get(k);out.push((grp&&(grp.find(p=>hasPic(p)&&num(p.stock)>0)||grp.find(hasPic)||grp[0]))||x)}
   return out}
+/* the size / shade a visitor picked on a card. Lists are sorted by the group's own first product, so picking a size
+   never moves the card or swaps it for another product; only the card itself shows the picked one. */
+function selPick(x){buildGroups();const k=GKEY[x.id],sel=k&&S.sel[k],sp=sel&&P(sel);return sp&&GKEY[sel]===k&&inShop(sp)?sp:x}
 function variantChips(x,asLinks){
   buildGroups();const g0=GROUPS[GKEY[x.id]];if(!g0||g0.length<2)return "";
   const g=g0.filter(m=>m.id===x.id||inShop(P(m.id)||{}));g.kind=g0.kind;if(g.length<2)return "";
@@ -3561,7 +3564,7 @@ function chrome(){
 function updateCounts(){const c=S.cart.reduce((a,l)=>a+l.q,0);$("cartCount").textContent=c;$("tabCartCount").textContent=c;$("tabCartCount").hidden=!c;$("wishCount").textContent=S.wish.length}
 
 /* ---------- product card ---------- */
-function card(x){
+function card(x){x=selPick(x);
   const out=num(x.stock)<=0;
   const pills=`<span class="pills">${out?"":off(x)?`<span class="tag">-${off(x)}%</span>`:""}${!out&&x.tag&&x.tag!==typeOf(x)?`<span class="tag ${x.tag==="New"?"new":""}">${esc(x.tag)}</span>`:""}</span>`;
   const inCart=S.cart.filter(l=>l.id===x.id).reduce((a,l)=>a+l.q,0);
@@ -5404,7 +5407,7 @@ document.addEventListener("click",async e=>{
   if(d.add){if(addToCart(d.add)){toast("Added to bag");refresh()}}
   else if(d.wish){const i=S.wish.indexOf(d.wish);i>=0?S.wish.splice(i,1):S.wish.push(d.wish);saveWish();toast(i>=0?"Removed from wishlist":"Saved to wishlist");refresh()}
   else if(d.concern){S.filter={...S.filter,cats:[],brands:[],q:"",concern:d.concern,page:1};if(route().name==="shop")refresh()}
-  else if(d.variant){buildGroups();S.sel[GKEY[d.variant]]=d.variant;refresh()}
+  else if(d.variant){buildGroups();S.sel[GKEY[d.variant]]=d.variant;const c=el.closest(".card"),x=P(d.variant);if(c&&x){const t=document.createElement("div");t.innerHTML=card(x);const n=t.querySelector(".card");if(n){c.replaceWith(n);n.querySelector(`[data-variant="${CSS.escape(d.variant)}"]`)?.focus({preventScroll:true})}else refresh()}else refresh()}
   else if(d.slide){showSlide(+d.slide);clearInterval(slideTimer)}
   else if(d.page){S.filter.page=+d.page;render();window.scrollTo({top:0})}
   else if(d.shade){S.pdp.shade=+d.shade;refresh()}
