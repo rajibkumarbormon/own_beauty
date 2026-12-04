@@ -140,7 +140,9 @@ try {
       if (!empty($in['save'])) {
         $n = (array)($in['capi'] ?? []);
         $c['on'] = !empty($n['on']); $c['pixel'] = preg_replace('/\D/', '', (string)($n['pixel'] ?? '')); $c['test'] = mb_substr(trim((string)($n['test'] ?? '')), 0, 40);
-        if (trim((string)($n['token'] ?? '')) !== '') $c['token'] = trim((string)$n['token']);
+        $tok = trim((string)($n['token'] ?? ''));
+        if ($tok !== '' && !preg_match('/^EAA[A-Za-z0-9]{30,}$/', $tok)) ob_json(['error' => 'This is not a Meta access token. A token starts with EAA.'], 400);
+        if ($tok !== '') $c['token'] = $tok;
         if (!empty($n['clearToken'])) $c['token'] = '';
         ob_meta_set('capi_cfg', json_encode($c));
       }
