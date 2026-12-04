@@ -39,6 +39,18 @@ try {
     if (!$admin && ob_rate_hit('orderno' . ob_ip(), 20, 3600)) ob_json(['error' => 'Too many tries. Please call us to order.'], 429);
     ob_json(['id' => 'OB-' . ob_next_seq('order', 2001)]);
   }
+  if ($a === 'capiev') {              // the same shopping steps the browser Pixel sees, sent again from this server (Meta removes the double)
+    $ev = $str('ev', 30);
+    if (!$post || !in_array($ev, ['ViewContent', 'AddToCart', 'InitiateCheckout'], true)) ob_json(['error' => 'bad event'], 400);
+    if (ob_rate_hit('capiev' . ob_ip(), 300, 3600)) ob_json(['ok' => false]);
+    $eid = preg_replace('/[^A-Za-z0-9_.-]/', '', $str('id', 64)); $url = $str('url', 400);
+    if (strpos($url, rtrim(SITE_URL, '/') . '/') !== 0) $url = '';
+    $items = array_slice(array_values(array_filter((array)($in['items'] ?? []), 'is_array')), 0, 50);
+    $ct = array_map(fn($i) => ['id' => mb_substr((string)($i['id'] ?? ''), 0, 60), 'quantity' => max(1, (int)($i['q'] ?? 1)), 'item_price' => (float)($i['p'] ?? 0)], $items);
+    $user = $me ? ['phone' => $me['phone'] ?? '', 'email' => $me['email'] ?? '', 'name' => $me['name'] ?? '', 'id' => $me['id']] : ['id' => $visitor];
+    ob_json_then(['ok' => true], fn() => ob_capi($ev, $user, ['currency' => 'BDT', 'value' => round((float)($in['value'] ?? 0), 2), 'content_type' => 'product',
+      'content_ids' => array_column($ct, 'id'), 'contents' => $ct, 'num_items' => array_sum(array_column($ct, 'quantity'))], $eid ?: strtolower($ev) . '_' . bin2hex(random_bytes(6)), null, 'website', $url));
+  }
   if ($a === 'track') {               // order tracking by order number or mobile number; shows no name or address
     if (!$admin && ob_rate_hit('track' . ob_ip(), 30, 3600)) ob_json(['error' => 'Too many searches. Please try again later or call us.'], 429);
     $q = strtoupper(trim((string)($in['q'] ?? ''))); $digits = preg_replace('/\D/', '', $q);

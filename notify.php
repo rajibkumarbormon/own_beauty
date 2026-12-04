@@ -110,21 +110,26 @@ function ob_otp_check(string $phone, string $purpose, string $code): bool {
 
 // ---- Meta Conversions API ----
 function ob_h($v): string { return hash('sha256', strtolower(trim((string)$v))); }
-function ob_capi(string $event, array $user, array $custom, string $eventId, ?array $c = null): array {
+// Graph API version: Meta retires a version about two years after it comes out
+const OB_GRAPH = 'v23.0';
+/** $source 'website' (a visitor on the site) or 'phone_call' (an order the shop typed in): then the shop's own IP/browser is not sent. */
+function ob_capi(string $event, array $user, array $custom, string $eventId, ?array $c = null, string $source = 'website', string $url = ''): array {
   $c = $c ?: ob_capi_cfg();
   if (!$c['on'] || !$c['pixel'] || !$c['token']) return [false, 'Conversions API is off or not set up'];
-  $ud = ['client_ip_address' => ob_ip(), 'client_user_agent' => (string)($_SERVER['HTTP_USER_AGENT'] ?? '')];
+  $web = $source === 'website';
+  $ud = $web ? ['client_ip_address' => ob_ip(), 'client_user_agent' => (string)($_SERVER['HTTP_USER_AGENT'] ?? '')] : [];
   if (!empty($user['phone']) && ($n = ob_sms_number($user['phone']))) $ud['ph'] = [ob_h($n)];
   if (!empty($user['email'])) $ud['em'] = [ob_h($user['email'])];
   if (!empty($user['name'])) { $parts = preg_split('/\s+/', trim($user['name'])); $ud['fn'] = [ob_h($parts[0])]; if (count($parts) > 1) $ud['ln'] = [ob_h(end($parts))]; }
   if (!empty($user['city'])) $ud['ct'] = [ob_h(preg_replace('/[^a-z]/i', '', $user['city']))];
   $ud['country'] = [ob_h('bd')];
   if (!empty($user['id'])) $ud['external_id'] = [ob_h($user['id'])];
-  foreach (['fbp' => '_fbp', 'fbc' => '_fbc'] as $k => $ck) if (!empty($_COOKIE[$ck])) $ud[$k] = (string)$_COOKIE[$ck];
-  $data = ['data' => [[ 'event_name' => $event, 'event_time' => time(), 'event_id' => $eventId, 'action_source' => 'website',
-    'event_source_url' => rtrim(SITE_URL, '/') . '/', 'user_data' => $ud, 'custom_data' => $custom ]]];
+  if ($web) foreach (['fbp' => '_fbp', 'fbc' => '_fbc'] as $k => $ck) if (!empty($_COOKIE[$ck])) $ud[$k] = (string)$_COOKIE[$ck];
+  $data = ['data' => [[ 'event_name' => $event, 'event_time' => time(), 'event_id' => $eventId, 'action_source' => $source,
+    'user_data' => $ud, 'custom_data' => $custom ]]];
+  if ($web) $data['data'][0]['event_source_url'] = $url !== '' ? $url : rtrim(SITE_URL, '/') . '/';
   if ($c['test']) $data['test_event_code'] = $c['test'];
-  $r = ob_http('POST', 'https://graph.facebook.com/v19.0/' . rawurlencode($c['pixel']) . '/events?access_token=' . rawurlencode($c['token']), json_encode($data), ['Content-Type: application/json']);
+  $r = ob_http('POST', 'https://graph.facebook.com/' . OB_GRAPH . '/' . rawurlencode($c['pixel']) . '/events?access_token=' . rawurlencode($c['token']), json_encode($data), ['Content-Type: application/json']);
   $ok = $r['code'] === 200 && strpos($r['body'], 'events_received') !== false;
   ob_meta_set('capi_last', json_encode(['t' => time(), 'event' => $event, 'ok' => $ok, 'info' => mb_substr($r['err'] ?: $r['body'], 0, 300)]));
   return [$ok, $r['err'] ?: $r['body']];
@@ -157,7 +162,7 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
         ['currency' => 'BDT', 'value' => (float)($o['total'] ?? 0), 'order_id' => $o['id'], 'content_type' => 'product',
          'content_ids' => array_values(array_map(fn($i) => (string)($i['id'] ?? ''), $items)),
          'contents' => array_values(array_map(fn($i) => ['id' => (string)($i['id'] ?? ''), 'quantity' => (int)($i['q'] ?? 1), 'item_price' => (float)($i['p'] ?? 0)], $items)),
-         'num_items' => array_sum(array_map(fn($i) => (int)($i['q'] ?? 1), $items))], 'order_' . $o['id']);
+         'num_items' => array_sum(array_map(fn($i) => (int)($i['q'] ?? 1), $items))], 'order_' . $o['id'], null, $byAdmin ? 'phone_call' : 'website');
       continue;
     }
     if (!$byAdmin) continue;
