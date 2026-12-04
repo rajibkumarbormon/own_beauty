@@ -3385,7 +3385,9 @@ function variantChips(x,asLinks){
 const bsrc=v=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
 const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{16}$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
 const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const fullName=x=>{const n=String(x&&x.n||""),b=String(x&&x.b||"");return b&&!plainTxt(n).includes(plainTxt(b))?b+" "+n:n};
+const alnum=t=>plainTxt(t).replace(/[^a-z0-9]/g,"");
+const hasBrand=(n,b)=>{const an=alnum(n),ab=alnum(b),w1=alnum(String(b).split(" ")[0]),n1=alnum(String(n).split(" ")[0]);return !ab||an.includes(ab)||(w1.length>=4&&an.startsWith(w1))||(n1.length>=4&&ab.includes(n1))};
+const fullName=x=>{const n=String(x&&x.n||""),b=String(x&&x.b||"");return b&&!hasBrand(n,b)?b+" "+n:n};
 const soldOut=x=>x&&x.stock!==undefined&&num(x.stock)<=0;
 const IC_RESTOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',IC_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
 const soldTag=x=>soldOut(x)?`<span class="restock" aria-label="Sold out, restocking soon"><i>${IC_RESTOCK}</i><b class="rs-l">Restocking Soon</b><b class="rs-s">Sold Out</b></span>`:"";
@@ -3568,7 +3570,7 @@ function card(x){
   return `<article class="card ${out?"soldout":""}">
    <a class="img ${hasPic(x)?"":"svg"}" href="#product-${esc(x.id)}" ${hasPic(x)?"":`style="${tint(x)}"`} aria-label="${esc(x.n)}${out?" (sold out)":""}">${imgOf(x)}</a>${pills}
    <button class="wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${w}" aria-label="Save to wishlist">${w?IC.heartF:IC.heart}</button>
-   <div class="body"><span class="brand">${esc(x.b)}<i>${esc(typeOf(x))}</i></span><h3><a href="#product-${esc(x.id)}">${esc(x.n)}</a></h3>
+   <div class="body"><span class="brand">${hasBrand(x.n,x.b)?"":esc(x.b)}<i>${esc(typeOf(x))}</i></span><h3><a href="#product-${esc(x.id)}">${esc(x.n)}</a></h3>
     ${r.n?`<span class="meta"><span class="stars">${starStr(r.avg)}</span> (${r.n})</span>`:""}
     ${variantChips(x)}
     <div class="price"><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>

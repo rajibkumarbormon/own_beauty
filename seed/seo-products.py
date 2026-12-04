@@ -1,5 +1,5 @@
 # Own Beauty BD — tidies product names and writes SEO fields for every product in data/products:
-#   n (clean name), slug, seoTitle, seoDesc, d (our own short text), exp (expiry, shown as a badge)
+#   n (brand + clean name), slug, seoTitle, seoDesc, d (our own short text), exp (expiry, shown as a badge)
 # and our own short description in data/pdesc. Run from the repository root: python3 seed/seo-products.py
 import json,os,re,hashlib,collections
 P='data/products';D='data/pdesc'
@@ -37,6 +37,13 @@ def strip_brand(n,bs):
             if b.lower().startswith("l'or") and r.startswith('Paris '):r=r[6:]
             return r if len(r)>3 else n
     return n
+def has_brand(n,B):
+    """True when the name already starts with the brand in another spelling (PURITO / Purito Seoul, Dr.Althea / Dr. Althea, Mary&May / MARY & MAY)."""
+    an=re.sub(r'[^a-z0-9]','',plain(n));ab=re.sub(r'[^a-z0-9]','',plain(B))
+    if not ab:return True
+    w1=re.sub(r'[^a-z0-9]','',plain(B.split()[0])) if B.split() else ''
+    n1=re.sub(r'[^a-z0-9]','',plain(n.split()[0])) if n.split() else ''
+    return an.startswith(ab) or (len(w1)>=4 and an.startswith(w1)) or (len(n1)>=4 and n1 in ab)
 def size_of(n):
     m=re.search(SIZE,n,re.I);return (m.group(1)+UNIT[m.group(2).lower()]) if m else ''
 MAXT=60
@@ -117,8 +124,8 @@ for pid,p in prods.items():
     full=descs.get(p.get('dk',''),{})
     n0,exp,B=clean(p['n'],p.get('b',''))
     short=strip_brand(n0,[p.get('b',''),B])
-    n=n0 if (short!=n0 or plain(B) in plain(n0)) else f'{B} {short}'   # full name with the brand once, for Google   # full name with brand, for Google
-    p['n']=short;p['b']=B
+    n=short if has_brand(short,B) else n0 if (short!=n0 or plain(B) in plain(n0)) else f'{B} {short}'   # full name with the brand once, for Google   # full name with brand, for Google
+    p['n']=n;p['b']=B                 # shop title = brand + product name (brand once), like most BD beauty shops
     if p.get('k') and not concern_of(p):p.pop('k')   # a skin concern only on skin products (hair fall on hair care)
     if exp:p['exp']=exp
     p['slug']=p.get('slug') or slug(n)   # the address never changes once set

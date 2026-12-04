@@ -55,7 +55,10 @@ if ($seg === '') {
     $p = seo_products()[$id];
     $n = (string)($p['n'] ?? ''); $b = (string)($p['b'] ?? '');
     $pl = fn($t) => strtolower((string)(function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT', $t) : $t));
-    if ($b !== '' && strpos($pl($n), $pl($b)) === false) $n = $b . ' ' . $n;   // full name with the brand once, for Google
+    $an = fn($t) => preg_replace('/[^a-z0-9]/', '', $pl($t));
+    $w1 = $an(strtok($b, ' ') ?: ''); $n1 = $an(strtok($n, ' ') ?: '');
+    $hasB = $b === '' || strpos($an($n), $an($b)) !== false || (strlen($w1) >= 4 && strpos($an($n), $w1) === 0) || (strlen($n1) >= 4 && strpos($an($b), $n1) !== false);
+    if (!$hasB) $n = $b . ' ' . $n;   // full name with the brand once (names already start with the brand)
     $seo['url'] = $canon;
     $seo['title'] = trim((string)($p['seoTitle'] ?? '')) ?: $n . ($b !== '' && stripos($n, $b) === false ? ' — ' . $b : '') . ' Price in Bangladesh';
     $full = (!empty($p['dk']) && $GLOBALS['seo_db']) ? (ob_get('pdesc', (string)$p['dk']) ?: []) : [];
