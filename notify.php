@@ -158,6 +158,10 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
       if ($sms['orderCustomer'] && !empty($o['phone'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['order'], $v), $sms, false, 'order', $o['id']);
       if ($sms['adminAlert']) foreach (preg_split('/[\s,]+/', $sms['adminNumbers']) as $n) if (trim($n) !== '') ob_sms_send($n, ob_fill($sms['tpl']['admin'], $v), $sms, false, 'admin', $o['id']);
       $items = $o['items'] ?? [];
+      // the shopper's browser sends its Purchase right after the order is saved; send ours a few seconds later so Meta
+      // sees the browser one first and joins the two as one purchase (the same way it does for cart and checkout)
+      static $waited = false;
+      if (!$byAdmin && !$waited && ($cc = ob_capi_cfg()) && $cc['on'] && $cc['token']) { $waited = true; @set_time_limit(60); sleep(6); }
       ob_capi('Purchase', ['phone' => $o['phone'] ?? '', 'email' => $o['email'] ?? '', 'name' => $o['name'] ?? '', 'city' => $o['district'] ?? ''],
         ['currency' => 'BDT', 'value' => (float)($o['total'] ?? 0), 'order_id' => $o['id'], 'content_type' => 'product',
          'content_ids' => array_values(array_map(fn($i) => (string)($i['id'] ?? ''), $items)),
