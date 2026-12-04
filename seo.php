@@ -75,6 +75,8 @@ function seo_slugmap(): array {
     if (isset($byS[$s])) $s = $s . '-' . seo_slug($id);
     $byS[$s] = $id; $byId[$id] = $s;
   }
+  // old product links (before a slug was cleaned up) still open the product, then 301 to the new link
+  foreach ($ids as $id) foreach ((array)(seo_products()[$id]['oldSlugs'] ?? []) as $o) { $o = seo_slug((string)$o); if ($o !== '' && !isset($byS[$o])) $byS[$o] = $id; }
   return $M = [$byS, $byId];
 }
 function seo_purl(string $id): string { $m = seo_slugmap()[1]; return SEO_SITE . '/product/' . ($m[$id] ?? seo_slug($id)); }

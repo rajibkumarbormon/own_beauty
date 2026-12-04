@@ -67,6 +67,9 @@ if ($seg === '') {
     if (!empty($full['ing'])) $p['ing'] = $full['ing'];
     $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty BD. ' . $plain);
     $seo['img'] = seo_img($id, $p); $seo['type'] = 'product';
+    // the big product photo is the first thing people see: ask the browser to fetch it straight away
+    $first = (string)(($p['imgs'][0] ?? '') ?: ($p['img'] ?? ''));
+    if (preg_match('/^m:([a-f0-9]{16})$/', $first, $mm)) $seo['preload'] = '/media/' . $mm[1] . '.webp';
     $price = seo_num($p['p'] ?? 0); $instock = (int)($p['stock'] ?? 0) > 0;
     if (!isset($vis[$id])) $seo['robots'] = 'noindex,follow';
     $prod = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $n, 'image' => [$seo['img']], 'description' => seo_cut($plain ?: $seo['desc']), 'sku' => $id, 'url' => $canon,
@@ -90,6 +93,12 @@ if ($seg === '') {
       . '<p><b>৳' . seo_e($price) . '</b>' . ($instock ? ' — In stock' : ' — Out of stock') . ($b !== '' ? ' · Brand: <a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a>' : '') . '</p>'
       . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '')
       . (!empty($full['h']) ? '<section>' . strip_tags((string)$full['h'], '<p><ul><ol><li><strong><b><em><i><br><h3><h4><h5><table><thead><tbody><tr><td><th>') . '</section>' : '');
+    // links to close products help Google find and rank them (same brand first, then the same category)
+    $rel = $vis; unset($rel[$id]);
+    $sameB = $b !== '' ? array_filter($rel, fn($q) => ($q['b'] ?? '') === $b) : [];
+    $sameC = array_filter($rel, fn($q, $k) => ($q['c'] ?? null) === ($p['c'] ?? '') && !isset($sameB[$k]), ARRAY_FILTER_USE_BOTH);
+    if ($sameB) $seo['body'] .= '<h2>More from ' . seo_e($b) . '</h2>' . $plist($sameB, 8);
+    if ($sameC && count($cr) > 2) $seo['body'] .= '<h2>More ' . seo_e($cr[1][0]) . '</h2>' . $plist($sameC, 8);
   }
 } elseif ($kind === 'category' && $arg !== '') {
   $cat = null; foreach (seo_cats() as $c) if (seo_slug($c['id']) === $arg) $cat = $c;
@@ -159,7 +168,8 @@ $tags = '<title>' . seo_e($full) . "</title>\n"
   . '<meta property="og:description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta property="og:url" content="' . seo_e($seo['url']) . "\">\n"
   . '<meta property="og:image" content="' . seo_e($seo['img']) . "\">\n"
-  . '<meta name="twitter:card" content="summary_large_image">' . "\n";
+  . '<meta name="twitter:card" content="summary_large_image">' . "\n"
+  . (!empty($seo['preload']) ? '<link rel="preload" as="image" href="' . seo_e($seo['preload']) . '" fetchpriority="high">' . "\n" : '');
 if ($seo['type'] === 'product' && isset($price)) $tags .= '<meta property="product:price:amount" content="' . seo_e($price) . "\">\n<meta property=\"product:price:currency\" content=\"BDT\">\n";
 foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
 

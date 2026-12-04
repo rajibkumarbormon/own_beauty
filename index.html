@@ -10,7 +10,9 @@
 <link rel="icon" href="/logo.png">
 <link rel="canonical" href="https://ownbeauty.com.bd/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* Layout: announcement strip → sticky shop header with category menu → routed view (home, shop, product, cart, checkout, account, info pages, admin) → footer. Mini-cart slides from the right; WhatsApp button floats bottom-right. */
 :root{
@@ -3467,6 +3469,7 @@ const PATHS_R=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k])),PFX_
 let _sm=null,_smSrc=null,_smN=-1;
 function slugMap(){const L=S.products||[];if(_sm&&_smSrc===L&&_smN===L.length)return _sm;const byS={},byId={};
   [...L].sort((a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0).forEach(p=>{let s=slug(p.slug||p.n||"")||slug(p.id);if(byS[s])s=s+"-"+slug(p.id);byS[s]=p.id;byId[p.id]=s});
+  L.forEach(p=>(p.oldSlugs||[]).forEach(o=>{o=slug(o);if(o&&!byS[o])byS[o]=p.id}));
   _smSrc=L;_smN=L.length;return _sm={byS,byId}}
 const pSlug=id=>slugMap().byId[id]||slug(id);
 const pUrl=id=>"/product/"+pSlug(id);
@@ -4410,7 +4413,7 @@ V.product=id=>{
   <div class="pd2">
    <div class="pd-gal"><div class="pd-stage" id="pdStage"><span class="pd-ring" aria-hidden="true"></span>
      ${soldOut(x)?"":off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
-     <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200)}</div></div>
+     <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200).replace(' loading="lazy"',' fetchpriority="high"')}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
     ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>

@@ -1,6 +1,29 @@
 <?php
 // Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Website Tracking Setup.
 $html = (string)@file_get_contents(__DIR__ . '/index.html');
+// The page's big style and app code go in their own files, named by their content, so browsers keep them
+// for a year and only download them again after an update. If the files cannot be written, the page stays as it is.
+function ob_split_assets(string $html): string {
+  $a = strpos($html, '<style>'); $b = $a === false ? false : strpos($html, '</style>', $a);
+  $m = '<script src="/ob-runtime.js?v=seo1"></script>';
+  $c = strpos($html, $m); $c = $c === false ? false : strpos($html, '<script>', $c);
+  $d = $c === false ? false : strpos($html, '</script>', $c);
+  if ($a === false || $b === false || $c === false || $d === false || $c < $b) return $html;
+  $css = substr($html, $a + 7, $b - $a - 7); $js = substr($html, $c + 8, $d - $c - 8);
+  if (strlen($css) < 1000 || strlen($js) < 1000) return $html;
+  $h = substr(md5($css . "\n" . $js), 0, 10); $dir = __DIR__ . '/assets';
+  foreach (['css' => $css, 'js' => $js] as $ext => $body) {
+    $f = "$dir/app-$h.$ext";
+    if (is_file($f) && filesize($f) === strlen($body)) continue;
+    if (!is_dir($dir) && !@mkdir($dir, 0755)) return $html;
+    $tmp = "$f." . getmypid() . '.tmp';
+    if (@file_put_contents($tmp, $body) !== strlen($body) || !@rename($tmp, $f)) { @unlink($tmp); return $html; }
+    foreach ((array)glob("$dir/app-*.$ext") as $old) if ($old !== $f && filemtime($old) < time() - 86400) @unlink($old);
+  }
+  return substr($html, 0, $a) . "<link rel=\"stylesheet\" href=\"/assets/app-$h.css\">\n<link rel=\"preload\" as=\"script\" href=\"/assets/app-$h.js\">"
+    . substr($html, $b + 8, $c - $b - 8) . "<script src=\"/assets/app-$h.js\"></script>" . substr($html, $d + 9);
+}
+$html = ob_split_assets($html);
 require __DIR__ . '/seo.php';
 $st = seo_store();
 $t = is_array($st['track'] ?? null) ? $st['track'] : [];
