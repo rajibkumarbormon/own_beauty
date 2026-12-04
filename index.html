@@ -3177,6 +3177,43 @@ footer .cod{padding:8px 12px;border-radius:12px;background:#ffffffb3;box-shadow:
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) footer{background:linear-gradient(180deg,#2A1822,#1E131A)}:root:not([data-theme="light"]) .ft-it,:root:not([data-theme="light"]) footer .fbrand{background:#ffffff0d}:root:not([data-theme="light"]) .ft-it b{color:#F6E9EE}}
 @media (max-width:900px){.ftrust{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.ftrust{gap:10px;padding-top:20px}.ft-it{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ft-it>span{width:36px;height:36px;border-radius:12px}.ft-it>span svg{width:17px;height:17px}}
+
+/* ===== sub-categories: mega menu, drawer list and category tiles ===== */
+nav.cats .wrap{position:relative}
+@media (min-width:981px){nav.cats .dd:has(.mega){position:static}}
+.ddm.mega{left:50%;transform:translateX(-50%);width:min(1100px,calc(100vw - 32px));grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 18px;padding:18px 20px;border-radius:18px;max-height:calc(100vh - 160px);overflow:auto}
+.mg-col{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mg-col.wide{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:6px}
+.mg-col.wide .mg-h{grid-column:1/-1}
+.ddm.mega a.mg-h{font-weight:600;color:var(--berry);padding:6px 8px!important;margin-bottom:2px;font-size:14.5px}
+.ddm.mega a.mg-h.sm{font-weight:500;color:inherit;font-size:14px}
+.ddm.mega a.mg-l{padding:5px 8px 5px 38px!important;font-size:13.5px;color:var(--ink-2,#5b4a53)}
+.ddm.mega a.mg-l:hover{color:var(--berry)}
+.mg-t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a7781);padding:8px 8px 4px;font-weight:600}
+.nd-cats{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.nd-cat{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+a.nd-cat,.nd-cat>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:500;font-size:14.5px;cursor:pointer;list-style:none;color:inherit;text-decoration:none}
+.nd-cat>summary::-webkit-details-marker{display:none}
+a.nd-cat svg,.nd-cat>summary>svg:first-child{width:20px;height:20px;color:var(--berry);flex:none}
+.nd-cat>summary>span{flex:1}
+.nd-cat>summary>svg:last-child{width:16px;height:16px;transition:transform .2s;color:var(--muted,#8a7781)}
+.nd-cat[open]>summary>svg:last-child{transform:rotate(180deg)}
+.nd-cat[open]>summary{background:var(--soft)}
+.nd-subs{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:8px 12px 12px}
+.nd-subs a{padding:7px 8px;border-radius:8px;font-size:13.5px;color:inherit;text-decoration:none}
+.nd-subs a:first-child{grid-column:1/-1;font-weight:600;color:var(--berry)}
+.nd-subs a:hover{background:var(--soft)}
+.subtiles{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;margin:6px 0 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.subt{flex:none;width:112px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none;scroll-snap-align:start;transition:border-color .2s,transform .2s,box-shadow .2s}
+.subt:hover{border-color:#E5436A;transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(168,35,90,.5)}
+.subt.on{border-color:#E5436A;background:var(--soft);box-shadow:inset 0 0 0 1px #E5436A}
+.subt-i{width:72px;height:72px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;border:1px solid var(--line)}
+.subt-i img{width:100%;height:100%;object-fit:contain}
+.subt-i svg{width:34px;height:34px;color:var(--berry)}
+.subt.all .subt-i{background:var(--soft)}
+.subt b{font-size:12.5px;font-weight:600;line-height:1.25}
+.subt small{font-size:11px;color:var(--muted,#8a7781)}
+@media (max-width:600px){.subt{width:92px;padding:8px 4px}.subt-i{width:58px;height:58px}.subt b{font-size:11.5px}}
 </style>
 
 </head>
@@ -3506,6 +3543,7 @@ const cut160=x=>{x=String(x).replace(/\s+/g," ").trim();return x.length>160?x.sl
 function setMeta(r){const st=S.settings||{},site="Own Beauty BD";let t="",d="";
   const md=(n,c)=>{let m=document.querySelector(`meta[name="${n}"]`);if(m)m.setAttribute("content",c)};
   if(r.name==="product"){const x=P(r.arg);if(x){t=x.seoTitle||(x.n+(x.b&&!String(x.n).toLowerCase().includes(String(x.b).toLowerCase())?" — "+x.b:"")+" Price in Bangladesh");d=x.seoDesc||cut160("Buy original "+x.n+" in Bangladesh at ৳"+num(x.p)+" from Own Beauty BD. "+String(x.d||"").replace(/<[^>]*>/g," "))}}
+  else if(r.name==="cat"&&subFind(r.arg).sub){const {c,sub}=subFind(r.arg);t=sub.n+" Price in Bangladesh — Original "+catName(c);d=cut160(subIntro(c,sub,S.products.filter(p=>p.c===c&&subOf(p)===sub.s)))}
   else if(r.name==="cat"){const c=CATS.find(c=>slug(c)===r.arg);if(c){const g=CAT_CFG[c]||{},n=catName(c);t=g.seoTitle||n+" Price in Bangladesh — Original "+n;d=g.seoDesc||cut160((g.intro||"").trim()||CAT_INTRO[c]||"Shop original "+n+" in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.")}}
   else if(r.name==="brand"){const b=brands().find(b=>slug(b)===r.arg);if(b){t=b+" Products Price in Bangladesh — 100% Original";d=cut160("Buy 100% original "+b+" products in Bangladesh from Own Beauty BD. Cash on delivery all over Bangladesh.")}}
   else if(r.name==="page"){const pg=(S.pages||[]).find(p=>p.id===r.arg);if(pg){t=pg.seoTitle||pg.title;d=pg.seoDesc||""}}
@@ -3545,7 +3583,7 @@ function chrome(){
   const on=(c)=>c?"on":"";const sp=shopProducts();
   const dd=(label,href,active,items)=>`<div class="dd"><a href="${href}" class="${on(active)}">${label}${IC.chev}</a><div class="ddm">${items}</div></div>`;
   $("menu").innerHTML=`<a href="#home" class="${on(r.name==="home")}">${t("home")}</a><a href="#shop" class="${on(r.name==="shop")}">${lang==="bn"?"সব পণ্য":"Shop All"}</a>`+
-    dd(lang==="bn"?"ক্যাটাগরি":"Categories","#shop",r.name==="cat",CATS.map(c=>`<a href="#cat-${slug(c)}">${ICONS[c]}<span>${esc(catName(c))}</span></a>`).join(""))+
+    `<div class="dd"><a href="#shop" class="${on(r.name==="cat")}">${lang==="bn"?"ক্যাটাগরি":"Categories"}${IC.chev}</a><div class="ddm mega">${CATS.filter(c=>subsOf(c).length).map(c=>(L=>`<div class="mg-col${L.length>8?" wide":""}"><a class="mg-h" href="${subUrl(c)}">${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span></a>${L.map(x=>`<a class="mg-l" href="${subUrl(c,x.s)}">${esc(x.n)}</a>`).join("")}</div>`)(subsShow(c).filter(x=>sp.some(p=>p.c===c&&subOf(p)===x.s)))).join("")}<div class="mg-col"><span class="mg-t">More</span>${CATS.filter(c=>!subsOf(c).length).map(c=>`<a class="mg-h sm" href="${subUrl(c)}">${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span></a>`).join("")}</div></div></div>`+
     `<a href="#brands" class="${on(r.name==="brands"||r.name==="brand")}">Brands</a>`+
     dd("Skin Concerns","#shop",false,CONCERNS.map(([n])=>`<a href="#shop" data-concern="${n}">${CONCERN_ICONS[n]}<span>${esc(CONCERN_LABEL[n]||n)}</span></a>`).join(""))+
     `<a href="#bestsellers" class="${on(r.name==="bestsellers")}">Best Sellers</a><a href="#new" class="${on(r.name==="new")}">New Arrivals</a><a href="#offers" class="${on(r.name==="offers")}">${lang==="bn"?"অফার":"Offers"}</a><a href="#edit" class="${on(r.name==="edit"||r.name==="guide")}">Own Beauty BD Edit</a>`+
@@ -3554,7 +3592,7 @@ function chrome(){
     (S.admin?`<a class="admin" href="#admin-dashboard">⚙ ${t("admin")}</a>`:"");
   const nl=(h,l,ic,act)=>`<a href="${h}" class="${act?"on":""}">${ic||""}<span>${l}</span></a>`;
   $("navBody").innerHTML=`<div class="nd-sec">${nl("#home",t("home"),IC.home,r.name==="home")}${nl("#shop",lang==="bn"?"সব পণ্য":"Shop all",IC.grid,r.name==="shop")}${nl("#offers",lang==="bn"?"অফার":"Offers",IC.tag,r.name==="offers")}${nl("#bestsellers","Best sellers",IC.spark,r.name==="bestsellers")}${nl("#new","New arrivals",IC.leaf,r.name==="new")}${nl("#brands","Brands",IC.shield,r.name==="brands")}</div>
-   <h6>${lang==="bn"?"ক্যাটাগরি":"Categories"}</h6><div class="nd-grid">${CATS.map(c=>`<a href="#cat-${slug(c)}">${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span></a>`).join("")}</div>
+   <h6>${lang==="bn"?"ক্যাটাগরি":"Categories"}</h6><div class="nd-cats">${CATS.map(c=>{const L=subsShow(c).filter(x=>sp.some(p=>p.c===c&&subOf(p)===x.s));return L.length?`<details class="nd-cat"${r.name==="cat"&&subFind(r.arg).c===c?" open":""}><summary>${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span>${IC.chev}</summary><div class="nd-subs"><a href="${subUrl(c)}">All ${esc(catName(c))}</a>${L.map(x=>`<a href="${subUrl(c,x.s)}">${esc(x.n)}</a>`).join("")}</div></details>`:`<a class="nd-cat" href="${subUrl(c)}">${ICONS[c]||IC.tag}<span>${esc(catName(c))}</span></a>`}).join("")}</div>
    <h6>Skin concerns</h6><div class="nd-grid">${CONCERNS.map(([n])=>`<a href="#shop" data-concern="${n}">${CONCERN_ICONS[n]}<span>${esc(n)}</span></a>`).join("")}</div>
    <div class="nd-sec">${S.pages.filter(p=>p.menu&&p.title).map(p=>nl("#page-"+esc(p.id),esc(p.title))).join("")}${nl("#edit","Own Beauty BD Edit",IC.leaf)}${nl("#track",t("track"),IC.truck)}${nl("#wishlist","Wishlist",IC.heart)}${nl("#contact",t("contact"),IC.phone)}${S.admin?nl("#admin-dashboard","⚙ "+t("admin")):""}</div>
    <button type="button" class="nd-lang" data-act="lang">${lang==="en"?"বাংলায় দেখুন":"View in English"}</button><button type="button" class="nd-lang" data-act="theme">${isDark()?IC.sun+" Light mode":IC.moon+" Dark mode"}</button>`;
@@ -4310,13 +4348,13 @@ function brandFilter(base){const f=S.filter,bc={};(base||S.products).forEach(p=>
   return `<div class="fbrand"><h4>Brand <small>${bl.length}</small></h4>${bl.length>8?`<div class="fb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="fbQ" type="search" placeholder="Search ${bl.length} brands" value="${esc(S.fbq||"")}" autocomplete="off" aria-label="Search brands"></div>`:""}
    <div class="fb-list">${bl.map(b=>`<label data-bn="${esc(b.toLowerCase())}" ${q&&!b.toLowerCase().includes(q)?"hidden":""}><input class="chk" type="checkbox" data-f="brands" value="${esc(b)}" ${f.brands.includes(b)?"checked":""}><span>${esc(b)}</span><em>${bc[b]}</em></label>`).join("")}</div>
    ${f.brands.length?`<button type="button" class="link fb-clear" data-act="fbClear">Clear ${f.brands.length} selected</button>`:""}</div>`}
-function shopView(title,base,crumb,intro){
+function shopView(title,base,crumb,intro,opt){opt=opt||{};
   const f=S.filter,list=filtered(base),per=12,pages=Math.max(1,Math.ceil(list.length/per));
   if(f.page>pages)f.page=1;
   const pageList=list.slice((f.page-1)*per,f.page*per);
   const chk=(group,val,label)=>`<label><input class="chk" type="checkbox" data-f="${group}" value="${esc(val)}" ${f[group].includes(val)?"checked":""}> ${esc(label)}</label>`;
-  return storeNotice()+`<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / ${esc(crumb||title)}</div>
-  <h1 class="pagetitle">${esc(title)}</h1>${intro?`<p class="catintro">${esc(intro)}</p>`:""}
+  return storeNotice()+`<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / ${opt.crumb||esc(crumb||title)}</div>
+  <h1 class="pagetitle">${esc(title)}</h1>${intro?`<p class="catintro">${esc(intro)}</p>`:""}${opt.top||""}
   <div class="shop"><aside class="filters" id="filters">
     <div><h4>Category</h4>${CATS.map(c=>chk("cats",c,catName(c))).join("")}</div>
     ${brandFilter(base)}
@@ -4335,7 +4373,25 @@ function shopView(title,base,crumb,intro){
 V.shop=()=>shopView(S.filter.q?`Search results`:S.filter.concern?`For ${S.filter.concern.toLowerCase()}`:t("all"));
 V.notfound=()=>`<div class="wrap"><div class="panel" style="margin-top:24px"><h1 style="font-size:26px">Page not found</h1><p class="muted">This address doesn't exist any more. <a class="link" href="#shop">Browse all products</a> or <a class="link" href="#home">go to the home page</a>.</p></div></div>`;
 const CAT_INTRO={"Skincare": "Original Korean, Japanese and global skincare chosen for Bangladesh's climate: cleansers, toners, serums, moisturisers and masks from COSRX, Anua, CeraVe, The Ordinary, Beauty of Joseon and many more. Every product comes from the brand or an authorised importer, and our team helps you build the right routine on WhatsApp. Cash on delivery all over Bangladesh.", "Sunscreen": "Light, non-greasy sunscreens that suit humid Bangladeshi weather: SPF 50+ PA++++ sun creams, sun sticks, sun serums and tinted sunscreens from Korea, Japan and Europe. Wear sunscreen every morning, even indoors, to prevent dark spots and early ageing. 100% original, with cash on delivery all over Bangladesh.", "Makeup": "Original makeup for everyday and party looks: cushions, foundations, concealers, blush, highlighters and lip colours from trusted Korean and global brands. Not sure about your shade? Ask our team on WhatsApp. Cash on delivery anywhere in Bangladesh.", "Hair care": "Shampoos, conditioners, hair masks, hair oils and scalp serums for hair fall, dandruff, frizz and damage. Original products from Korea, the USA and Europe that handle hard water and humidity well. Cash on delivery all over Bangladesh.", "Body care": "Body lotions, body washes, scrubs, deodorants and hand creams that keep skin soft and fresh through hot summers and dry winters. 100% authentic and delivered to your door with cash on delivery.", "Fragrance": "Perfumes and body mists with fresh, long-lasting scents for daily wear and for gifts. Original fragrances, carefully packed and delivered across Bangladesh with cash on delivery.", "Baby care": "Gentle, original baby care for delicate skin: mild washes, lotions and creams from trusted brands. Delivered across Bangladesh with cash on delivery.", "Kits & tools": "Skincare kits, travel sizes and beauty tools that make your routine easier, and make lovely gifts. 100% original, with cash on delivery all over Bangladesh.", "Supplements": "Beauty supplements for skin, hair and nails from trusted international brands. Read the label, and ask your doctor first if you are pregnant or take medicine. Original products with cash on delivery across Bangladesh.", "Combo": "Ready-made skincare combos and routine sets that save money and take the guesswork out of starting a routine. 100% original, with cash on delivery all over Bangladesh."};
-V.cat=a=>{const c=CATS.find(c=>slug(c)===a)||a;const g=CAT_CFG[c]||{};return shopView(catName(c),S.products.filter(p=>p.c===c),"",(g.intro||"").trim()||CAT_INTRO[c]||`Shop original ${catName(c)} in Bangladesh at Own Beauty BD, with cash on delivery all over Bangladesh.`)};
+/* sub-categories (Skincare → Serum, Toner …): rules come from subcats.json, added to the page by index.php */
+const SUBS=(()=>{const o={},w=window.OB_SUB||{};for(const c in w)if(Array.isArray(w[c]))o[c]=w[c].filter(x=>x&&x.s&&x.n&&x.re).map((x,i)=>{let r=null;try{r=new RegExp(x.re,"i")}catch(e){}return {s:x.s,n:x.n,r,pos:+x.pos||100+i}}).filter(x=>x.r);return o})();
+const subsOf=c=>SUBS[c]||[];
+const subsShow=c=>[...subsOf(c)].sort((a,b)=>a.pos-b.pos);
+const subUrl=(c,s)=>"/category/"+slug(c)+(s?"/"+s:"");
+const _subC=new WeakMap();
+function subOf(p){if(p.sub)return String(p.sub);const L=SUBS[p.c];if(!L)return "";const k=p.n+"|"+p.c,c=_subC.get(p);if(c&&c[0]===k)return c[1];
+  let n=String(p.n||"").toLowerCase();const b=String(p.b||"").toLowerCase();if(b&&n.startsWith(b))n=n.slice(b.length);
+  const hit=L.find(x=>x.r.test(n)),v=hit?hit.s:"";_subC.set(p,[k,v]);return v}
+function subFind(a){const [cs,ss]=String(a||"").split("/");const c=CATS.find(c=>slug(c)===cs)||cs;return {c,sub:ss?subsOf(c).find(x=>x.s===ss)||null:null,bad:!!ss&&!subsOf(c).some(x=>x.s===ss)}}
+function subTiles(c,all,cur){const L=subsShow(c);if(!L.length)return "";const vis=all.filter(inShop);
+  const items=L.map(x=>{const ps=vis.filter(p=>subOf(p)===x.s);if(!ps.length)return "";const pic=ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
+    return `<a class="subt${cur&&cur.s===x.s?" on":""}" href="${subUrl(c,x.s)}"${cur&&cur.s===x.s?' aria-current="page"':""}><span class="subt-i">${imgOf0(pic,80)}</span><b>${esc(x.n)}</b><small>${collapse(ps).length} items</small></a>`}).join("");
+  return `<nav class="subtiles" aria-label="${esc(catName(c))} types"><a class="subt all${cur?"":" on"}" href="${subUrl(c)}"><span class="subt-i">${ICONS[c]||IC.grid}</span><b>All ${esc(catName(c))}</b><small>${collapse(vis).length} items</small></a>${items}</nav>`}
+function subIntro(c,x,list){const bc={};list.filter(inShop).forEach(p=>{if(p.b)bc[p.b]=(bc[p.b]||0)+1});const top=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+  return `Shop 100% original ${x.n.toLowerCase()} in Bangladesh at Own Beauty BD${top.length?` from ${top.length>1?top.slice(0,-1).join(", ")+" and "+top[top.length-1]:top[0]}`:""} and more. Every product comes from the brand or an authorised importer, with cash on delivery all over Bangladesh.`}
+V.cat=a=>{const {c,sub}=subFind(a);const g=CAT_CFG[c]||{},all=S.products.filter(p=>p.c===c),tiles=subTiles(c,all,sub);
+  if(sub){const L=all.filter(p=>subOf(p)===sub.s);return shopView(sub.n,L,"",subIntro(c,sub,L),{crumb:`<a href="${subUrl(c)}">${esc(catName(c))}</a> / ${esc(sub.n)}`,top:tiles})}
+  return shopView(catName(c),all,"",(g.intro||"").trim()||CAT_INTRO[c]||`Shop original ${catName(c)} in Bangladesh at Own Beauty BD, with cash on delivery all over Bangladesh.`,{top:tiles})};
 function brandIntro(b,list){const tc={};list.filter(inShop).forEach(p=>{const t=typeOf(p);if(!CATS.includes(t)&&t!==catName(p.c))tc[t]=(tc[t]||0)+1});const pl=w=>{w=w.toLowerCase();return /s$/.test(w)?w:/(sh|ch|x)$/.test(w)?w+"es":w+"s"};const top=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>pl(x[0]));const n=collapse(list.filter(inShop)).length;
   return `Shop 100% original ${b} in Bangladesh at Own Beauty BD: ${n} product${n===1?"":"s"}${top.length?`, including ${top.length>1?top.slice(0,-1).join(", ")+" and "+top[top.length-1]:top[0]}`:""}. Every ${b} product comes from the brand or an authorised importer, with cash on delivery all over Bangladesh.`}
 V.brand=a=>{const b=brands().find(b=>slug(b)===a)||a;const L=S.products.filter(p=>p.b===b);return shopView(b,L,"Brands / "+b,brandIntro(b,L))};
@@ -4409,7 +4465,7 @@ V.product=id=>{
   tabBody.ing=`${keyIngs.length?`<div class="pd-ings">${keyIngs.map(g=>`<span>${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>`:""}<p class="pd-txt">${esc(x.ing||"Full ingredient list printed on the pack.")}</p>`;
   tabBody.desc=`<p class="pd-txt">${esc(x.d||"")}</p><div class="pd-facts"><div><small>Brand</small><b>${esc(x.b)}</b></div><div><small>Category</small><b>${esc(catName(x.c))}</b></div>${x.k?`<div><small>Best for</small><b>${esc(x.k)}</b></div>`:""}<div><small>Pack</small><b>100% authentic, sealed</b></div></div>${full&&full.h?`<div class="pd-long ${S.pdLong?"open":""}"><div class="pd-long-in prose">${safeHtml(full.h)}</div><button type="button" class="pd-more" data-act="pdLong">${S.pdLong?"Show less":"Read full details"} ${IC.chev}</button></div>`:""}`;
   const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");
-  return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / <a href="#cat-${slug(x.c)}">${esc(catName(x.c))}</a> / ${esc(x.n)}</div>
+  return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / <a href="#cat-${slug(x.c)}">${esc(catName(x.c))}</a> / ${(sb=>sb?`<a href="${subUrl(x.c,sb.s)}">${esc(sb.n)}</a> / `:"")(subsOf(x.c).find(q=>q.s===subOf(x)))}${esc(x.n)}</div>
   <div class="pd2">
    <div class="pd-gal"><div class="pd-stage" id="pdStage"><span class="pd-ring" aria-hidden="true"></span>
      ${soldOut(x)?"":off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>

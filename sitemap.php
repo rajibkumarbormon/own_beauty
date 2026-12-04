@@ -9,6 +9,7 @@ $add = function (string $loc, int $ms = 0, string $freq = 'weekly', string $pri 
 $add(SEO_SITE . '/', 0, 'daily', '1.0');
 foreach (['shop' => '0.8', 'offers' => '0.8', 'bestsellers' => '0.7', 'new-arrivals' => '0.7', 'brands' => '0.6', 'blog' => '0.5'] as $p => $pri) $add(SEO_SITE . "/$p", 0, 'daily', $pri);
 foreach (seo_cats() as $c) $add(SEO_SITE . '/category/' . seo_slug($c['id']), 0, 'daily', '0.8');
+foreach (seo_sub_pages() as [$c, $s]) $add(SEO_SITE . '/category/' . seo_slug($c) . '/' . $s, 0, 'daily', '0.7');
 foreach (seo_brands() as $b) $add(SEO_SITE . '/brand/' . seo_slug($b), 0, 'weekly', '0.6');
 foreach (seo_visible() as $id => $p) $add(seo_purl((string)$id), (int)($p['_t'] ?? 0), 'weekly', '0.9', seo_img((string)$id, $p), (string)($p['n'] ?? ''));
 foreach (seo_col('pages') as $id => $pg) if (!empty($pg['title'])) $add(SEO_SITE . '/page/' . rawurlencode((string)$id), (int)($pg['_t'] ?? 0), 'weekly', '0.6');

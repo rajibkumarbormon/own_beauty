@@ -1,0 +1,284 @@
+{
+  "_about": "Sub-categories: each product goes to the first sub-category (in this order) whose words, a regular expression, match its name. \"pos\" is the order shown in menus. A product can also be set by hand with the field \"sub\".",
+  "Skincare": [
+    {
+      "s": "cleansing-oil-balm",
+      "n": "Cleansing Oil & Balm",
+      "re": "cleansing oil|cleansing balm|micellar|cleansing water|makeup remover|remover|cleansing milk|melting balm|cleansing sherbet",
+      "pos": 1
+    },
+    {
+      "s": "face-wash-cleanser",
+      "n": "Face Wash & Cleanser",
+      "re": "cleanser|foam|face ?wash|cleansing|gel wash|\\bwash\\b|\\bsoap\\b",
+      "pos": 2
+    },
+    {
+      "s": "eye-care",
+      "n": "Eye Care",
+      "re": "\\beyes?\\b",
+      "pos": 11
+    },
+    {
+      "s": "lip-care",
+      "n": "Lip Care",
+      "re": "\\blips?\\b|water tint",
+      "pos": 12
+    },
+    {
+      "s": "toner-pad",
+      "n": "Toner Pad",
+      "re": "toner pad|\\bpads?\\b",
+      "pos": 5
+    },
+    {
+      "s": "exfoliator-peel",
+      "n": "Exfoliator & Peel",
+      "re": "exfoliat|peel|scrub|gommage|power liquid|mandelic|lactic acid|glycolic|salicylic acid 2% solution|whitehead|exfoliant|\\bbha\\b|clear liquid",
+      "pos": 3
+    },
+    {
+      "s": "toner",
+      "n": "Toner",
+      "re": "toner|softener|skin water|\\btonic\\b",
+      "pos": 4
+    },
+    {
+      "s": "ampoule",
+      "n": "Ampoule",
+      "re": "ampoule|ampule",
+      "pos": 8
+    },
+    {
+      "s": "serum",
+      "n": "Serum",
+      "re": "serum|booster|\\bshot\\b|\\bdrops?\\b|concentrate|solution|niacinamide|retinol|vitamin ?c|hyaluronic|\\bacid\\b|vita b3|suspension",
+      "pos": 7
+    },
+    {
+      "s": "essence",
+      "n": "Essence",
+      "re": "essence|first treatment|mucin",
+      "pos": 6
+    },
+    {
+      "s": "face-mask",
+      "n": "Face Mask",
+      "re": "mask|masque|nose pack|sheet|\\bpack\\b",
+      "pos": 10
+    },
+    {
+      "s": "acne-spot-care",
+      "n": "Acne & Spot Care",
+      "re": "patch|spot|pimple|blemish|acne treatment|clearing",
+      "pos": 13
+    },
+    {
+      "s": "face-mist",
+      "n": "Face Mist & Spray",
+      "re": "\\bmist\\b|spray",
+      "pos": 14
+    },
+    {
+      "s": "moisturizer",
+      "n": "Moisturizer",
+      "re": "cream|moistur|lotion|\\bgel\\b|emulsion|sleeping|balm|jelly|fluid|\\boil\\b|hydrator|hydra|\\bduo\\b",
+      "pos": 9
+    }
+  ],
+  "Sunscreen": [
+    {
+      "s": "sun-stick",
+      "n": "Sun Stick",
+      "re": "stick"
+    },
+    {
+      "s": "tinted-tone-up",
+      "n": "Tinted & Tone-up",
+      "re": "tone ?-?up|tinted|\\bcolou?r\\b|\\bbeige\\b|\\bpink\\b"
+    },
+    {
+      "s": "sun-serum-essence",
+      "n": "Sun Serum & Essence",
+      "re": "serum|essence|fluid|aqua|\\bgel\\b|water|milk|spray|mist"
+    },
+    {
+      "s": "sun-cream",
+      "n": "Sun Cream",
+      "re": "."
+    }
+  ],
+  "Hair care": [
+    {
+      "s": "shampoo",
+      "n": "Shampoo",
+      "re": "shampoo"
+    },
+    {
+      "s": "conditioner",
+      "n": "Conditioner",
+      "re": "conditioner"
+    },
+    {
+      "s": "hair-color",
+      "n": "Hair Color",
+      "re": "colou?r|\\bdye\\b|hair makeup"
+    },
+    {
+      "s": "hair-mask-treatment",
+      "n": "Hair Mask & Treatment",
+      "re": "mask|masque|treatment|\\bpack\\b|repair|perfector|smoother|vinegar|cream"
+    },
+    {
+      "s": "hair-oil",
+      "n": "Hair Oil",
+      "re": "\\boil\\b"
+    },
+    {
+      "s": "hair-serum",
+      "n": "Hair Serum & Mist",
+      "re": "serum|essence|ampoule|mist"
+    },
+    {
+      "s": "scalp-hair-growth",
+      "n": "Scalp & Hair Growth",
+      "re": "tonic|scalp|growth|enhancer|caffeine|brush|spray"
+    },
+    {
+      "s": "hair-styling",
+      "n": "Hair Styling",
+      "re": "wax|\\bgel\\b|styl|mousse|paste|coat"
+    }
+  ],
+  "Body care": [
+    {
+      "s": "body-scrub-peel",
+      "n": "Body Scrub & Peel",
+      "re": "scrub|polish|peel|exfoliat|\\bpads?\\b"
+    },
+    {
+      "s": "body-wash",
+      "n": "Body Wash & Soap",
+      "re": "wash|shower|cleanser|soap|bath"
+    },
+    {
+      "s": "body-lotion-cream",
+      "n": "Body Lotion & Cream",
+      "re": "lotion|butter|cream|milk|moistur|serum|ointment|healing"
+    },
+    {
+      "s": "body-oil",
+      "n": "Body Oil",
+      "re": "\\boil\\b"
+    },
+    {
+      "s": "deodorant",
+      "n": "Deodorant",
+      "re": "deodorant|roll|antiperspirant"
+    },
+    {
+      "s": "shaving-grooming",
+      "n": "Shaving & Grooming",
+      "re": "razor|shav|trimmer|wax strip"
+    },
+    {
+      "s": "hand-foot-care",
+      "n": "Hand & Foot Care",
+      "re": "\\bhand|\\bfoot|\\bfeet|\\bnail"
+    }
+  ],
+  "Makeup": [
+    {
+      "s": "primer",
+      "n": "Primer & Base",
+      "re": "primer|\\bbase\\b|prep"
+    },
+    {
+      "s": "foundation-cushion",
+      "n": "Foundation & Cushion",
+      "re": "foundation|cushion"
+    },
+    {
+      "s": "bb-cc-cream",
+      "n": "BB & CC Cream",
+      "re": "\\bbb\\b|\\bcc\\b"
+    },
+    {
+      "s": "concealer",
+      "n": "Concealer",
+      "re": "concealer|corrector"
+    },
+    {
+      "s": "powder",
+      "n": "Powder",
+      "re": "powder|compact|blotter"
+    },
+    {
+      "s": "blush-highlighter",
+      "n": "Blush & Highlighter",
+      "re": "blush|highlight|contour|bronzer|cheek"
+    },
+    {
+      "s": "setting-spray",
+      "n": "Setting Spray",
+      "re": "setting|fixer|fixing|\\bfix\\b"
+    },
+    {
+      "s": "lipstick",
+      "n": "Lipstick",
+      "re": "lipstick|lip cream|matte lip|lip colou?r"
+    },
+    {
+      "s": "lip-tint",
+      "n": "Lip Tint",
+      "re": "tint|stain"
+    },
+    {
+      "s": "lip-gloss",
+      "n": "Lip Gloss & Oil",
+      "re": "gloss|lip oil|plump"
+    },
+    {
+      "s": "mascara",
+      "n": "Mascara",
+      "re": "mascara"
+    },
+    {
+      "s": "eyeliner-kajal",
+      "n": "Eyeliner & Kajal",
+      "re": "liner|kajal|kohl"
+    },
+    {
+      "s": "eyebrow",
+      "n": "Eyebrow",
+      "re": "brow"
+    },
+    {
+      "s": "eyeshadow",
+      "n": "Eyeshadow",
+      "re": "shadow|palette"
+    },
+    {
+      "s": "makeup-tools",
+      "n": "Makeup Tools",
+      "re": "brush|sponge|puff|blender|tool"
+    }
+  ],
+  "Fragrance": [
+    {
+      "s": "perfume",
+      "n": "Perfume",
+      "re": "perfume|parfum|eau de|\\bedp\\b|\\bedt\\b|attar"
+    },
+    {
+      "s": "deodorant-spray",
+      "n": "Deodorant",
+      "re": "deodorant|\\bdeo\\b|roll"
+    },
+    {
+      "s": "body-mist",
+      "n": "Body Mist & Splash",
+      "re": "."
+    }
+  ]
+}

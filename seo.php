@@ -111,3 +111,33 @@ function seo_rating(string $id): array {
   foreach (seo_col('reviews') as $d) { $r = $d['items'][$id]['r'] ?? null; if (is_numeric($r) && $r >= 1 && $r <= 5) { $n++; $sum += $r; } }
   return [$n, $n ? round($sum / $n, 1) : 0];
 }
+
+/** Sub-categories from subcats.json: [category id => [[slug, name, regex], …]] */
+function seo_subs(): array {
+  static $S = null; if ($S !== null) return $S;
+  $S = []; $j = json_decode((string)@file_get_contents(__DIR__ . '/subcats.json'), true);
+  if (is_array($j)) foreach ($j as $c => $L) if ($c[0] !== '_' && is_array($L)) foreach ($L as $x)
+    if (is_array($x) && !empty($x['s']) && !empty($x['n']) && isset($x['re']) && @preg_match('/' . str_replace('/', '\\/', $x['re']) . '/i', '') !== false)
+      $S[$c][] = [(string)$x['s'], (string)$x['n'], '/' . str_replace('/', '\\/', $x['re']) . '/i'];
+  return $S;
+}
+/** The sub-category slug of a product (same rule as subOf() in index.html), or '' */
+function seo_sub_of(array $p): string {
+  if (!empty($p['sub'])) return (string)$p['sub'];
+  $L = seo_subs()[$p['c'] ?? ''] ?? []; if (!$L) return '';
+  $n = mb_strtolower((string)($p['n'] ?? '')); $b = mb_strtolower((string)($p['b'] ?? ''));
+  if ($b !== '' && strpos($n, $b) === 0) $n = substr($n, strlen($b));
+  foreach ($L as [$s, , $re]) if (preg_match($re, $n)) return $s;
+  return '';
+}
+/** Sub-categories that have at least one product with a photo: [[category, slug, name, count], …] */
+function seo_sub_pages(): array {
+  static $R = null; if ($R !== null) return $R;
+  $cnt = []; foreach (seo_visible() as $p) { $s = seo_sub_of($p); if ($s !== '') $cnt[($p['c'] ?? '') . '|' . $s] = ($cnt[($p['c'] ?? '') . '|' . $s] ?? 0) + 1; }
+  $pos = []; $j = json_decode((string)@file_get_contents(__DIR__ . '/subcats.json'), true) ?: [];
+  foreach ($j as $c => $L) if (is_array($L)) foreach ($L as $i => $x) if (is_array($x) && isset($x['s'])) $pos["$c|{$x['s']}"] = (int)($x['pos'] ?? 100 + $i);
+  $R = []; foreach (seo_subs() as $c => $L) foreach ($L as [$s, $n]) if (!empty($cnt["$c|$s"])) $R[] = [$c, $s, $n, $cnt["$c|$s"], $pos["$c|$s"] ?? 100];
+  usort($R, fn($a, $b) => [$a[0], $a[4]] <=> [$b[0], $b[4]]);
+  return $R;
+}
+

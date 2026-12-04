@@ -58,8 +58,11 @@ if ($clar) $head .= "<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a
 if ($tt) $head .= "<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var n='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=n;ttq._t=ttq._t||{};ttq._t[e]=+new Date;var s=d.createElement('script');s.async=!0;s.src=n+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(s,a)};ttq.load('$tt');}(window,document,'ttq');</script>\n";
 // tell the page that the server-side Conversions API is on, so it also sends view / cart / checkout steps
 if ($px && $GLOBALS['seo_db']) { $cc = json_decode((string)(ob_meta_get('capi_cfg') ?? ''), true); if (!empty($cc['on']) && !empty($cc['token'])) $head .= "<script>window.OB_CAPI=1</script>\n"; }
+// sub-category rules (subcats.json) for the menu and category pages
+$subs = json_decode((string)@file_get_contents(__DIR__ . '/subcats.json'), true);
+if (is_array($subs)) { unset($subs['_about']); $head .= '<script>window.OB_SUB=' . json_encode($subs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . "</script>\n"; }
 $extra = (string)($t['head'] ?? '');
 if ($extra !== '' && strlen($extra) < 20000) $head .= $extra . "\n";
-if ($head) $html = preg_replace('#</head>#i', $head . '</head>', $html, 1) ?? $html;
+if ($head && ($hp = stripos($html, '</head>')) !== false) $html = substr_replace($html, $head, $hp, 0);   // plain insert: the code may hold \ and $ signs
 if ($gtm) $html = preg_replace('#<body([^>]*)>#i', '<body$1><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' . $gtm . '" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>', $html, 1) ?? $html;
 echo $html;

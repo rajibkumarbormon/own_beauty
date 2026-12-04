@@ -87,9 +87,10 @@ if ($seg === '') {
     $seo['ld'][] = $prod;
     $cr = [['Home', SEO_SITE . '/']];
     foreach (seo_cats() as $c) if ($c['id'] === ($p['c'] ?? null)) $cr[] = [seo_cat_name($c), SEO_SITE . '/category/' . seo_slug($c['id'])];
+    $ps = seo_sub_of($p); if ($ps !== '' && count($cr) > 1) foreach (seo_subs()[$p['c']] ?? [] as $x) if ($x[0] === $ps) $cr[] = [$x[1], $cr[1][1] . '/' . $ps];
     $cr[] = [$n, $canon];
     $seo['ld'][] = $crumbs($cr);
-    $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a>' . (count($cr) > 2 ? ' / <a href="' . seo_e($cr[1][1]) . '">' . seo_e($cr[1][0]) . '</a>' : '') . '</nav><h1>' . seo_e($n) . '</h1>'
+    $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a>' . (count($cr) > 2 ? ' / <a href="' . seo_e($cr[1][1]) . '">' . seo_e($cr[1][0]) . '</a>' : '') . (count($cr) > 3 ? ' / <a href="' . seo_e($cr[2][1]) . '">' . seo_e($cr[2][0]) . '</a>' : '') . '</nav><h1>' . seo_e($n) . '</h1>'
       . '<p><b>৳' . seo_e($price) . '</b>' . ($instock ? ' — In stock' : ' — Out of stock') . ($b !== '' ? ' · Brand: <a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a>' : '') . '</p>'
       . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '')
       . (!empty($full['h']) ? '<section>' . strip_tags((string)$full['h'], '<p><ul><ol><li><strong><b><em><i><br><h3><h4><h5><table><thead><tbody><tr><td><th>') . '</section>' : '');
@@ -101,8 +102,23 @@ if ($seg === '') {
     if ($sameC && count($cr) > 2) $seo['body'] .= '<h2>More ' . seo_e($cr[1][0]) . '</h2>' . $plist($sameC, 8);
   }
 } elseif ($kind === 'category' && $arg !== '') {
+  [$arg, $subArg] = array_pad(explode('/', $arg, 2), 2, '');
   $cat = null; foreach (seo_cats() as $c) if (seo_slug($c['id']) === $arg) $cat = $c;
-  if (!$cat) $seo['status'] = 404;
+  $sub = null; if ($cat && $subArg !== '') foreach (seo_subs()[$cat['id']] ?? [] as $x) if ($x[0] === $subArg) $sub = $x;
+  $subLinks = function (array $cat) {
+    $o = ''; foreach (seo_sub_pages() as [$c, $s, $nm, $k]) if ($c === $cat['id']) $o .= '<li><a href="' . SEO_SITE . '/category/' . seo_slug($c) . '/' . $s . '">' . seo_e($nm) . '</a> (' . $k . ')</li>';
+    return $o ? '<h2>Shop by type</h2><ul>' . $o . '</ul>' : '';
+  };
+  if (!$cat || ($subArg !== '' && !$sub)) $seo['status'] = 404;
+  elseif ($sub) {
+    $cn = seo_cat_name($cat); [$ss, $sn] = $sub;
+    $list = array_filter($vis, fn($p) => ($p['c'] ?? '') === $cat['id'] && seo_sub_of($p) === $ss);
+    $bc = []; foreach ($list as $p) if (!empty($p['b'])) $bc[$p['b']] = ($bc[$p['b']] ?? 0) + 1; arsort($bc); $top = array_slice(array_keys($bc), 0, 3);
+    $seo['title'] = $sn . ' Price in Bangladesh — Original ' . $cn;
+    $seo['desc'] = seo_cut('Shop 100% original ' . strtolower($sn) . ' in Bangladesh at Own Beauty BD' . ($top ? ' from ' . implode(', ', $top) : '') . ' and more. Every product comes from the brand or an authorised importer, with cash on delivery all over Bangladesh.');
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$cn, SEO_SITE . '/category/' . seo_slug($cat['id'])], [$sn, $seo['url']]]);
+    $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a> / <a href="' . SEO_SITE . '/category/' . seo_slug($cat['id']) . '">' . seo_e($cn) . '</a></nav><h1>' . seo_e($sn) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist($list, 100) . $subLinks($cat);
+  }
   else {
     $n = seo_cat_name($cat);
     $seo['title'] = trim((string)($cat['seoTitle'] ?? '')) ?: $n . ' Price in Bangladesh — Original ' . $n;
@@ -110,7 +126,7 @@ if ($seg === '') {
     $seo['desc'] = trim((string)($cat['seoDesc'] ?? '')) ?: seo_cut($intro ?: 'Shop original ' . $n . ' in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.');
     $list = array_filter($vis, fn($p) => ($p['c'] ?? '') === $cat['id']);
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$n, $seo['url']]]);
-    $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($intro ?: $seo['desc']) . '</p>' . $plist($list, 100);
+    $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($intro ?: $seo['desc']) . '</p>' . $subLinks($cat) . $plist($list, 100);
   }
 } elseif ($kind === 'brand' && $arg !== '') {
   $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
@@ -175,5 +191,5 @@ foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . jso
 
 // swap the page's default head tags for these
 $html = preg_replace(['#<title>.*?</title>\s*#s', '#<meta name="description"[^>]*>\s*#', '#<link rel="canonical"[^>]*>\s*#'], '', $html, 1);
-$html = preg_replace('#<meta name="viewport"#', $tags . '<meta name="viewport"', $html, 1) ?? $html;
+if (($vp = strpos($html, '<meta name="viewport"')) !== false) $html = substr_replace($html, $tags, $vp, 0);   // plain insert: text may hold \ and $ signs
 if ($seo['body'] !== '') $html = str_replace('<main id="view" tabindex="-1"></main>', '<main id="view" tabindex="-1"><div class="wrap seo-copy">' . $seo['body'] . '</div></main>', $html);
