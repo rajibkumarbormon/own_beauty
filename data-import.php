@@ -8,6 +8,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 //   data/catalog.json         {"replace":true,"ids":[...]} removes every product that is not listed
 //   data/delete-products.json ids to remove
 //   data/store-settings.json  store settings merged in once
+//   data/track-settings.json  tracking IDs (ga4, pixel, clarity …) set once; other tracking settings are kept
 // Each file is applied once; it is applied again only if the file changes in GitHub.
 // Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
 function ob_import_data(ZipArchive $z): array {
@@ -49,6 +50,14 @@ for ($i = 0; $i < $z->numFiles; $i++) {
       $have = array_map(fn($c) => strtolower((string) ($c['id'] ?? '')), $cats);
       foreach ($want as $c) if (is_array($c) && is_string($c['id'] ?? null) && !in_array(strtolower($c['id']), $have, true)) { $cats[] = ['id' => $c['id'], 'name' => '', 'on' => false]; $have[] = strtolower($c['id']); }
       $home['cats'] = $cats; ob_put('config', 'home', $home); ob_meta_set('imp_cats', $sig); $changed++;
+    }
+  } elseif ($rel === 'data/track-settings.json') {
+    // tracking IDs (GA4, Pixel …): only the keys in the file are set, every other tracking setting stays as it is
+    $raw = $z->getFromIndex($i); $sig = md5($raw);
+    if (ob_meta_get('imp_track') !== $sig && is_array($new = json_decode($raw, true))) {
+      $st = ob_get('config', 'store') ?: []; $tr = is_array($st['track'] ?? null) ? $st['track'] : [];
+      foreach ($new as $k => $val) if (in_array($k, ['gtm', 'ga4', 'gsc', 'pixel', 'fbverify', 'clarity', 'bing', 'tiktok'], true) && is_string($val)) $tr[$k] = trim($val);
+      $st['track'] = $tr; ob_put('config', 'store', $st); ob_meta_set('imp_track', $sig); $changed++;
     }
   } elseif ($rel === 'data/store-settings.json') {
     $raw = $z->getFromIndex($i); $sig = md5($raw);
