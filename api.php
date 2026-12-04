@@ -47,7 +47,10 @@ try {
     if (strpos($url, rtrim(SITE_URL, '/') . '/') !== 0) $url = '';
     $items = array_slice(array_values(array_filter((array)($in['items'] ?? []), 'is_array')), 0, 50);
     $ct = array_map(fn($i) => ['id' => mb_substr((string)($i['id'] ?? ''), 0, 60), 'quantity' => max(1, (int)($i['q'] ?? 1)), 'item_price' => (float)($i['p'] ?? 0)], $items);
-    $user = $me ? ['phone' => $me['phone'] ?? '', 'email' => $me['email'] ?? '', 'name' => $me['name'] ?? '', 'id' => $me['id']] : ['id' => $visitor];
+    $am = is_array($in['am'] ?? null) ? $in['am'] : [];
+    $amv = fn($k, $n) => mb_substr(trim((string)($am[$k] ?? '')), 0, $n);
+    $user = $me ? ['phone' => $me['phone'] ?? '', 'email' => $me['email'] ?? '', 'name' => $me['name'] ?? '', 'id' => $me['id']]
+      : ['phone' => $amv('ph', 20), 'email' => filter_var($amv('em', 120), FILTER_VALIDATE_EMAIL) ?: '', 'name' => $amv('fn', 60), 'city' => $amv('ct', 40)];
     ob_json_then(['ok' => true], fn() => ob_capi($ev, $user, ['currency' => 'BDT', 'value' => round((float)($in['value'] ?? 0), 2), 'content_type' => 'product',
       'content_ids' => array_column($ct, 'id'), 'contents' => $ct, 'num_items' => array_sum(array_column($ct, 'quantity'))], $eid ?: strtolower($ev) . '_' . bin2hex(random_bytes(6)), null, 'website', $url));
   }

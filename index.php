@@ -36,7 +36,24 @@ $head = '';
 foreach ($meta as $n => $c) if ($c) $head .= "<meta name=\"$n\" content=\"$c\">\n";
 if ($gtm) $head .= "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','$gtm');</script>\n";
 if ($ga4) $head .= "<script async src=\"https://www.googletagmanager.com/gtag/js?id=$ga4\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','$ga4',{send_page_view:false});</script>\n";
-if ($px) $head .= "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','$px');</script>\n";
+// Advanced matching: Meta hashes these in the browser before sending; better matching = more sales counted, cheaper ads
+if ($px) {
+  $am = [];
+  if ($GLOBALS['seo_db']) {
+    $am['external_id'] = hash('sha256', strtolower(ob_uid()));
+    if (!empty($_COOKIE['ob_sess']) && ($u = ob_current_user())) {
+      if (!empty($u['email'])) $am['em'] = strtolower(trim($u['email']));
+      if (($ph = ob_norm_phone((string)($u['phone'] ?? ''))) !== '') $am['ph'] = '88' . $ph;
+      $nm = preg_split('/\s+/', trim((string)($u['name'] ?? ''))); if ($nm[0] !== '') { $am['fn'] = mb_strtolower($nm[0]); if (count($nm) > 1) $am['ln'] = mb_strtolower(end($nm)); }
+    }
+  }
+  $head .= '<script>function ob_am(){var a=' . json_encode($am, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ',p;a.country="bd";try{p=JSON.parse(localStorage.getItem("ob_profile")||"null")}catch(e){}'
+    . 'if(p){var d=String(p.phone||"").replace(/\D/g,"");if(/^01[3-9]\d{8}$/.test(d))d="88"+d;if(!a.ph&&/^8801[3-9]\d{8}$/.test(d))a.ph=d;'
+    . 'if(!a.em&&/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.email||""))a.em=String(p.email).trim().toLowerCase();'
+    . 'var n=String(p.name||"").trim().toLowerCase().split(/\s+/);if(!a.fn&&n[0]){a.fn=n[0];if(n.length>1)a.ln=n[n.length-1]}'
+    . 'var c=String(p.district||"").trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g,"");if(c)a.ct=c}return a}</script>' . "\n";
+}
+if ($px) $head .= "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','$px',ob_am());</script>\n";
 if ($clar) $head .= "<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','$clar');</script>\n";
 if ($tt) $head .= "<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var n='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=n;ttq._t=ttq._t||{};ttq._t[e]=+new Date;var s=d.createElement('script');s.async=!0;s.src=n+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(s,a)};ttq.load('$tt');}(window,document,'ttq');</script>\n";
 // tell the page that the server-side Conversions API is on, so it also sends view / cart / checkout steps

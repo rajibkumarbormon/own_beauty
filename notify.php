@@ -121,9 +121,12 @@ function ob_capi(string $event, array $user, array $custom, string $eventId, ?ar
   if (!empty($user['phone']) && ($n = ob_sms_number($user['phone']))) $ud['ph'] = [ob_h($n)];
   if (!empty($user['email'])) $ud['em'] = [ob_h($user['email'])];
   if (!empty($user['name'])) { $parts = preg_split('/\s+/', trim($user['name'])); $ud['fn'] = [ob_h($parts[0])]; if (count($parts) > 1) $ud['ln'] = [ob_h(end($parts))]; }
-  if (!empty($user['city'])) $ud['ct'] = [ob_h(preg_replace('/[^a-z]/i', '', $user['city']))];
+  if (!empty($user['city']) && ($cty = strtolower(preg_replace('/[^a-z]/i', '', explode(' ', trim($user['city']))[0])))) $ud['ct'] = [ob_h($cty)];
   $ud['country'] = [ob_h('bd')];
-  if (!empty($user['id'])) $ud['external_id'] = [ob_h($user['id'])];
+  // external_id: the customer account and this browser's visitor id (the browser Pixel sends the same visitor id, so Meta can join both)
+  $xid = []; if (!empty($user['id'])) $xid[] = ob_h($user['id']);
+  if ($web && preg_match('/^v_[A-Za-z0-9]{22}$/', (string)($_COOKIE['ob_uid'] ?? ''))) $xid[] = ob_h($_COOKIE['ob_uid']);
+  if ($xid) $ud['external_id'] = array_values(array_unique($xid));
   if ($web) foreach (['fbp' => '_fbp', 'fbc' => '_fbc'] as $k => $ck) if (!empty($_COOKIE[$ck])) $ud[$k] = (string)$_COOKIE[$ck];
   $data = ['data' => [[ 'event_name' => $event, 'event_time' => time(), 'event_id' => $eventId, 'action_source' => $source,
     'user_data' => $ud, 'custom_data' => $custom ]]];
