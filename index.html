@@ -5015,7 +5015,7 @@ async function smsSendRun(){const F=S.smsS,R=smsRecipients();S.smsAsk=false;S.sm
   catch(e){toast("Stopped: "+e.message)}S.smsRun=null;S.smsDone={ok,fail};S.sms=null;await loadSms()}
 async function loadTrack(){try{S.trk=await obApi("trackcfg",{})}catch(e){S.trk={err:e.message}}if(route().name==="admin-tracking")refresh()}
 V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<div class="panel"><p class="muted">Loading…</p></div>`)}
-  const T=(S.settings.track||{}),C=S.trk.capi||{},f=(k,l,h,ph)=>`<label class="f">${l} ${h?`<span class="h">${h}</span>`:""}<input class="in" data-trk="${k}" value="${esc(T[k]||"")}" placeholder="${esc(ph||"")}"></label>`;
+  const T=(S.settings.track||{}),C=S.trk.capi||{},f=(k,l,h,ph)=>`<label class="f">${l} ${h?`<span class="h">${h}</span>`:""}<input class="in" data-trk="${k}" name="trk-${k}" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" value="${esc(T[k]||"")}" placeholder="${esc(ph||"")}"></label>`;
   const card=(ic,t,d,body)=>`<div class="panel stack trk"><div class="trk-h"><span class="trk-ic">${ic}</span><div><h3 style="margin:0">${t}</h3><small class="muted">${d}</small></div></div>${body}</div>`;
   return adminShell("tracking",`${S.trk.err?`<p class="aierr">${esc(S.trk.err)}</p>`:""}
    <p class="muted" style="margin:0 0 4px">Paste only the ID from each tool. The shop adds the right code for you and sends page views, product views, add to cart, checkout and purchases automatically.</p>
@@ -5031,7 +5031,11 @@ V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<d
    ${card("T","TikTok","TikTok Pixel for TikTok ads",f("tiktok","TikTok Pixel ID","","CXXXXXXXXXXXXXXXXXXX"))}
    ${card("&lt;/&gt;","Other code","Any other tool's code, added to every page's &lt;head&gt;",`<label class="f">Custom head code <span class="h">only paste code from tools you trust</span><textarea class="in" rows="4" data-trk="head" style="font-family:monospace;font-size:12.5px">${esc(T.head||"")}</textarea></label>`)}
    </div><button class="btn" type="button" data-act="trkSave" style="justify-self:start">Save tracking setup</button>`)};
-async function trkSave(){const tok=$("capiToken")?.value.trim()||"";if(tok&&!/^EAA[A-Za-z0-9]{30,}$/.test(tok)){toast("This is not a Meta access token. A token starts with EAA. Clear the box and paste the token from Events Manager.");return}
+const TRK_RE={gtm:[/^GTM-[A-Z0-9]{4,12}$/,"Google Tag Manager ID (GTM-…)"],ga4:[/^G-[A-Z0-9]{4,15}$/,"Google Analytics 4 ID (G-…)"],pixel:[/^\d{6,20}$/,"Meta Pixel ID (numbers only)"],
+  fbverify:[/^[a-z0-9]{10,60}$/,"Facebook domain verification code (only the content=\"…\" part)"],gsc:[/^[A-Za-z0-9_-]{10,80}$/,"Search Console code (only the content=\"…\" part)"],
+  bing:[/^[A-F0-9]{20,40}$/,"Bing verification code"],clarity:[/^[a-z0-9]{6,20}$/,"Clarity project ID"],tiktok:[/^[A-Z0-9]{10,30}$/,"TikTok Pixel ID"]};
+async function trkSave(){for(const el of document.querySelectorAll("[data-trk]")){const k=el.dataset.trk,v=el.value.trim(),r=TRK_RE[k];if(r&&v&&!r[0].test(v)){el.focus();toast("Check the "+r[1]+": this does not look right"+(v.includes("@")?" (an email address was filled in by the browser, clear it)":"")+".");return}}
+  const tok=$("capiToken")?.value.trim()||"";if(tok&&!/^EAA[A-Za-z0-9]{30,}$/.test(tok)){toast("This is not a Meta access token. A token starts with EAA. Clear the box and paste the token from Events Manager.");return}
   const t={...(S.settings.track||{})};document.querySelectorAll("[data-trk]").forEach(el=>{t[el.dataset.trk]=el.value.trim()});
   try{await db.doc("config/store").set({...S.settings,track:t});S.settings.track=t;
     S.trk=await obApi("trackcfg",{save:1,capi:{on:$("capiOn").checked,pixel:t.pixel||"",token:tok,test:$("capiTest").value,clearToken:$("capiClear")?.checked}});toast("Saved. Reload the shop to see the new tags.");refresh()}catch(e){toast("Couldn't save: "+e.message)}}
