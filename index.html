@@ -4691,7 +4691,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
 /* ---------- admin ---------- */
 const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
- ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Marketing & tracking"]]]];
+ ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
@@ -5027,7 +5027,7 @@ V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<d
    ${card("M","Microsoft","Clarity heatmaps & recordings, Bing Webmaster",`${f("clarity","Microsoft Clarity project ID","from clarity.microsoft.com → Settings","abcd1234ef")}${f("bing","Bing Webmaster verification code","msvalidate.01 content value","")}`)}
    ${card("T","TikTok","TikTok Pixel for TikTok ads",f("tiktok","TikTok Pixel ID","","CXXXXXXXXXXXXXXXXXXX"))}
    ${card("&lt;/&gt;","Other code","Any other tool's code, added to every page's &lt;head&gt;",`<label class="f">Custom head code <span class="h">only paste code from tools you trust</span><textarea class="in" rows="4" data-trk="head" style="font-family:monospace;font-size:12.5px">${esc(T.head||"")}</textarea></label>`)}
-   </div><button class="btn" type="button" data-act="trkSave" style="justify-self:start">Save marketing & tracking</button>`)};
+   </div><button class="btn" type="button" data-act="trkSave" style="justify-self:start">Save tracking setup</button>`)};
 async function trkSave(){const t={...(S.settings.track||{})};document.querySelectorAll("[data-trk]").forEach(el=>{t[el.dataset.trk]=el.value.trim()});
   try{await db.doc("config/store").set({...S.settings,track:t});S.settings.track=t;
     S.trk=await obApi("trackcfg",{save:1,capi:{on:$("capiOn").checked,pixel:t.pixel||"",token:$("capiToken").value,test:$("capiTest").value,clearToken:$("capiClear")?.checked}});toast("Saved. Reload the shop to see the new tags.");refresh()}catch(e){toast("Couldn't save: "+e.message)}}

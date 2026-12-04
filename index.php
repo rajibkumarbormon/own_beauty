@@ -1,5 +1,5 @@
 <?php
-// Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Marketing & tracking.
+// Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Website Tracking Setup.
 $html = (string)@file_get_contents(__DIR__ . '/index.html');
 require __DIR__ . '/seo.php';
 $st = seo_store();
