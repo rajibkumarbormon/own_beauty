@@ -9,6 +9,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 //   data/delete-products.json ids to remove
 //   data/store-settings.json  store settings merged in once
 //   data/track-settings.json  tracking IDs (ga4, pixel, clarity …) set once; other tracking settings are kept
+//   data/home-seo.json        home page Google title and description (seoTitle, seoDesc)
 // Each file is applied once; it is applied again only if the file changes in GitHub.
 // Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
 function ob_import_data(ZipArchive $z): array {
@@ -58,6 +59,14 @@ for ($i = 0; $i < $z->numFiles; $i++) {
       $st = ob_get('config', 'store') ?: []; $tr = is_array($st['track'] ?? null) ? $st['track'] : [];
       foreach ($new as $k => $val) if (in_array($k, ['gtm', 'ga4', 'gsc', 'pixel', 'fbverify', 'clarity', 'bing', 'tiktok'], true) && is_string($val)) $tr[$k] = trim($val);
       $st['track'] = $tr; ob_put('config', 'store', $st); ob_meta_set('imp_track', $sig); $changed++;
+    }
+  } elseif ($rel === 'data/home-seo.json') {
+    // home page Google title and description: only these two settings are set
+    $raw = $z->getFromIndex($i); $sig = md5($raw);
+    if (ob_meta_get('imp_hseo') !== $sig && is_array($new = json_decode($raw, true))) {
+      $st = ob_get('config', 'store') ?: [];
+      foreach (['seoTitle', 'seoDesc'] as $k) if (is_string($new[$k] ?? null) && trim($new[$k]) !== '') $st[$k] = trim($new[$k]);
+      ob_put('config', 'store', $st); ob_meta_set('imp_hseo', $sig); $changed++;
     }
   } elseif ($rel === 'data/store-settings.json') {
     $raw = $z->getFromIndex($i); $sig = md5($raw);

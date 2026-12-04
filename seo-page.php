@@ -11,8 +11,8 @@ $kind = $parts[0] ?? '';
 $arg = $parts[1] ?? '';
 
 $SITE = 'Own Beauty BD';
-$home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty BD — Original Korean Skincare & Makeup Shop in Bangladesh';
-$home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Own Beauty BD — authentic Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.';
+$home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty BD – Original Korean Skincare & Makeup in Bangladesh';
+$home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Shop 100% original Korean & global skincare, makeup and hair care in Bangladesh – COSRX, Anua, CeraVe, medicube & more. Cash on delivery all over BD.';
 $seo = ['title' => '', 'desc' => $home_desc, 'url' => SEO_SITE . ($seg === '' ? '/' : '/' . implode('/', array_map('rawurlencode', explode('/', $seg)))), 'robots' => 'index,follow', 'img' => SEO_SITE . '/logo.png', 'type' => 'website', 'ld' => [], 'body' => '', 'status' => 200];
 $crumbs = function (array $items): array {
   $l = []; foreach ($items as $i => [$name, $url]) $l[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => $url];
