@@ -5034,7 +5034,10 @@ V["admin-tracking"]=()=>{if(!S.trk){loadTrack();return adminShell("tracking",`<d
 const TRK_RE={gtm:[/^GTM-[A-Z0-9]{4,12}$/,"Google Tag Manager ID (GTM-…)"],ga4:[/^G-[A-Z0-9]{4,15}$/,"Google Analytics 4 ID (G-…)"],pixel:[/^\d{6,20}$/,"Meta Pixel ID (numbers only)"],
   fbverify:[/^[a-z0-9]{10,60}$/,"Facebook domain verification code (only the content=\"…\" part)"],gsc:[/^[A-Za-z0-9_-]{10,80}$/,"Search Console code (only the content=\"…\" part)"],
   bing:[/^[A-F0-9]{20,40}$/,"Bing verification code"],clarity:[/^[a-z0-9]{6,20}$/,"Clarity project ID"],tiktok:[/^[A-Z0-9]{10,30}$/,"TikTok Pixel ID"]};
-async function trkSave(){for(const el of document.querySelectorAll("[data-trk]")){const k=el.dataset.trk,v=el.value.trim(),r=TRK_RE[k];if(r&&v&&!r[0].test(v)){el.focus();toast("Check the "+r[1]+": this does not look right"+(v.includes("@")?" (an email address was filled in by the browser, clear it)":"")+".");return}}
+/* people paste the whole tag; keep only the code. An email the browser filled in is removed. */
+function trkClean(k,v){v=String(v||"").trim();const m=v.match(/content\s*=\s*["']?([^"'\s>]+)/i)||v.match(/[?&]id=([A-Za-z0-9-]+)/)||v.match(/["']([A-Za-z0-9_-]{6,})["']\s*\)?\s*;?\s*(?:<\/script>)?\s*$/);if(m)v=m[1];
+  v=v.replace(/^["'\s]+|["'\s;>]+$/g,"");if(v.includes("@"))v="";if(["gtm","ga4","tiktok","bing"].includes(k))v=v.toUpperCase();if(k==="clarity")v=v.toLowerCase();return v}
+async function trkSave(){for(const el of document.querySelectorAll("[data-trk]")){const k=el.dataset.trk;if(TRK_RE[k])el.value=trkClean(k,el.value);const v=el.value.trim(),r=TRK_RE[k];if(r&&v&&!r[0].test(v)){el.focus();toast("Check the "+r[1]+": this does not look right"+(v.includes("@")?" (an email address was filled in by the browser, clear it)":"")+".");return}}
   const tok=$("capiToken")?.value.trim()||"";if(tok&&!/^EAA[A-Za-z0-9]{30,}$/.test(tok)){toast("This is not a Meta access token. A token starts with EAA. Clear the box and paste the token from Events Manager.");return}
   const t={...(S.settings.track||{})};document.querySelectorAll("[data-trk]").forEach(el=>{t[el.dataset.trk]=el.value.trim()});
   try{await db.doc("config/store").set({...S.settings,track:t});S.settings.track=t;
