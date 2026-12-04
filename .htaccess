@@ -21,6 +21,10 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # Search engines: sitemap and robots
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ robots.php [L]
+# Facebook / Instagram catalogue feed, and its JPG photos (made once, then served as files)
+RewriteRule ^catalog\.xml$ catalog.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^feed-img/([a-f0-9]{16})\.jpg$ feedimg.php?h=$1 [L]
 # IndexNow key file (proves to Bing that this site sends the page updates)
 RewriteRule ^([a-f0-9]{32})\.txt$ indexnow.php?k=$1 [L]
 # Shop addresses (/product/name, /category/name, /offers ...) are all served by index.php

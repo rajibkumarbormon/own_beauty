@@ -23,6 +23,19 @@ function page(string $body): void {
 }
 function fail(string $m): void { global $cli; if ($cli) { fwrite(STDERR, "Update failed: $m\n"); exit(1); } page('<p class="err">' . htmlspecialchars($m) . '</p>'); }
 
+// if anything stops the update half way, show what happened instead of a blank "HTTP ERROR 500" page
+register_shutdown_function(function () use ($cli) {
+  $e = error_get_last();
+  if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) return;
+  @ob_meta_set('update_error', json_encode(['t' => date('c'), 'msg' => $e['message'], 'file' => basename($e['file']), 'line' => $e['line']]));
+  if ($cli) return;
+  if (!headers_sent()) http_response_code(200);
+  $slow = stripos($e['message'], 'execution time') !== false || stripos($e['message'], 'memory') !== false;
+  echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:24px;background:#fff;border-radius:16px">'
+    . '<h1 style="color:#A8235A;font-size:22px">Update stopped half way</h1><p>' . ($slow ? 'The hosting stopped it for taking too long. The files are copied; press <b>Update website</b> once more and it will finish the rest.' : 'Press <b>Update website</b> once more. If this shows again, send this message to your developer:')
+    . '</p><pre style="white-space:pre-wrap;background:#FEF3F2;color:#B42318;padding:10px;border-radius:10px">' . htmlspecialchars($e['message'] . ' (' . basename($e['file']) . ':' . $e['line'] . ')') . '</pre><p><a href="./update.php">Try again</a> · <a href="./#admin-dashboard">Back to admin</a></p></div>';
+});
+@ini_set('memory_limit', '512M');
 if (!class_exists('ZipArchive')) fail('This hosting is missing the PHP "zip" extension. Turn it on in cPanel → Select PHP Version → Extensions.');
 $url = 'https://codeload.github.com/' . OB_REPO . '/zip/refs/heads/' . OB_BRANCH;
 $tmp = sys_get_temp_dir() . '/ob_' . bin2hex(random_bytes(6));
@@ -61,9 +74,16 @@ require __DIR__ . '/data-import.php';
 $z->close(); @unlink($zipFile); @rmdir($tmp);
 $dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '';
 // product photos come in packs from this shop's own GitHub repository (photo-packs.json)
-if (is_file(__DIR__ . '/photopack.php')) { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 45); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; }
+if (is_file(__DIR__ . '/photopack.php')) try { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 20); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; } catch (Throwable $e) { $dataMsg .= ' (Product photos were skipped this time.)'; }
 // IndexNow: the first time, send every shop page to Bing; later, product changes are sent when they are saved
-if (is_file(__DIR__ . '/indexnow.php') && !ob_meta_get('indexnow_all')) { require_once __DIR__ . '/indexnow.php'; $in = ob_indexnow_all(); if ($in['ok']) ob_meta_set('indexnow_all', date('c')); }
-ob_meta_set('last_update', date('c'));
-if ($cli) { echo "Updated $n files.$dataMsg\n"; exit(0); }
+ob_meta_set('last_update', date('c')); ob_meta_set('update_error', '');
+// IndexNow: the first time, send every shop page to Bing (tried at most once a day); later, product changes are sent when they are saved.
+// On the website this runs after the "Done" page has been sent, so a slow answer from Bing never holds up the update.
+$indexnow = function () {
+  if (!is_file(__DIR__ . '/indexnow.php') || ob_meta_get('indexnow_all') || (int)ob_meta_get('indexnow_try') > time() - 86400) return;
+  ob_meta_set('indexnow_try', (string)time());
+  try { require_once __DIR__ . '/indexnow.php'; $in = ob_indexnow_all(); if ($in['ok']) ob_meta_set('indexnow_all', date('c')); } catch (Throwable $e) {}
+};
+if ($cli) { $indexnow(); echo "Updated $n files.$dataMsg\n"; exit(0); }
+register_shutdown_function(function () use ($indexnow) { if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request(); elseif (function_exists('litespeed_finish_request')) @litespeed_finish_request(); $indexnow(); });
 page('<p class="ok">Done. ' . $n . ' file(s) were updated.' . htmlspecialchars($dataMsg) . '</p><a class="btn" href="./">Open the shop</a>');

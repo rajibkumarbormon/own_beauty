@@ -3,3 +3,4 @@ uploads/*
 !uploads/.htaccess
 *.zip
 assets/
+feed-img/
