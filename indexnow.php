@@ -41,6 +41,7 @@ function ob_indexnow_all(): array {
   foreach (['shop', 'offers', 'bestsellers', 'new-arrivals', 'brands', 'blog'] as $p) $u[] = SEO_SITE . "/$p";
   foreach (seo_cats() as $c) $u[] = SEO_SITE . '/category/' . seo_slug($c['id']);
   foreach (seo_sub_pages() as [$c, $s]) $u[] = SEO_SITE . '/category/' . seo_slug($c) . '/' . $s;
+  foreach (seo_coll_pages() as [$cs, $ts]) $u[] = SEO_SITE . '/collection/' . $cs . ($ts !== '' ? '/' . $ts : '');
   foreach (seo_brands() as $b) $u[] = SEO_SITE . '/brand/' . seo_slug($b);
   foreach (seo_visible() as $id => $p) $u[] = seo_purl((string)$id);
   foreach (seo_guides() as $id => $t) $u[] = SEO_SITE . '/blog/' . $id;

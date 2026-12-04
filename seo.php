@@ -141,3 +141,25 @@ function seo_sub_pages(): array {
   return $R;
 }
 
+/** Collections by origin from subcats.json (_collections): K-Beauty, Japanese … */
+function seo_colls(): array { static $C = null; if ($C !== null) return $C; $j = json_decode((string)@file_get_contents(__DIR__ . '/subcats.json'), true); $C = [];
+  foreach ((array)($j['_collections'] ?? []) as $x) if (is_array($x) && !empty($x['s']) && !empty($x['n']) && !empty($x['origin'])) $C[(string)$x['s']] = $x; return $C; }
+/** Where a product is made: its own "Made in …", else what most of its brand's products say (same rule as originOf() in index.html) */
+function seo_origin(array $p): string {
+  static $B = null;
+  $o = preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($p['d'] ?? ''), $m) ? trim($m[1]) : '';
+  if ($o !== '') return $o;
+  if ($B === null) { $c = []; foreach (seo_products() as $q) { $b = mb_strtolower((string)($q['b'] ?? '')); if ($b !== '' && preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($q['d'] ?? ''), $mm)) { $k = trim($mm[1]); $c[$b][$k] = ($c[$b][$k] ?? 0) + 1; } }
+    $B = []; foreach ($c as $b => $L) { arsort($L); $B[$b] = (string)array_key_first($L); } }
+  return $B[mb_strtolower((string)($p['b'] ?? ''))] ?? '';
+}
+/** Collection pages with products: [[collection slug, type slug or '', name, count], …] */
+function seo_coll_pages(): array {
+  static $R = null; if ($R !== null) return $R; $R = [];
+  $names = []; foreach (seo_subs() as $c => $L) foreach ($L as [$s, $n]) $names[$s] = $names[$s] ?? $n;
+  foreach (seo_colls() as $cs => $col) { $t = []; $all = 0;
+    foreach (seo_visible() as $p) if (seo_origin($p) === $col['origin']) { $all++; $s = seo_sub_of($p); if ($s !== '') $t[$s] = ($t[$s] ?? 0) + 1; }
+    if (!$all) continue; $R[] = [$cs, '', $col['n'], $all];
+    foreach ($t as $s => $k) $R[] = [$cs, $s, $names[$s] ?? $s, $k]; }
+  return $R;
+}

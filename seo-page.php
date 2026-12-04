@@ -128,6 +128,21 @@ if ($seg === '') {
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$n, $seo['url']]]);
     $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($intro ?: $seo['desc']) . '</p>' . $subLinks($cat) . $plist($list, 100);
   }
+} elseif ($kind === 'collection' && $arg !== '') {
+  [$cs, $ts] = array_pad(explode('/', $arg, 2), 2, '');
+  $col = seo_colls()[$cs] ?? null; $tn = '';
+  if ($col && $ts !== '') foreach (seo_coll_pages() as [$a, $b, $nm]) if ($a === $cs && $b === $ts) $tn = $nm;
+  if (!$col || ($ts !== '' && $tn === '')) $seo['status'] = 404;
+  else {
+    $list = array_filter($vis, fn($p) => seo_origin($p) === $col['origin'] && ($ts === '' || seo_sub_of($p) === $ts));
+    $nm = $ts === '' ? $col['n'] : (($col['short'] ?? $col['n'] . ' ') . $tn);
+    $seo['title'] = $ts === '' ? $col['n'] . ' Products in Bangladesh — 100% Original' : $nm . ' Price in Bangladesh';
+    $seo['desc'] = seo_cut($ts === '' ? ($col['intro'] ?? '') : 'Original ' . $col['n'] . ' ' . strtolower($tn) . ' in Bangladesh at Own Beauty BD. 100% authentic, with cash on delivery all over Bangladesh.');
+    $cr = [['Home', SEO_SITE . '/'], [$col['n'], SEO_SITE . '/collection/' . $cs]]; if ($ts !== '') $cr[] = [$tn, $seo['url']];
+    $seo['ld'][] = $crumbs($cr);
+    $links = ''; foreach (seo_coll_pages() as [$a, $b, $n2, $k]) if ($a === $cs && $b !== '') $links .= '<li><a href="' . SEO_SITE . '/collection/' . $cs . '/' . $b . '">' . seo_e($n2) . '</a> (' . $k . ')</li>';
+    $seo['body'] = '<h1>' . seo_e($nm) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . ($links ? '<h2>Shop by type</h2><ul>' . $links . '</ul>' : '') . $plist($list, 100);
+  }
 } elseif ($kind === 'brand' && $arg !== '') {
   $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
   if ($b === null) $seo['status'] = 404;
@@ -173,7 +188,7 @@ http_response_code($seo['status']);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
 // product, category and brand titles carry only keywords (Google shows the shop name "Own Beauty BD" by itself); other pages end with the shop name
-$full = ($seg === '' || in_array($kind, ['product', 'category', 'brand', 'type'], true) || $seo['status'] === 404) ? $seo['title'] : $seo['title'] . ' | ' . $SITE;
+$full = ($seg === '' || in_array($kind, ['product', 'category', 'collection', 'brand', 'type'], true) || $seo['status'] === 404) ? $seo['title'] : $seo['title'] . ' | ' . $SITE;
 $tags = '<title>' . seo_e($full) . "</title>\n"
   . '<meta name="description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta name="robots" content="' . $seo['robots'] . ($seo['robots'][0] === 'i' ? ',max-image-preview:large,max-snippet:-1' : '') . "\">\n"

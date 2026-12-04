@@ -280,5 +280,21 @@
       "n": "Body Mist & Splash",
       "re": "."
     }
+  ],
+  "_collections": [
+    {
+      "s": "k-beauty",
+      "n": "K-Beauty",
+      "short": "K-",
+      "origin": "South Korea",
+      "intro": "Original Korean skincare and beauty in Bangladesh: cleansers, toners, essences, serums, sunscreens and masks from COSRX, Anua, Beauty of Joseon, SKIN1004, medicube, numbuzin and more. Every product comes from the brand or an authorised importer, with cash on delivery all over Bangladesh."
+    },
+    {
+      "s": "j-beauty",
+      "n": "Japanese Beauty",
+      "short": "Japanese ",
+      "origin": "Japan",
+      "intro": "Original Japanese skincare and sunscreen in Bangladesh: gentle cleansers, lotions and light UV protection loved for humid weather. 100% authentic, with cash on delivery all over Bangladesh."
+    }
   ]
 }
