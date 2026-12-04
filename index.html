@@ -4928,7 +4928,7 @@ const SMS_PROV={bulksmsbd:["BulkSMSBD (bulksmsbd.net)","Needs your API key and a
 async function loadSms(){try{const r=await obApi("smscfg",{});S.sms=r}catch(e){S.sms={err:e.message}}if(route().name==="admin-sms")refresh()}
 V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   if(S.sms.err)return adminShell("sms",`<div class="panel"><p class="aierr">${esc(S.sms.err)}</p><p class="muted">This page works on your own hosting only.</p></div>`);
-  const D=S.smsD||(S.smsD=JSON.parse(JSON.stringify(S.sms.cfg))),log=S.sms.log||[],tab=S.smsTab||"auto";
+  const D=S.smsD||(S.smsD=JSON.parse(JSON.stringify(S.sms.cfg))),log=S.sms.log||[],tab=S.smsTab||"send";
   const on=D.on&&(S.sms.cfg.hasKey||D.provider==="custom"),fails=log.slice(0,50).filter(l=>!l.ok&&!l.skip).length;
   const tb=(k,l)=>`<button type="button" class="smstab ${tab===k?"on":""}" data-smstab="${k}">${l}</button>`;
   const body={auto:smsAutoTab,send:smsSendTab,history:smsHistTab,gateway:smsGatewayTab}[tab]||smsAutoTab;
@@ -4937,7 +4937,7 @@ V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="pa
     <div class="${fails?"warn":""}"><small>Failed (last 50)</small><b class="num">${fails}</b><span><button type="button" class="link" data-smstab="history">See history</button></span></div>
     <div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div></div>
    ${!on?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Customers are not getting automatic SMS</b><p class="muted" style="margin:4px 0 0;font-size:13px">${!D.on?"The master switch is off.":"The API key is missing."} Open Gateway &amp; API, add your SMS company details and turn it on.</p></div><button class="btn" type="button" data-smstab="gateway">Open Gateway &amp; API</button></div>`:""}
-   <div class="smstabs">${tb("auto","Automatic SMS")}${tb("send","Send SMS")}${tb("history",`History (${log.length})`)}${tb("gateway","Gateway &amp; API")}</div>${body(D,log)}`)};
+   <div class="smstabs">${tb("send","Send SMS")}${tb("history",`History (${log.length})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}</div>${body(D,log)}`)};
 const SMS_VARS={order:["name","order","total","due","status","courier","tracking","items","district","hotline","website"],otp:["code"],custom:["name","order","hotline","website"]};
 const SMS_SAMPLE={reviewlink:"ownbeauty.com.bd/account",name:"Rajib",order:"OB-261202-AB12",total:"2,950",due:"2,950",status:"Confirmed",courier:"Pathao",tracking:"PTH123456",items:"3",district:"Dhaka City",hotline:"01934-237130",website:"ownbeauty.com.bd",code:"482913",phone:"01712345678",shop:"Own Beauty BD"};
 const smsFill=(t,v)=>String(t||"").replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
