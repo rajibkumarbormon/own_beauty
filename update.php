@@ -62,6 +62,8 @@ $z->close(); @unlink($zipFile); @rmdir($tmp);
 $dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '';
 // product photos come in packs from this shop's own GitHub repository (photo-packs.json)
 if (is_file(__DIR__ . '/photopack.php')) { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 45); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; }
+// IndexNow: the first time, send every shop page to Bing; later, product changes are sent when they are saved
+if (is_file(__DIR__ . '/indexnow.php') && !ob_meta_get('indexnow_all')) { require_once __DIR__ . '/indexnow.php'; $in = ob_indexnow_all(); if ($in['ok']) ob_meta_set('indexnow_all', date('c')); }
 ob_meta_set('last_update', date('c'));
 if ($cli) { echo "Updated $n files.$dataMsg\n"; exit(0); }
 page('<p class="ok">Done. ' . $n . ' file(s) were updated.' . htmlspecialchars($dataMsg) . '</p><a class="btn" href="./">Open the shop</a>');

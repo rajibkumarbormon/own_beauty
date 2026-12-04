@@ -21,6 +21,8 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # Search engines: sitemap and robots
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ robots.php [L]
+# IndexNow key file (proves to Bing that this site sends the page updates)
+RewriteRule ^([a-f0-9]{32})\.txt$ indexnow.php?k=$1 [L]
 # Shop addresses (/product/name, /category/name, /offers ...) are all served by index.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

@@ -263,7 +263,12 @@ try {
     $mine = in_array($c, OB_SELF_WRITE, true) && $id === $uid;
     if ($c === 'reviews' && !$admin && !$me) ob_json(['error' => 'Please log in to write a review.'], 401);
     if (!$admin && !$mine) ob_json(['error' => 'permission-denied'], 403);
-    if ($a === 'delete') { ob_del($c, $id); ob_json(['ok' => true]); }
+    // a product added, changed or removed by the shop: tell Bing at once (IndexNow)
+    $ping = function (string $id) { require_once __DIR__ . '/indexnow.php'; require_once __DIR__ . '/seo.php'; ob_indexnow([seo_purl($id)]); };
+    if ($a === 'delete') {
+      if ($c === 'products' && $admin) { require_once __DIR__ . '/seo.php'; $gone = seo_purl($id); ob_del($c, $id); ob_json_then(['ok' => true], function () use ($gone) { require_once __DIR__ . '/indexnow.php'; ob_indexnow([$gone]); }); }
+      ob_del($c, $id); ob_json(['ok' => true]);
+    }
     $raw = file_get_contents('php://input', false, null, 0, ($admin ? 4 : 1) * 1024 * 1024 + 1);
     if (strlen($raw) > ($admin ? 4 : 1) * 1024 * 1024) ob_json(['error' => 'too big'], 413);
     $data = json_decode($raw, true);
@@ -272,6 +277,7 @@ try {
     $before = $c === 'orders' ? ob_get($c, $id) : null;
     ob_put($c, $id, $data);
     if ($c === 'orders') ob_json_then(['ok' => true], fn() => ob_after_orders($before, $data, $admin));
+    if ($c === 'products' && $admin) ob_json_then(['ok' => true], fn() => $ping($id));
     ob_json(['ok' => true]);
   }
 
