@@ -90,6 +90,10 @@ function seo_cats(): array {
 }
 function seo_cat_name(array $c): string { return trim((string)($c['name'] ?? '')) !== '' ? trim($c['name']) : $c['id']; }
 function seo_brands(): array { $b = []; foreach (seo_visible() as $p) if (!empty($p['b'])) $b[(string)$p['b']] = 1; $b = array_keys($b); usort($b, 'strcasecmp'); return $b; }
+/** Brands with fewer products than this get noindex and stay out of the sitemap (a page with 1-2 products is thin content) */
+const SEO_MIN_BRAND = 3;
+/** [brand => number of visible products] */
+function seo_brand_counts(): array { $c = []; foreach (seo_visible() as $p) if (!empty($p['b'])) $c[(string)$p['b']] = ($c[(string)$p['b']] ?? 0) + 1; return $c; }
 function seo_guides(): array { $o = []; foreach (seo_guide_list() as $id => $g) $o[$id] = $g['title']; return $o; }
 /** Blog posts written in index.html (GUIDES): id => [title, tag, body paragraphs] */
 function seo_guide_list(): array {

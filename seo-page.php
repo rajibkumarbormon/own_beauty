@@ -181,10 +181,24 @@ if ($seg === '') {
   $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
   if ($b === null) $seo['status'] = 404;
   else {
+    $list = array_filter($vis, fn($p) => ($p['b'] ?? '') === $b);
+    $nb = count($list);
     $seo['title'] = $b . ' Products Price in Bangladesh — 100% Original';
-    $seo['desc'] = seo_cut('Buy 100% original ' . $b . ' products in Bangladesh from Own Beauty BD. Cash on delivery all over Bangladesh.');
+    // intro written from the real catalogue: how many products, which types, price range, a few product names
+    $prices = array_filter(array_map(fn($p) => (float)($p['p'] ?? 0), $list), fn($x) => $x > 0);
+    $cc = []; foreach ($list as $p) if (!empty($p['c'])) $cc[$p['c']] = ($cc[$p['c']] ?? 0) + 1; arsort($cc);
+    $ctxt = []; foreach (array_slice($cc, 0, 3, true) as $c => $k) $ctxt[] = strtolower($c) . ' (' . $k . ')';
+    $names = []; $seenG = [];   // one name per product group, so size variants of the same product are not repeated
+    foreach ($list as $p) { $g = (string)(($p['group'] ?? '') ?: ($p['n'] ?? '')); if (isset($seenG[$g])) continue; $seenG[$g] = 1; $names[] = (string)($p['n'] ?? ''); if (count($names) >= 3) break; }
+    $intro = 'Own Beauty BD has ' . $nb . ' original ' . $b . ' product' . ($nb === 1 ? '' : 's') . ' in our catalogue'
+      . ($prices ? ', priced from ৳' . seo_num(min($prices)) . ' to ৳' . seo_num(max($prices)) : '') . '.'
+      . ($ctxt ? ' Range: ' . implode(', ', $ctxt) . '.' : '')
+      . ($names ? ' Popular picks include ' . implode('; ', array_map('trim', $names)) . '.' : '')
+      . ' Every item comes from the brand or an authorised importer, with cash on delivery all over Bangladesh.';
+    $seo['desc'] = seo_cut('Buy 100% original ' . $b . ' products in Bangladesh from Own Beauty BD' . ($prices ? ' from ৳' . seo_num(min($prices)) : '') . '. ' . $nb . ' product' . ($nb === 1 ? '' : 's') . ', cash on delivery all over Bangladesh.');
+    if ($nb < SEO_MIN_BRAND) $seo['robots'] = 'noindex,follow';
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Brands', SEO_SITE . '/brands'], [$b, $seo['url']]]);
-    $seo['body'] = '<h1>' . seo_e($b) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist(array_filter($vis, fn($p) => ($p['b'] ?? '') === $b), 100);
+    $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a> / <a href="' . SEO_SITE . '/brands">Brands</a></nav><h1>' . seo_e($b) . '</h1><p>' . seo_e($intro) . '</p>' . $plist($list, 100);
   }
 } elseif ($kind === 'page' && $arg !== '') {
   $pg = seo_col('pages')[$arg] ?? null;

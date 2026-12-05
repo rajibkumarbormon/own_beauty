@@ -11,7 +11,8 @@ foreach (['shop' => '0.8', 'offers' => '0.8', 'bestsellers' => '0.7', 'new-arriv
 foreach (seo_cats() as $c) $add(SEO_SITE . '/category/' . seo_slug($c['id']), 0, 'daily', '0.8');
 foreach (seo_sub_pages() as [$c, $s]) $add(SEO_SITE . '/category/' . seo_slug($c) . '/' . $s, 0, 'daily', '0.7');
 foreach (seo_coll_pages() as [$cs, $ts]) $add(SEO_SITE . '/collection/' . $cs . ($ts !== '' ? '/' . $ts : ''), 0, 'daily', $ts === '' ? '0.8' : '0.6');
-foreach (seo_brands() as $b) $add(SEO_SITE . '/brand/' . seo_slug($b), 0, 'weekly', '0.6');
+$bc = seo_brand_counts();
+foreach (seo_brands() as $b) if (($bc[$b] ?? 0) >= SEO_MIN_BRAND) $add(SEO_SITE . '/brand/' . seo_slug($b), 0, 'weekly', '0.6');
 foreach (seo_visible() as $id => $p) $add(seo_purl((string)$id), (int)($p['_t'] ?? 0), 'weekly', '0.9', seo_img((string)$id, $p), (string)($p['n'] ?? ''));
 foreach (seo_col('pages') as $id => $pg) if (!empty($pg['title'])) $add(SEO_SITE . '/page/' . rawurlencode((string)$id), (int)($pg['_t'] ?? 0), 'weekly', '0.6');
 foreach (seo_guides() as $id => $t) $add(SEO_SITE . '/blog/' . $id, 0, 'monthly', '0.5');
