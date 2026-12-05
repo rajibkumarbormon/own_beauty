@@ -4552,7 +4552,7 @@ function subOf(p){if(p.sub)return String(p.sub);const L=SUBS[p.c];if(!L)return "
 /* collections by origin (K-Beauty, Japanese): a product counts by its own "Made in …", else by what most of its brand's products say */
 const COLLS=((window.OB_SUB||{})._collections||[]).filter(x=>x&&x.s&&x.n&&(x.origin||x.match));
 let _org=null,_orgSrc=null;
-const _origin0=p=>{const m=String(p.d||"").match(/Made in ([A-Z][A-Za-z ]+?)\./);return m?m[1].trim():""};
+const _origin0=p=>{if(p.mk)return String(p.mk);const m=String(p.d||"").match(/Made in ([A-Z][A-Za-z ]+?)\./);return m?m[1].trim():""};
 function originOf(p){if(_orgSrc!==S.products){_orgSrc=S.products;const bc={};S.products.forEach(q=>{const o=_origin0(q),b=String(q.b||"").toLowerCase();if(o&&b){bc[b]=bc[b]||{};bc[b][o]=(bc[b][o]||0)+1}});
   _org={};for(const b in bc)_org[b]=Object.entries(bc[b]).sort((x,y)=>y[1]-x[1])[0][0]}
   return _origin0(p)||_org[String(p.b||"").toLowerCase()]||""}

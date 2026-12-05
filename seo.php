@@ -164,9 +164,9 @@ function seo_colls(): array { static $C = null; if ($C !== null) return $C; $j =
 /** Where a product is made: its own "Made in …", else what most of its brand's products say (same rule as originOf() in index.html) */
 function seo_origin(array $p): string {
   static $B = null;
-  $o = preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($p['d'] ?? ''), $m) ? trim($m[1]) : '';
+  $o = trim((string)($p['mk'] ?? '')) ?: (preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($p['d'] ?? ''), $m) ? trim($m[1]) : '');
   if ($o !== '') return $o;
-  if ($B === null) { $c = []; foreach (seo_products() as $q) { $b = mb_strtolower((string)($q['b'] ?? '')); if ($b !== '' && preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($q['d'] ?? ''), $mm)) { $k = trim($mm[1]); $c[$b][$k] = ($c[$b][$k] ?? 0) + 1; } }
+  if ($B === null) { $c = []; foreach (seo_products() as $q) { $b = mb_strtolower((string)($q['b'] ?? '')); if ($b !== '' && (($k = trim((string)($q['mk'] ?? ''))) !== '' || preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($q['d'] ?? ''), $mm))) { if ($k === '') $k = trim($mm[1]); $c[$b][$k] = ($c[$b][$k] ?? 0) + 1; } }
     $B = []; foreach ($c as $b => $L) { arsort($L); $B[$b] = (string)array_key_first($L); } }
   return $B[mb_strtolower((string)($p['b'] ?? ''))] ?? '';
 }

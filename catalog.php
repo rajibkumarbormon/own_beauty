@@ -37,6 +37,18 @@ $variant = function (array $p) use ($COLORS): array {
 
 $cats = []; foreach (seo_cats() as $c) $cats[$c['id']] = seo_cat_name($c);
 $vis = seo_visible(); $info = []; $count = [];
+// A part of the shop as its own feed (all can be combined; several values with commas):
+//   catalog.xml?cat=skincare   ?sub=serum,toner   ?brand=cosrx,anua   ?coll=k-beauty   ?sale=1   ?stock=1   ?min=500&max=2000
+$q = fn($k) => array_values(array_filter(array_map('trim', explode(',', strtolower((string)($_GET[$k] ?? ''))))));
+if ($L = $q('cat')) $vis = array_filter($vis, fn($p) => in_array(seo_slug($p['c'] ?? ''), $L, true));
+if ($L = $q('sub')) $vis = array_filter($vis, fn($p) => in_array(seo_sub_of($p), $L, true));
+if ($L = $q('brand')) $vis = array_filter($vis, fn($p) => in_array(seo_slug($p['b'] ?? ''), $L, true));
+if ($L = $q('coll')) { $CO = seo_colls(); $vis = array_filter($vis, function ($p) use ($L, $CO) { foreach ($L as $c) if (isset($CO[$c]) && seo_in_coll($p, $CO[$c])) return true; return false; }); }
+if (!empty($_GET['sale'])) $vis = array_filter($vis, fn($p) => (float)($p['o'] ?? 0) > (float)($p['p'] ?? 0));
+if (!empty($_GET['stock'])) $vis = array_filter($vis, fn($p) => (int)($p['stock'] ?? 0) > 0);
+if (is_numeric($_GET['min'] ?? '')) $vis = array_filter($vis, fn($p) => (float)($p['p'] ?? 0) >= (float)$_GET['min']);
+if (is_numeric($_GET['max'] ?? '')) $vis = array_filter($vis, fn($p) => (float)($p['p'] ?? 0) <= (float)$_GET['max']);
+$subName = []; foreach (seo_subs() as $c => $L) foreach ($L as [$ss, $sn]) $subName[$c][$ss] = $sn;
 foreach ($vis as $id => $p) { $v = $variant($p); $info[$id] = $v; $count[$v[0]] = ($count[$v[0]] ?? 0) + 1; }
 $full = []; $fd = []; foreach (seo_col('pdesc') as $id => $d) if (is_array($d)) { if (!empty($d['h'])) $full[(string)$id] = (string)$d['h']; if (!empty($d['d'])) $fd[(string)$id] = (string)$d['d']; }
 
@@ -76,6 +88,10 @@ foreach ($vis as $id => $p) {
     . (!empty($p['sku']) ? '<g:mpn>' . $x($p['sku']) . '</g:mpn>' : '<g:identifier_exists>no</g:identifier_exists>')
     . '<g:custom_label_0>' . $x($cat) . '</g:custom_label_0>'
     . ($old > $price ? '<g:custom_label_1>on sale</g:custom_label_1>' : '')
+    // more labels for Product sets in Commerce Manager: sub-category, where it is made, price band
+    . (($sn = $subName[$p['c'] ?? ''][seo_sub_of($p)] ?? '') !== '' ? '<g:custom_label_2>' . $x($sn) . '</g:custom_label_2>' : '')
+    . (($mk = seo_origin($p)) !== '' ? '<g:custom_label_3>' . $x($mk) . '</g:custom_label_3>' : '')
+    . '<g:custom_label_4>' . ($price < 500 ? 'under 500' : ($price < 1000 ? '500-999' : ($price < 2000 ? '1000-1999' : '2000+'))) . '</g:custom_label_4>'
     . "</item>\n";
 }
 echo "</channel></rss>\n";
