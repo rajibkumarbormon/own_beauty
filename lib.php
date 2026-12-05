@@ -29,13 +29,17 @@ function ob_meta_set(string $k, string $v): void {
   $sql = ob_driver() === 'mysql' ? 'INSERT INTO ob_meta (k,v) VALUES (?,?) ON DUPLICATE KEY UPDATE v=VALUES(v)' : 'INSERT INTO ob_meta (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v';
   ob_pdo()->prepare($sql)->execute([$k, $v]);
 }
+/** A saved product, setting, page or review changes what the shop pages show: drop the ready copies of the pages (index.php page cache). */
+function ob_page_stale(string $col = ''): void {
+  if ($col === '' || in_array($col, ['products', 'pdesc', 'config', 'pages', 'reviews'], true)) { $f = __DIR__ . '/cache/pages/.stamp'; if (is_dir(dirname($f))) @touch($f); }
+}
 function ob_now(): int { return (int) round(microtime(true) * 1000); }
 function ob_put(string $col, string $id, array $data): void {
   $sql = ob_driver() === 'mysql'
     ? 'INSERT INTO ob_docs (col,id,data,updated) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data), updated=VALUES(updated)'
     : 'INSERT INTO ob_docs (col,id,data,updated) VALUES (?,?,?,?) ON CONFLICT(col,id) DO UPDATE SET data=excluded.data, updated=excluded.updated';
   ob_pdo()->prepare($sql)->execute([$col, $id, json_encode($data, JSON_UNESCAPED_UNICODE), ob_now()]);
-  ob_meta_set('v_' . $col, (string) ob_now());
+  ob_meta_set('v_' . $col, (string) ob_now()); ob_page_stale($col);
 }
 function ob_get(string $col, string $id): ?array {
   $s = ob_pdo()->prepare('SELECT data FROM ob_docs WHERE col=? AND id=?'); $s->execute([$col, $id]); $r = $s->fetch();
@@ -43,7 +47,7 @@ function ob_get(string $col, string $id): ?array {
 }
 function ob_del(string $col, string $id): void {
   ob_pdo()->prepare('DELETE FROM ob_docs WHERE col=? AND id=?')->execute([$col, $id]);
-  ob_meta_set('v_' . $col, (string) ob_now());
+  ob_meta_set('v_' . $col, (string) ob_now()); ob_page_stale($col);
 }
 
 function ob_session(): void {

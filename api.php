@@ -147,7 +147,7 @@ try {
         if ($tok !== '' && !preg_match('/^EAA[A-Za-z0-9]{30,}$/', $tok)) ob_json(['error' => 'This is not a Meta access token. A token starts with EAA.'], 400);
         if ($tok !== '') $c['token'] = $tok;
         if (!empty($n['clearToken'])) $c['token'] = '';
-        ob_meta_set('capi_cfg', json_encode($c));
+        ob_meta_set('capi_cfg', json_encode($c)); ob_page_stale();
       }
       ob_json(['capi' => ['on' => $c['on'], 'pixel' => $c['pixel'], 'test' => $c['test'], 'hasToken' => $c['token'] !== '', 'tokenHint' => $c['token'] ? str_repeat('•', 6) . substr($c['token'], -4) : ''], 'last' => json_decode((string)ob_meta_get('capi_last'), true)]);
     }

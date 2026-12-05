@@ -1,5 +1,61 @@
 <?php
 // Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Website Tracking Setup.
+
+// ---- Page cache: visitors who are not signed in (and Google) get a ready copy of the page, made at most 10 minutes ago.
+// That skips the database, so the page starts loading in a fraction of the time. A copy is thrown away as soon as a
+// product, description, setting, page or review is saved (lib.php touches cache/pages/.stamp) or the website is updated.
+function ob_pc_file(): string {
+  if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) return '';
+  if (!empty($_COOKIE['ob_sess']) && preg_match('/^[A-Za-z0-9,-]{20,128}$/', (string)$_COOKIE['ob_sess'])) {
+    // a session cookie alone does not mean signed in: look (read only, no database) whether a customer is signed in
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_name('ob_sess'); session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    @session_start(['read_and_close' => true, 'use_strict_mode' => false]);
+    $in = !empty($_SESSION['ob_uid_user']) || !empty($_SESSION['ob_admin']); $_SESSION = [];
+    if ($in) return '';
+  } elseif (!empty($_COOKIE['ob_sess'])) return '';
+  $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+  if ($path === '' || strlen($path) > 300 || preg_match('#^/(admin|order-complete|cart|checkout|account|wishlist|track-order)(/|$)#', $path)) return '';
+  parse_str((string)($_SERVER['QUERY_STRING'] ?? ''), $q);   // ad click tags do not change the page
+  foreach (array_keys($q) as $k) if (preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|ttclid|msclkid|twclid|li_fat_id|_gl|srsltid|mc_[a-z]+|igshid|ref)$/i', (string)$k)) unset($q[$k]);
+  if ($q) return '';
+  return __DIR__ . '/cache/pages/' . md5($path) . '.gz';
+}
+function ob_pc_fresh(string $f): bool {
+  $t = @filemtime($f);
+  if (!$t || $t < time() - 600) return false;
+  foreach (['cache/pages/.stamp', 'index.html', 'index.php', 'seo.php', 'seo-page.php', 'lib.php', 'subcats.json', 'pics.json', 'brands.json', 'products.json'] as $x)
+    if ((int)@filemtime(__DIR__ . '/' . $x) >= $t) return false;
+  return true;
+}
+// the visitor id for Meta advanced matching is per visitor, so the saved copy holds a placeholder (same cookie as ob_uid() in lib.php)
+function ob_pc_xid(string $h): string {
+  if (strpos($h, '__OB_XID__') === false) return $h;
+  $c = (string)($_COOKIE['ob_uid'] ?? '');
+  if (!preg_match('/^v_[A-Za-z0-9]{22}$/', $c)) {
+    $c = 'v_' . substr(strtr(base64_encode(random_bytes(18)), '+/=', 'xyz'), 0, 22);
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    setcookie('ob_uid', $c, ['expires' => time() + 60 * 60 * 24 * 730, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    $_COOKIE['ob_uid'] = $c;
+  }
+  return str_replace('__OB_XID__', hash('sha256', strtolower($c)), $h);
+}
+function ob_pc_save(string $f, string $html): void {
+  $d = dirname($f);
+  if (!is_dir($d) && !@mkdir($d, 0755, true)) return;
+  $top = dirname($d) . '/.htaccess';   // never serve the cache folder directly
+  if (!is_file($top)) @file_put_contents($top, "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+  $z = gzencode($html, 5); if ($z === false) return;
+  $tmp = $f . '.' . getmypid() . '.tmp';
+  if (@file_put_contents($tmp, $z) !== strlen($z) || !@rename($tmp, $f)) { @unlink($tmp); return; }
+  if (mt_rand(1, 200) === 1) foreach ((array)glob($d . '/*.gz') as $o) if (@filemtime($o) < time() - 3600) @unlink($o);   // tidy old copies now and then
+}
+$OBC = ob_pc_file();
+if ($OBC !== '' && ob_pc_fresh($OBC) && ($z = @file_get_contents($OBC)) !== false && ($page = @gzdecode($z)) !== false && $page !== '') {
+  header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache'); header('X-OB-Cache: HIT');
+  echo ob_pc_xid($page);
+  exit;
+}
 $html = (string)@file_get_contents(__DIR__ . '/index.html');
 // The page's big style and app code go in their own files, named by their content, so browsers keep them
 // for a year and only download them again after an update. If the files cannot be written, the page stays as it is.
@@ -40,7 +96,7 @@ if ($ga4) $head .= "<script async src=\"https://www.googletagmanager.com/gtag/js
 if ($px) {
   $am = [];
   if ($GLOBALS['seo_db']) {
-    $am['external_id'] = hash('sha256', strtolower(ob_uid()));
+    $am['external_id'] = $OBC !== '' ? '__OB_XID__' : hash('sha256', strtolower(ob_uid()));
     if (!empty($_COOKIE['ob_sess']) && ($u = ob_current_user())) {
       if (!empty($u['email'])) $am['em'] = strtolower(trim($u['email']));
       if (($ph = ob_norm_phone((string)($u['phone'] ?? ''))) !== '') $am['ph'] = '88' . $ph;
@@ -65,4 +121,5 @@ $extra = (string)($t['head'] ?? '');
 if ($extra !== '' && strlen($extra) < 20000) $head .= $extra . "\n";
 if ($head && ($hp = stripos($html, '</head>')) !== false) $html = substr_replace($html, $head, $hp, 0);   // plain insert: the code may hold \ and $ signs
 if ($gtm) $html = preg_replace('#<body([^>]*)>#i', '<body$1><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' . $gtm . '" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>', $html, 1) ?? $html;
-echo $html;
+if ($OBC !== '' && $GLOBALS['seo_db'] && http_response_code() === 200) { ob_pc_save($OBC, $html); header('X-OB-Cache: MISS'); }
+echo ob_pc_xid($html);

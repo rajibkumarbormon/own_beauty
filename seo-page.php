@@ -9,6 +9,11 @@ if (preg_match('/^index\.(html|php)$/', $seg)) $seg = '';
 $parts = $seg === '' ? [] : explode('/', $seg, 2);
 $kind = $parts[0] ?? '';
 $arg = $parts[1] ?? '';
+// addresses are lower case: /Product/COSRX-Snail… goes to /product/cosrx-snail… (one address per page for Google). Custom pages keep their own spelling.
+if ($seg !== '' && strtolower($seg) !== $seg && strtolower($kind) !== 'page') {
+  $q = (string)($_SERVER['QUERY_STRING'] ?? '');
+  header('Location: /' . implode('/', array_map('rawurlencode', explode('/', strtolower($seg)))) . ($q !== '' ? '?' . $q : ''), true, 301); exit;
+}
 
 $SITE = 'Own Beauty BD';
 // store settings from Admin, with the same fallbacks as DEFAULT_SETTINGS in index.html
@@ -26,6 +31,11 @@ $plist = function (array $list, int $max = 60): string {
   $o = ''; $i = 0;
   foreach ($list as $id => $p) { if ($i++ >= $max) break; $o .= '<li><a href="' . seo_e(seo_purl((string)$id)) . '">' . seo_e($p['n'] ?? '') . '</a> — ৳' . seo_e(seo_num($p['p'] ?? 0)) . '</li>'; }
   return $o ? "<ul>$o</ul>" : '';
+};
+// the products a listing page shows, as structured data (Google reads it as a list of product pages)
+$itemlist = function (array $list, string $name, int $max = 30): array {
+  $l = []; $i = 0; foreach ($list as $id => $p) { if ($i >= $max) break; $l[] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => seo_purl((string)$id), 'name' => (string)($p['n'] ?? '')]; }
+  return ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'numberOfItems' => count($list), 'itemListElement' => $l];
 };
 // Info pages: own description and the same text the shop page shows (index.html PAGES), so search engines get it without running JavaScript
 $fm = fn($v) => '৳' . number_format((float)$v);
@@ -61,12 +71,12 @@ $INFO_BODY = function (string $k) use ($S, $S_addr, $fm): string {
   }
   return '';
 };
-$STATIC = ['shop' => ['Shop all products', 'Shop original Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.'],
-  'offers' => ['Offers & discounts', 'Today\'s beauty deals and discounts at Own Beauty BD — original skincare and makeup at the best price in Bangladesh.'],
-  'brands' => ['All brands', 'All Korean and global beauty brands at Own Beauty BD Bangladesh — 100% original products.'],
-  'bestsellers' => ['Best sellers', 'The most loved skincare and makeup at Own Beauty BD Bangladesh.'],
-  'new-arrivals' => ['New arrivals', 'Newly arrived Korean skincare and makeup at Own Beauty BD Bangladesh.'],
-  'blog' => ['Beauty blog', 'Skincare guides, routines and ingredient tips from Own Beauty BD.'],
+$STATIC = ['shop' => ['Shop all products', 'Shop all original Korean and global skincare, sunscreen, makeup and hair care at Own Beauty BD. Cash on delivery all over Bangladesh.'],
+  'offers' => ['Offers & discounts', 'Today\'s beauty deals at Own Beauty BD: original Korean skincare, sunscreen, makeup and hair care at the best price in Bangladesh, with cash on delivery.'],
+  'brands' => ['All brands', 'All Korean, Japanese and global beauty brands at Own Beauty BD: COSRX, Anua, CeraVe, Skin1004 and more. 100% original, cash on delivery in Bangladesh.'],
+  'bestsellers' => ['Best sellers', 'The most loved skincare, sunscreen and makeup at Own Beauty BD: the products our customers in Bangladesh buy again and again. 100% original, cash on delivery.'],
+  'new-arrivals' => ['New arrivals', 'Newly arrived Korean and global skincare, makeup and hair care at Own Beauty BD. Fresh stock, 100% original, with cash on delivery all over Bangladesh.'],
+  'blog' => ['Beauty blog', 'Skincare guides, routines and ingredient tips from Own Beauty BD: how to build a routine, choose a sunscreen and care for skin in the Bangladesh climate.'],
   'about' => ['About us', ''], 'contact' => ['Contact us', ''], 'faq' => ['Frequently asked questions', ''], 'delivery' => ['Delivery information', ''],
   'returns' => ['Return & refund policy', ''], 'terms' => ['Terms & conditions', ''], 'privacy' => ['Privacy policy', '']];
 $PRIVATE = ['cart' => 'Shopping bag', 'checkout' => 'Checkout', 'account' => 'My account', 'wishlist' => 'Wishlist', 'track-order' => 'Track your order'];
@@ -176,6 +186,7 @@ if ($seg === '') {
     $seo['desc'] = seo_cut('Shop 100% original ' . strtolower($sn) . ' in Bangladesh at Own Beauty BD' . ($top ? ' from ' . implode(', ', $top) : '') . ' and more. Every product comes from the brand or an authorised importer, with cash on delivery all over Bangladesh.');
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$cn, SEO_SITE . '/category/' . seo_slug($cat['id'])], [$sn, $seo['url']]]);
     $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a> / <a href="' . SEO_SITE . '/category/' . seo_slug($cat['id']) . '">' . seo_e($cn) . '</a></nav><h1>' . seo_e($sn) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . $plist($list, 100) . $subLinks($cat);
+    if ($list) $seo['ld'][] = $itemlist($list, $sn);
   }
   else {
     $n = seo_cat_name($cat);
@@ -185,6 +196,7 @@ if ($seg === '') {
     $list = array_filter($vis, fn($p) => ($p['c'] ?? '') === $cat['id']);
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$n, $seo['url']]]);
     $seo['body'] = '<h1>' . seo_e($n) . '</h1><p>' . seo_e($intro ?: $seo['desc']) . '</p>' . $subLinks($cat) . $plist($list, 100);
+    if ($list) $seo['ld'][] = $itemlist($list, $n);
   }
 } elseif ($kind === 'collection' && $arg !== '') {
   [$cs, $ts] = array_pad(explode('/', $arg, 2), 2, '');
@@ -200,6 +212,7 @@ if ($seg === '') {
     $seo['ld'][] = $crumbs($cr);
     $links = ''; foreach (seo_coll_pages() as [$a, $b, $n2, $k]) if ($a === $cs && $b !== '') $links .= '<li><a href="' . SEO_SITE . '/collection/' . $cs . '/' . $b . '">' . seo_e($n2) . '</a> (' . $k . ')</li>';
     $seo['body'] = '<h1>' . seo_e($nm) . '</h1><p>' . seo_e($seo['desc']) . '</p>' . ($links ? '<h2>Shop by type</h2><ul>' . $links . '</ul>' : '') . $plist($list, 100);
+    if ($list) $seo['ld'][] = $itemlist($list, $nm);
   }
 } elseif ($kind === 'brand' && $arg !== '') {
   $b = null; foreach (seo_brands() as $x) if (seo_slug($x) === $arg) $b = $x;
@@ -223,6 +236,7 @@ if ($seg === '') {
     if ($nb < SEO_MIN_BRAND) $seo['robots'] = 'noindex,follow';
     $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Brands', SEO_SITE . '/brands'], [$b, $seo['url']]]);
     $seo['body'] = '<nav><a href="' . SEO_SITE . '/">Home</a> / <a href="' . SEO_SITE . '/brands">Brands</a></nav><h1>' . seo_e($b) . '</h1><p>' . seo_e($intro) . '</p>' . $plist($list, 100);
+    if ($list) $seo['ld'][] = $itemlist($list, $b);
   }
 } elseif ($kind === 'page' && $arg !== '') {
   $pg = seo_col('pages')[$arg] ?? null;
@@ -249,8 +263,30 @@ if ($seg === '') {
 } elseif (isset($STATIC[$seg])) {
   [$seo['title'], $d] = $STATIC[$seg]; if ($d === '') $d = $INFO_DESC[$seg] ?? ''; if ($d !== '') $seo['desc'] = $d;
   $seo['body'] = '<h1>' . seo_e($seo['title']) . '</h1>' . ($seg === 'shop' ? $plist($vis, 200) : $INFO_BODY($seg));
+  // listing pages: the same products the shop page shows there, so search engines can follow them without running JavaScript
+  $H = seo_col('config')['home'] ?? []; $pick = function ($ids) use ($vis) { $o = []; foreach ((array)$ids as $i) if (isset($vis[(string)$i])) $o[(string)$i] = $vis[(string)$i]; return $o; };
+  $list = null;
+  if ($seg === 'offers') {
+    $list = array_filter($vis, fn($p) => (float)($p['o'] ?? 0) > (float)($p['p'] ?? 0) && (float)($p['p'] ?? 0) > 0);
+    uasort($list, fn($a, $b) => ((float)$b['o'] - (float)$b['p']) / (float)$b['o'] <=> ((float)$a['o'] - (float)$a['p']) / (float)$a['o']);
+    $o = ''; $i = 0; foreach ($list as $id => $p) { if ($i++ >= 100) break; $o .= '<li><a href="' . seo_e(seo_purl((string)$id)) . '">' . seo_e($p['n'] ?? '') . '</a> — ৳' . seo_e(seo_num($p['p'])) . ' <s>৳' . seo_e(seo_num($p['o'])) . '</s> (' . round((1 - $p['p'] / $p['o']) * 100) . '% off)</li>'; }
+    $seo['body'] .= '<p>' . count($list) . ' original beauty products are on discount right now at Own Beauty BD. Prices drop on Korean skincare, sunscreen, makeup and hair care from brands we buy directly or through authorised importers. Every order comes with cash on delivery all over Bangladesh.</p>' . ($o ? "<ul>$o</ul>" : '');
+  } elseif ($seg === 'bestsellers') {
+    $list = $pick($H['best']['ids'] ?? []);
+    if (!$list) { $list = $vis; uasort($list, fn($a, $b) => (int)($b['sold'] ?? 0) <=> (int)($a['sold'] ?? 0)); }
+    $seo['body'] .= '<p>These are the products our customers in Bangladesh order most: everyday cleansers, sunscreens, serums and moisturizers that work in our heat and humidity. All are 100% original, with cash on delivery.</p>' . $plist($list, 100);
+  } elseif ($seg === 'new-arrivals') {
+    $list = $pick($H['newArr']['ids'] ?? []);
+    if (!$list) { $list = $vis; uasort($list, fn($a, $b) => (int)($b['_t'] ?? 0) <=> (int)($a['_t'] ?? 0)); $list = array_slice($list, 0, 60, true); }
+    $seo['body'] .= '<p>Newly arrived at Own Beauty BD: the latest Korean and global skincare, makeup and hair care. Every product comes from the brand or an authorised importer.</p>' . $plist($list, 100);
+  } elseif ($seg === 'blog') {
+    $o = ''; foreach (seo_guide_list() as $gid => $G) $o .= '<li><a href="' . SEO_SITE . '/blog/' . seo_e($gid) . '">' . seo_e($G['title']) . '</a>' . (!empty($G['body'][0]) ? ' — ' . seo_e(seo_cut($G['body'][0])) : '') . '</li>';
+    $seo['body'] .= '<p>Simple, honest guides to skincare: how to build a routine, how to choose a sunscreen, which ingredients help acne, dark spots or dry skin, and how to care for your skin in the Bangladesh climate.</p>' . ($o ? "<ul>$o</ul>" : '');
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Blog', $seo['url']]]);
+  } elseif ($seg === 'shop') $list = $vis;
+  if (is_array($list) && $list) { $seo['ld'][] = $itemlist($list, $seo['title']); $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$seo['title'], $seo['url']]]); }
   if (isset($INFO_DESC[$seg])) $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$seo['title'], $seo['url']]]);
-  if ($seg === 'brands') { $o = ''; foreach (seo_brands() as $b) $o .= '<li><a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a></li>'; $seo['body'] .= "<ul>$o</ul>"; }
+  if ($seg === 'brands') { $nbr = count(seo_brands()); $seo['body'] .= '<p>Own Beauty BD carries ' . $nbr . ' Korean, Japanese and global beauty brands. Every product comes from the brand itself or an authorised importer, so what you get is 100% original. Choose a brand to see all its products and prices in Bangladesh.</p>'; $o = ''; foreach (seo_brands() as $b) $o .= '<li><a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a></li>'; $seo['body'] .= "<ul>$o</ul>"; }
 } elseif (isset($PRIVATE[$seg])) {
   $seo['title'] = $PRIVATE[$seg]; $seo['robots'] = 'noindex,follow';
 } elseif ($kind === 'admin' || $kind === 'order-complete') {

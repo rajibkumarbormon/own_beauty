@@ -4,3 +4,4 @@ uploads/*
 *.zip
 assets/
 feed-img/
+cache/

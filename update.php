@@ -84,7 +84,7 @@ $dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added
 // product photos come in packs from this shop's own GitHub repository (photo-packs.json)
 if (is_file(__DIR__ . '/photopack.php')) try { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 20); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; } catch (Throwable $e) { $dataMsg .= ' (Product photos were skipped this time.)'; }
 // IndexNow: the first time, send every shop page to Bing; later, product changes are sent when they are saved
-step('photos checked'); ob_meta_set('last_update', date('c')); ob_meta_set('update_error', '');
+step('photos checked'); ob_meta_set('last_update', date('c')); ob_page_stale(); ob_meta_set('update_error', '');
 // IndexNow: the first time, send every shop page to Bing (tried at most once a day); later, product changes are sent when they are saved.
 // On the website this runs after the "Done" page has been sent, so a slow answer from Bing never holds up the update.
 $indexnow = function () {
