@@ -214,7 +214,10 @@ if ($seg === '') {
 } elseif ($kind === 'blog' && $arg !== '') {
   $G = seo_guide_list()[$arg] ?? null; $g = $G['title'] ?? null;
   if ($g === null) $seo['status'] = 404;
-  else { $seo['title'] = $g; $seo['desc'] = seo_cut($G['body'][0] ?? $g); $seo['type'] = 'article'; $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $g, 'url' => $seo['url'], 'publisher' => ['@type' => 'Organization', 'name' => $SITE, 'logo' => ['@type' => 'ImageObject', 'url' => SEO_SITE . '/logo.png']]];
+  else { $seo['title'] = $g; $seo['desc'] = seo_cut($G['body'][0] ?? $g); $seo['type'] = 'article'; $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => mb_substr($g, 0, 110), 'description' => $seo['desc'], 'url' => $seo['url'], 'mainEntityOfPage' => $seo['url'], 'inLanguage' => 'en',
+      'image' => [SEO_SITE . '/logo.png'], 'author' => ['@type' => 'Organization', 'name' => $SITE, 'url' => SEO_SITE . '/'],
+      'publisher' => ['@type' => 'Organization', 'name' => $SITE, 'logo' => ['@type' => 'ImageObject', 'url' => SEO_SITE . '/logo.png']]];
+    $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], ['Blog', SEO_SITE . '/blog'], [$g, $seo['url']]]);
     $seo['body'] = '<article><h1>' . seo_e($g) . '</h1>' . implode('', array_map(fn($p) => '<p>' . seo_e($p) . '</p>', $G['body'])) . '</article>'; }
 } elseif ($kind === 'type' && $arg !== '') {
   $seo['title'] = ucwords(str_replace('-', ' ', $arg)) . ' Price in Bangladesh';
