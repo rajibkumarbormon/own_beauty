@@ -174,7 +174,7 @@ if ($seg === '') {
   if ($col && $ts !== '') foreach (seo_coll_pages() as [$a, $b, $nm]) if ($a === $cs && $b === $ts) $tn = $nm;
   if (!$col || ($ts !== '' && $tn === '')) $seo['status'] = 404;
   else {
-    $list = array_filter($vis, fn($p) => seo_origin($p) === $col['origin'] && ($ts === '' || seo_sub_of($p) === $ts));
+    $list = array_filter($vis, fn($p) => seo_in_coll($p, $col) && ($ts === '' || seo_sub_of($p) === $ts));
     $nm = $ts === '' ? $col['n'] : (($col['short'] ?? $col['n'] . ' ') . $tn);
     $seo['title'] = $ts === '' ? $col['n'] . ' Products in Bangladesh — 100% Original' : $nm . ' Price in Bangladesh';
     $seo['desc'] = seo_cut($ts === '' ? ($col['intro'] ?? '') : 'Original ' . $col['n'] . ' ' . strtolower($tn) . ' in Bangladesh at Own Beauty BD. 100% authentic, with cash on delivery all over Bangladesh.');

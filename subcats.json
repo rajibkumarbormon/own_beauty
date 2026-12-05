@@ -440,6 +440,28 @@
       "short": "Japanese ",
       "origin": "Japan",
       "intro": "Original Japanese skincare and sunscreen in Bangladesh: gentle cleansers, lotions and light UV protection loved for humid weather. 100% authentic, with cash on delivery all over Bangladesh."
+    },
+    {
+      "s": "try-glow",
+      "n": "Try & Glow",
+      "short": "Mini ",
+      "match": {
+        "cats": [
+          "Skincare",
+          "Sunscreen",
+          "Kits & tools"
+        ],
+        "re": "\\bmini\\b|sachet|trial|travel|sample|discovery|starter kit",
+        "maxSize": 20,
+        "notSubs": [
+          "lip-care",
+          "lip-mask",
+          "eye-care",
+          "eye-serum",
+          "acne-spot-care"
+        ]
+      },
+      "intro": "Try before you buy: mini sizes, sachets and trial kits of popular skincare and sunscreen in Bangladesh. Test a new serum, cream or sunscreen on your skin at a small price before you buy the full size. 100% original, with cash on delivery all over Bangladesh."
     }
   ]
 }

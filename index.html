@@ -3673,7 +3673,7 @@ const cut160=x=>{x=String(x).replace(/\s+/g," ").trim();return x.length>160?x.sl
 function setMeta(r){const st=S.settings||{},site="Own Beauty BD";let t="",d="";
   const md=(n,c)=>{let m=document.querySelector(`meta[name="${n}"]`);if(m)m.setAttribute("content",c)};
   if(r.name==="product"){const x=P(r.arg);if(x){t=x.seoTitle||(x.n+(x.b&&!String(x.n).toLowerCase().includes(String(x.b).toLowerCase())?" — "+x.b:"")+" Price in Bangladesh");d=x.seoDesc||cut160("Buy original "+x.n+" in Bangladesh at ৳"+num(x.p)+" from Own Beauty BD. "+String(x.d||"").replace(/<[^>]*>/g," "))}}
-  else if(r.name==="collection"){const [cs,ss]=String(r.arg||"").split("/"),col=COLLS.find(x=>x.s===cs);if(col){const ty=ss?typesIn(S.products.filter(p=>originOf(p)===col.origin)).find(x=>x.s===ss):null;t=ty?(col.short||col.n+" ")+ty.n+" Price in Bangladesh":col.n+" Products in Bangladesh — 100% Original";d=cut160(col.intro||"")}}
+  else if(r.name==="collection"){const [cs,ss]=String(r.arg||"").split("/"),col=COLLS.find(x=>x.s===cs);if(col){const ty=ss?typesIn(S.products.filter(p=>inColl(p,col))).find(x=>x.s===ss):null;t=ty?(col.short||col.n+" ")+ty.n+" Price in Bangladesh":col.n+" Products in Bangladesh — 100% Original";d=cut160(col.intro||"")}}
   else if(r.name==="cat"&&subFind(r.arg).sub){const {c,sub}=subFind(r.arg);t=sub.n+" Price in Bangladesh — Original "+catName(c);d=cut160(subIntro(c,sub,S.products.filter(p=>p.c===c&&subOf(p)===sub.s)))}
   else if(r.name==="cat"){const c=CATS.find(c=>slug(c)===r.arg);if(c){const g=CAT_CFG[c]||{},n=catName(c);t=g.seoTitle||n+" Price in Bangladesh — Original "+n;d=g.seoDesc||cut160((g.intro||"").trim()||CAT_INTRO[c]||"Shop original "+n+" in Bangladesh at the best price from top Korean and global brands. Cash on delivery all over Bangladesh.")}}
   else if(r.name==="brand"){const b=brands().find(b=>slug(b)===r.arg);if(b){t=b+" Products Price in Bangladesh — 100% Original";d=cut160("Buy 100% original "+b+" products in Bangladesh from Own Beauty BD. Cash on delivery all over Bangladesh.")}}
@@ -4530,12 +4530,15 @@ function subOf(p){if(p.sub)return String(p.sub);const L=SUBS[p.c];if(!L)return "
   let n=String(p.n||"").toLowerCase();const b=String(p.b||"").toLowerCase();if(b&&n.startsWith(b))n=n.slice(b.length);
   const hit=L.find(x=>x.r.test(n)),v=hit?hit.s:"";_subC.set(p,[k,v]);return v}
 /* collections by origin (K-Beauty, Japanese): a product counts by its own "Made in …", else by what most of its brand's products say */
-const COLLS=((window.OB_SUB||{})._collections||[]).filter(x=>x&&x.s&&x.n&&x.origin);
+const COLLS=((window.OB_SUB||{})._collections||[]).filter(x=>x&&x.s&&x.n&&(x.origin||x.match));
 let _org=null,_orgSrc=null;
 const _origin0=p=>{const m=String(p.d||"").match(/Made in ([A-Z][A-Za-z ]+?)\./);return m?m[1].trim():""};
 function originOf(p){if(_orgSrc!==S.products){_orgSrc=S.products;const bc={};S.products.forEach(q=>{const o=_origin0(q),b=String(q.b||"").toLowerCase();if(o&&b){bc[b]=bc[b]||{};bc[b][o]=(bc[b][o]||0)+1}});
   _org={};for(const b in bc)_org[b]=Object.entries(bc[b]).sort((x,y)=>y[1]-x[1])[0][0]}
   return _origin0(p)||_org[String(p.b||"").toLowerCase()]||""}
+/* is a product in a collection: by origin (K-Beauty, Japanese) or by a rule on category, name and size (Try & Glow: minis, sachets, trial kits) */
+function inColl(p,col){if(col.origin)return originOf(p)===col.origin;const m=col.match||{};if(m.cats&&!m.cats.includes(p.c))return false;
+  const n=String(p.n||"").toLowerCase();if(m.re&&new RegExp(m.re).test(n))return true;if(m.notSubs&&m.notSubs.includes(subOf(p)))return false;const z=n.match(/(\d+(?:\.\d+)?)\s*(ml|g)\b/);return !!(m.maxSize&&z&&+z[1]>0&&+z[1]<=m.maxSize)}
 const collUrl=(col,s)=>"/collection/"+col.s+(s?"/"+s:"");
 /* the product types inside any list, in menu order: [{s,n,ps}] */
 function typesIn(list){const m={};list.forEach(p=>{const s=subOf(p);if(s)(m[s]=m[s]||[]).push(p)});const out=[];
@@ -4544,7 +4547,7 @@ function tileRow(all,items,curS){if(!items.length)return "";
   const pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
   return `<nav class="subtiles" aria-label="Types">${all?`<a class="subt all${curS?"":" on"}" href="${all.href}"><span class="subt-i">${all.icon||IC.grid}</span><b>${esc(all.n)}</b><small>${all.k} items</small></a>`:""}${(up=>items.map((x,i)=>`<a class="subt${curS===x.s?" on":""}" href="${x.href}"${curS===x.s?' aria-current="page"':""}${mtStyle(i)}><span class="subt-i">${collage(up(x.ps,3),90)}</span><b>${esc(x.n)}</b><small>${collapse(x.ps).length} items</small></a>`).join(""))(uniqPics())}</nav>`}
 V.collection=a=>{const [cs,ss]=String(a||"").split("/"),col=COLLS.find(x=>x.s===cs);if(!col)return V.notfound();
-  const all=S.products.filter(p=>originOf(p)===col.origin),vis=all.filter(inShop),types=typesIn(vis),cur=ss?types.find(x=>x.s===ss):null;
+  const all=S.products.filter(p=>inColl(p,col)),vis=all.filter(inShop),types=typesIn(vis),cur=ss?types.find(x=>x.s===ss):null;
   const tiles=tileRow({n:"All "+col.n,href:collUrl(col),k:collapse(vis).length,icon:IC.spark},types.map(x=>({...x,href:collUrl(col,x.s)})),cur&&cur.s);
   if(cur){const L=all.filter(p=>subOf(p)===cur.s);return shopView((col.short||col.n+" ")+cur.n,L,"",`Original ${col.n} ${cur.n.toLowerCase()} in Bangladesh at Own Beauty BD. 100% authentic, with cash on delivery all over Bangladesh.`,{crumb:`<a href="${collUrl(col)}">${esc(col.n)}</a> / ${esc(cur.n)}`,top:tiles})}
   return shopView(col.n,all,"",col.intro||"",{top:tiles})};
@@ -4554,13 +4557,13 @@ function menuGroups(sp){const G=[],byCat=c=>sp.filter(p=>p.c===c);
   /* same order as our sister shop's menu: Skin, Hair, Lip care, K-Beauty, Eye care, Body, Face / Eye / Lip makeup, Baby, then the rest */
   const pick=(c,slugs,names)=>{const L=byCat(c),sh=subsShow(c);return (slugs?slugs.map(s=>sh.find(x=>x.s===s)).filter(Boolean):sh).map(x=>({s:x.s,n:(names&&names[x.s])||x.n,href:subUrl(c,x.s),ps:L.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length)};
   const catTile=(c,n)=>{const L=byCat(c);return L.length?[{s:slug(c),n:n||tCase(catName(c)),href:subUrl(c),ps:L}]:[]};
-  const collTile=(cs,n)=>{const col=COLLS.find(x=>x.s===cs);if(!col)return [];const L=sp.filter(p=>originOf(p)===col.origin);return L.length?[{s:"c-"+cs,n:n||col.n,href:collUrl(col),ps:L}]:[]};
+  const collTile=(cs,n)=>{const col=COLLS.find(x=>x.s===cs);if(!col)return [];const L=sp.filter(p=>inColl(p,col));return L.length?[{s:"c-"+cs,n:n||col.n,href:collUrl(col),ps:L}]:[]};
   const add=(n,href,tiles,syn)=>{tiles=tiles.filter(Boolean);const all=[...new Set(tiles.flatMap(x=>x.ps))];if(all.length)G.push({n:tCase(n),href,all,tiles,syn})};   // syn: a group with no single "All" page (it mixes categories or is part of one)
   const first=t=>t[0]?t[0].href:"#shop";
-  add(catName("Skincare"),subUrl("Skincare"),[...pick("Skincare",["face-wash-cleanser","moisturizer"],{"face-wash-cleanser":"Face Wash"}),...catTile("Sunscreen"),...pick("Skincare",["serum","toner","essence","ampoule","face-mask","acne-spot-care","cleansing-oil-balm","toner-pad","exfoliator-peel","face-mist"],{"acne-spot-care":"Special Treatments","cleansing-oil-balm":"Double Cleansing"}),...collTile("j-beauty","Japanese"),...pick("Combo",["skincare-combo"])]);
+  add(catName("Skincare"),subUrl("Skincare"),[...pick("Skincare",["face-wash-cleanser","moisturizer"],{"face-wash-cleanser":"Face Wash"}),...catTile("Sunscreen"),...pick("Skincare",["serum","toner","essence","ampoule","face-mask","acne-spot-care","cleansing-oil-balm","toner-pad","exfoliator-peel","face-mist"],{"acne-spot-care":"Special Treatments","cleansing-oil-balm":"Double Cleansing"}),...collTile("j-beauty","Japanese"),...collTile("try-glow"),...pick("Combo",["skincare-combo"])]);
   {const t=[...pick("Hair care"),...pick("Combo",["hair-combo"])];add("Hair Care",subUrl("Hair care"),t)}
   {const t=[...pick("Skincare",["lip-care","lip-mask"]),...pick("Makeup",["lip-gloss"])];add("Lip Care",first(t),t,true)}
-  COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);const T=typesIn(L);const want=["face-wash-cleanser","serum","moisturizer","ampoule","sun-cream","toner","essence"];
+  COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>inColl(p,col));const T=typesIn(L);const want=["face-wash-cleanser","serum","moisturizer","ampoule","sun-cream","toner","essence"];
     add(col.n,collUrl(col),[...want.map(s=>T.find(x=>x.s===s)).filter(Boolean),...T.filter(x=>!want.includes(x.s))].slice(0,15).map(x=>({...x,n:(col.short||"")+x.n,href:collUrl(col,x.s)})))});
   {const t=pick("Skincare",["eye-care","eye-serum"]);add("Eye Care",first(t),t,true)}
   add(catName("Body care"),subUrl("Body care"),pick("Body care"));
