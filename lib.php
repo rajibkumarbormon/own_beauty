@@ -48,6 +48,7 @@ function ob_get(string $col, string $id): ?array {
 function ob_del(string $col, string $id): void {
   ob_pdo()->prepare('DELETE FROM ob_docs WHERE col=? AND id=?')->execute([$col, $id]);
   ob_meta_set('v_' . $col, (string) ob_now()); ob_page_stale($col);
+  if ($col === 'products' && strlen($id) <= 61) ob_meta_set('gp_' . $id, (string) ob_now());   // deleted on purpose: data-import.php will not add it again
 }
 
 function ob_session(): void {

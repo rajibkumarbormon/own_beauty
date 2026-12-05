@@ -25,6 +25,7 @@ for ($i = 0; $i < $z->numFiles; $i++) {
     if (!is_array($doc) || empty($doc['n'])) continue;
     $force = !empty($doc['forceStock']); unset($doc['forceStock'], $doc['id']);
     $cur = ob_get('products', $m[1]);
+    if ($cur === null && ob_meta_get('gp_' . $m[1]) !== null) { ob_meta_set('imp_p_' . $m[1], $sig); continue; }   // the shop owner deleted it: keep it deleted
     if ($cur !== null) {
       if (!$force && array_key_exists('stock', $cur)) $doc['stock'] = $cur['stock'];
       if (array_key_exists('sold', $cur)) $doc['sold'] = $cur['sold'];

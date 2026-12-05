@@ -2797,9 +2797,11 @@ body.admin-mode{padding-bottom:0;background:#F7F2F4}
  .ptable table,.ptable tbody{display:block}.ptable thead{display:none}
  .ptable tr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"img name name" "img price stock" "img vis edit";gap:4px 12px;align-items:center;margin-bottom:10px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
  .ptable td{display:block;padding:0!important;border:0!important;min-width:0!important}
- .ptable td:nth-child(1){grid-area:img}.ptable td:nth-child(2){grid-area:name;font-size:14px}.ptable td:nth-child(3),.ptable td:nth-child(4){display:none}
- .ptable td:nth-child(5){grid-area:price;font-weight:700}.ptable td:nth-child(5) br{display:none}.ptable td:nth-child(5) s{margin-left:6px;font-weight:400}
- .ptable td:nth-child(6){grid-area:stock;justify-self:end}.ptable td:nth-child(7){grid-area:vis}.ptable td:nth-child(8){grid-area:edit;justify-self:end}
+ .ptable tr{position:relative}.ptable td.psel-c{position:absolute;top:4px;left:4px;z-index:1}.ptable td.psel-c .psel{width:28px;height:28px;border-radius:8px;background:var(--surface)}
+ .ptable tr.psel-on{box-shadow:inset 0 0 0 2px #E5436A;background:#FFF3F6}.ptable tr.psel-on td{background:none}:root[data-theme="dark"] .ptable tr.psel-on{background:#3A2230}
+ .ptable td:nth-child(2){grid-area:img}.ptable td:nth-child(3){grid-area:name;font-size:14px}.ptable td:nth-child(4),.ptable td:nth-child(5){display:none}
+ .ptable td:nth-child(6){grid-area:price;font-weight:700}.ptable td:nth-child(6) br{display:none}.ptable td:nth-child(6) s{margin-left:6px;font-weight:400}
+ .ptable td:nth-child(7){grid-area:stock;justify-self:end}.ptable td:nth-child(8){grid-area:vis}.ptable td:nth-child(9){grid-area:edit;justify-self:end}
  .ptable td[colspan]{grid-column:1/-1}
 }
 #drawer{z-index:95}.scrim{z-index:94}#drawer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -3362,6 +3364,17 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
  .pd-txt{font-size:14.5px}.pd-facts{gap:8px}.pd-facts div{padding:10px 12px}
  .pd-ings span{font-size:12px;padding:6px 11px}}
 @media (max-width:360px){.pd-tabbar svg{display:none}.pd-tabbar button{font-size:12px}}
+
+/* ===== admin products: tick to delete several ===== */
+.ptable .psel-c{width:34px;padding-right:0}.psel{display:grid;place-items:center;width:30px;height:30px;cursor:pointer}
+.psel input{width:18px;height:18px;margin:0;accent-color:#E5436A;cursor:pointer}
+@media (min-width:901px){.ptable tr.psel-on td{background:#FFF3F6}:root[data-theme="dark"] .ptable tr.psel-on td{background:#3A2230}}
+.pbulk{position:sticky;top:8px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:8px 0 12px;padding:10px 14px;border-radius:14px;background:#FFF0F4;border:1px solid #F6C9D6;box-shadow:0 6px 18px rgba(168,35,90,.10)}
+.pbulk>div:first-child{display:flex;flex-direction:column;gap:2px}.pbulk .link{background:none;border:0;padding:0;color:#A8235A;font-weight:600;cursor:pointer;text-decoration:underline}
+.pbulk-del{margin-left:auto;background:#C0392B;border-color:#C0392B}.pbulk-del svg{width:14px;height:14px;margin-right:4px}
+.pbulk .row{margin-left:auto;gap:8px}
+:root[data-theme="dark"] .pbulk{background:#2E1C27;border-color:#5A2D44}
+@media (max-width:680px){.pbulk{top:4px;padding:10px 12px}.pbulk-del,.pbulk .row{margin-left:0;width:100%}.pbulk-del{justify-content:center}}
 </style>
 
 </head>
@@ -5578,6 +5591,11 @@ V["admin-products"]=()=>{
   const sorts={name:(a,b)=>a.n.localeCompare(b.n),pricea:(a,b)=>a.p-b.p,priced:(a,b)=>b.p-a.p,stock:(a,b)=>num(a.stock)-num(b.stock),brand:(a,b)=>a.b.localeCompare(b.b)||a.n.localeCompare(b.n)};
   list.sort(sorts[A.sort]||sorts.brand);
   const per=25,pages=Math.max(1,Math.ceil(list.length/per));if(A.page>pages)A.page=1;const pg=list.slice((A.page-1)*per,A.page*per);
+  /* tick products to delete several at once */
+  const SEL=S.psel||(S.psel=new Set());[...SEL].forEach(id=>{if(!P(id))SEL.delete(id)});S._admList=list.map(p=>p.id);S._admPage=pg.map(p=>p.id);
+  const pageAll=pg.length&&pg.every(p=>SEL.has(p.id)),PD=S.pdel;
+  const bulk=SEL.size?`<div class="pbulk" role="region" aria-label="Selected products">${PD&&PD.busy?`<b>Deleting… ${PD.done} of ${PD.total}</b>`:PD&&PD.ask?`<div><b>Delete ${SEL.size} product${SEL.size>1?"s":""} for ever?</b><small class="muted">This cannot be undone. Past orders keep their item names.</small></div><div class="row"><button class="btn sm" type="button" data-act="pselDelYes" style="background:#C0392B;border-color:#C0392B">Yes, delete ${SEL.size}</button><button class="btn ghost sm" type="button" data-act="pselDelNo">Cancel</button></div>`
+   :`<b>${SEL.size} selected</b>${SEL.size<list.length?`<button class="link" type="button" data-act="pselAll">Select all ${list.length} in this list</button>`:""}<button class="link" type="button" data-act="pselClear">Clear</button><button class="btn sm pbulk-del" type="button" data-act="pselDelAsk">${IC.trash||""}Delete ${SEL.size}</button>`}</div>`:"";
   const chip=(k,label,n)=>`<button type="button" class="chip ${A.view===k?"on":""}" data-admview="${k}"><b>${n}</b>${label}</button>`;
   const allBrands=[...new Set(all.map(p=>p.b))].sort((a,b)=>a.localeCompare(b));
   return adminShell("products",`${form}
@@ -5589,12 +5607,12 @@ V["admin-products"]=()=>{
     <select class="in" data-adm="sort" aria-label="Sort"><option value="brand" ${A.sort==="brand"?"selected":""}>Sort: brand</option><option value="name" ${A.sort==="name"?"selected":""}>Sort: name</option><option value="pricea" ${A.sort==="pricea"?"selected":""}>Price: low–high</option><option value="priced" ${A.sort==="priced"?"selected":""}>Price: high–low</option><option value="stock" ${A.sort==="stock"?"selected":""}>Stock: lowest first</option></select></div>
    <p class="muted" style="font-size:14px">${list.length} products · page ${A.page} of ${pages}${A.view==="nopic"?" · These are hidden from the shop until you add a photo (Edit → Product photo).":""}</p>
    ${A.view==="nopic"&&noPic.length?`<div class="panel nopic-del">${S.npDel?.busy?`<b>Deleting… ${S.npDel.done} of ${S.npDel.total}</b>`:S.npDel?.ask?`<div><b>Delete all ${noPic.length} products without a photo for ever?</b><p class="muted" style="margin:4px 0 0;font-size:13px">This cannot be undone. Past orders keep their item names.</p></div><div class="row"><button class="btn" type="button" data-act="npDelYes" style="background:#C0392B;border-color:#C0392B">Yes, delete ${noPic.length} products</button><button class="btn ghost" type="button" data-act="npDelNo">Cancel</button></div>`:`<div><b>${noPic.length} products have no photo</b><p class="muted" style="margin:4px 0 0;font-size:13px">They are hidden from customers. Delete them all at once if you don't need them.</p></div><button class="btn ghost" type="button" data-act="npDelAsk" style="color:#C0392B;border-color:#C0392B">Delete all ${noPic.length} permanently</button>`}</div>`:""}
-   <div class="tablewrap ptable"><table><thead><tr><th></th><th>Product</th><th>Type</th><th>Category</th><th>Price</th><th>Stock</th><th>Shop</th><th></th></tr></thead><tbody>
-   ${pg.map(p=>`<tr><td><div style="width:48px;height:48px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#fff;border:1px solid var(--line)">${imgOf(p,26)}</div></td>
+   ${bulk}<div class="tablewrap ptable"><table><thead><tr><th class="psel-c"><label class="psel"><input type="checkbox" data-pselpage ${pageAll?"checked":""} aria-label="Select all on this page"></label></th><th></th><th>Product</th><th>Type</th><th>Category</th><th>Price</th><th>Stock</th><th>Shop</th><th></th></tr></thead><tbody>
+   ${pg.map(p=>`<tr class="${SEL.has(p.id)?"psel-on":""}"><td class="psel-c"><label class="psel"><input type="checkbox" data-psel="${esc(p.id)}" ${SEL.has(p.id)?"checked":""} aria-label="Select ${esc(p.n)}"></label></td><td><div style="width:48px;height:48px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#fff;border:1px solid var(--line)">${imgOf(p,26)}</div></td>
     <td style="min-width:220px"><b>${esc(p.n)}</b><br><small class="muted">${esc(p.b)}${p.flash?" · Flash sale":""}${p.tag?" · "+esc(p.tag):""}</small></td><td>${esc(typeOf(p))}</td><td>${esc(p.c)}</td>
     <td class="n">${fmt(p.p)}${p.o>p.p?`<br><s class="muted">${fmt(p.o)}</s>`:""}</td><td class="n"><span class="stock ${num(p.stock)<=0?"out":num(p.stock)<=10?"low":"in"}">${num(p.stock)}</span></td>
     <td>${hasPic(p)?`<span class="vis y">Visible</span>`:`<span class="vis n">No photo</span>`}</td>
-    <td><button class="btn ghost sm" type="button" data-editp="${esc(p.id)}">Edit</button></td></tr>`).join("")||`<tr><td colspan="8" class="muted">No products match.</td></tr>`}</tbody></table></div>
+    <td><button class="btn ghost sm" type="button" data-editp="${esc(p.id)}">Edit</button></td></tr>`).join("")||`<tr><td colspan="9" class="muted">No products match.</td></tr>`}</tbody></table></div>
    ${pagerHtml(A.page,pages,"data-admpage")}`);
 };
 function productForm(p){
@@ -5802,6 +5820,13 @@ document.addEventListener("click",async e=>{
   else if(d.nai!==undefined){S.naI=+d.nai;S.naHold=Date.now();updateNa()}
   else if(d.wrev!==undefined){writeReview(d.wrev||"")}
   else if(d.rw){const tr=$(d.trk||"rwTrack");if(tr){S.rwHold=Date.now();rwStep(tr,+d.rw)}}
+  else if(d.act==="pselAll"){(S._admList||[]).forEach(id=>S.psel.add(id));refresh()}
+  else if(d.act==="pselClear"){S.psel.clear();S.pdel=null;refresh()}
+  else if(d.act==="pselDelAsk"){S.pdel={ask:true};refresh()}
+  else if(d.act==="pselDelNo"){S.pdel=null;refresh()}
+  else if(d.act==="pselDelYes"){const ids=[...S.psel];S.pdel={busy:true,done:0,total:ids.length};refresh();let fail=0;
+    for(const id of ids){try{await db.doc("products/"+id).delete();S.psel.delete(id)}catch(e){fail++}S.pdel.done++;if(S.pdel.done%10===0)refresh()}
+    S.pdel=null;toast(fail?`Deleted ${ids.length-fail}, ${fail} failed`:`Deleted ${ids.length} product${ids.length>1?"s":""}`);setTimeout(refresh,300)}
   else if(d.act==="npDelAsk"){S.npDel={ask:true};refresh()}
   else if(d.act==="npDelNo"){S.npDel=null;refresh()}
   else if(d.act==="npDelYes"){const ids=S.products.filter(p=>!hasPic(p)).map(p=>p.id);S.npDel={busy:true,done:0,total:ids.length};refresh();let fail=0;
@@ -5928,6 +5953,8 @@ document.addEventListener("change",async e=>{
   else if(d.fnum){S.filter[d.fnum]=el.value;S.filter.page=1;refresh()}
   else if(d.fbool){S.filter[d.fbool]=el.checked;refresh()}
   else if(d.adm){S.adm[d.adm]=el.value;S.adm.page=1;refresh()}
+  else if(d.psel!==undefined){const L=S.psel||(S.psel=new Set());el.checked?L.add(d.psel):L.delete(d.psel);S.pdel=null;refresh()}
+  else if(d.pselpage!==undefined){const L=S.psel||(S.psel=new Set());(S._admPage||[]).forEach(id=>el.checked?L.add(id):L.delete(id));S.pdel=null;refresh()}
   else if(d.imp){setPath(S.imp,d.imp,el.type==="checkbox"?el.checked:el.value);if(el.type==="checkbox")refresh()}
   else if(d.hd){setPath(hd(),d.hd,el.type==="checkbox"?el.checked:el.value);if(el.type==="checkbox"||el.tagName==="SELECT")refresh()}
   else if(d.pd&&S.pd){S.pd[d.pd]=el.type==="checkbox"?el.checked:el.value}
