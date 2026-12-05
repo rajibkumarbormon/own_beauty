@@ -14,14 +14,26 @@
       "pos": 2
     },
     {
+      "s": "eye-serum",
+      "n": "Eye Serum",
+      "re": "\\beyes?\\b.*(serum|essence|ampoule|roller|stick)|roller.*\\beyes?\\b",
+      "pos": 15
+    },
+    {
       "s": "eye-care",
-      "n": "Eye Care",
+      "n": "Eye Cream & Care",
       "re": "\\beyes?\\b",
       "pos": 11
     },
     {
+      "s": "lip-mask",
+      "n": "Lip Mask & Scrub",
+      "re": "\\blips?\\b.*(mask|scrub|patch|peel)|(sleeping|overnight) mask.*\\blips?\\b",
+      "pos": 16
+    },
+    {
       "s": "lip-care",
-      "n": "Lip Care",
+      "n": "Lip Balm & Care",
       "re": "\\blips?\\b|water tint",
       "pos": 12
     },

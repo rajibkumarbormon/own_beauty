@@ -4551,18 +4551,24 @@ V.collection=a=>{const [cs,ss]=String(a||"").split("/"),col=COLLS.find(x=>x.s===
 /* the Categories menu: main groups on the left, their types as round picture tiles on the right */
 const tCase=n=>String(n).replace(/^Skincare$/i,"Skin Care").replace(/(^|[\s&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 function menuGroups(sp){const G=[],byCat=c=>sp.filter(p=>p.c===c);
-  const tilesFor=(c,list)=>subsShow(c).map(x=>({s:x.s,n:x.n,href:subUrl(c,x.s),ps:list.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length);
-  const pick=(c,slugs)=>{const L=byCat(c);return subsShow(c).filter(x=>slugs.includes(x.s)).map(x=>({s:x.s,n:x.n,href:subUrl(c,x.s),ps:L.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length)};
-  const add=(n,href,all,tiles,syn)=>{if(all.length)G.push({n:tCase(n),href,all,tiles,syn})};   // syn: a group that mixes Skincare and Makeup, so it has no single "All" page
-  const cat=c=>{const L=byCat(c);let t=tilesFor(c,L);if(c==="Skincare"&&byCat("Sunscreen").length)t=[...t.slice(0,6),{s:"sunscreen",n:"Sunscreen",href:subUrl("Sunscreen"),ps:byCat("Sunscreen")},...t.slice(6)];
-    if(!t.length)t=[{s:"all",n:"All "+tCase(catName(c)),href:subUrl(c),ps:L}];add(catName(c),subUrl(c),L,t)};
-  ["Skincare","Sunscreen"].forEach(c=>CATS.includes(c)&&cat(c));
-  COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).slice(0,16).map(x=>({...x,href:collUrl(col,x.s)})))});
-  ["Makeup","Hair care","Body care"].forEach(c=>CATS.includes(c)&&cat(c));
-  {const t=[...pick("Skincare",["lip-care"]).map(x=>({...x,n:"Lip Balm & Treatment"})),...pick("Makeup",["lipstick","lip-tint","lip-gloss"])];add("Lip Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t,true)}
-  {const t=[...pick("Skincare",["eye-care"]).map(x=>({...x,n:"Eye Cream & Patch"})),...pick("Makeup",["mascara","eyeliner-kajal","eyebrow","eyeshadow"])];add("Eye Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t,true)}
-  COLLS.filter(x=>x.s!=="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).map(x=>({...x,href:collUrl(col,x.s)})))});
-  CATS.filter(c=>!["Skincare","Sunscreen","Makeup","Hair care","Body care"].includes(c)).forEach(cat);
+  /* same order as our sister shop's menu: Skin, Hair, Lip care, K-Beauty, Eye care, Body, Face / Eye / Lip makeup, Baby, then the rest */
+  const pick=(c,slugs,names)=>{const L=byCat(c),sh=subsShow(c);return (slugs?slugs.map(s=>sh.find(x=>x.s===s)).filter(Boolean):sh).map(x=>({s:x.s,n:(names&&names[x.s])||x.n,href:subUrl(c,x.s),ps:L.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length)};
+  const catTile=(c,n)=>{const L=byCat(c);return L.length?[{s:slug(c),n:n||tCase(catName(c)),href:subUrl(c),ps:L}]:[]};
+  const collTile=(cs,n)=>{const col=COLLS.find(x=>x.s===cs);if(!col)return [];const L=sp.filter(p=>originOf(p)===col.origin);return L.length?[{s:"c-"+cs,n:n||col.n,href:collUrl(col),ps:L}]:[]};
+  const add=(n,href,tiles,syn)=>{tiles=tiles.filter(Boolean);const all=[...new Set(tiles.flatMap(x=>x.ps))];if(all.length)G.push({n:tCase(n),href,all,tiles,syn})};   // syn: a group with no single "All" page (it mixes categories or is part of one)
+  const first=t=>t[0]?t[0].href:"#shop";
+  add(catName("Skincare"),subUrl("Skincare"),[...pick("Skincare",["face-wash-cleanser","moisturizer"],{"face-wash-cleanser":"Face Wash"}),...catTile("Sunscreen"),...pick("Skincare",["serum","toner","essence","ampoule","face-mask","acne-spot-care","cleansing-oil-balm","toner-pad","exfoliator-peel","face-mist"],{"acne-spot-care":"Special Treatments","cleansing-oil-balm":"Double Cleansing"}),...collTile("j-beauty","Japanese"),...pick("Combo",["skincare-combo"])]);
+  {const t=[...pick("Hair care"),...pick("Combo",["hair-combo"])];add("Hair Care",subUrl("Hair care"),t)}
+  {const t=[...pick("Skincare",["lip-care","lip-mask"]),...pick("Makeup",["lip-gloss"])];add("Lip Care",first(t),t,true)}
+  COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);const T=typesIn(L);const want=["face-wash-cleanser","serum","moisturizer","ampoule","sun-cream","toner","essence"];
+    add(col.n,collUrl(col),[...want.map(s=>T.find(x=>x.s===s)).filter(Boolean),...T.filter(x=>!want.includes(x.s))].slice(0,15).map(x=>({...x,n:(col.short||"")+x.n,href:collUrl(col,x.s)})))});
+  {const t=pick("Skincare",["eye-care","eye-serum"]);add("Eye Care",first(t),t,true)}
+  add(catName("Body care"),subUrl("Body care"),pick("Body care"));
+  {const t=pick("Makeup",["primer","foundation-cushion","bb-cc-cream","concealer","powder","blush-highlighter","setting-spray","makeup-tools"]);add("Face Makeup",first(t),t,true)}
+  {const t=pick("Makeup",["mascara","eyeliner-kajal","eyebrow","eyeshadow"]);add("Eye Makeup",first(t),t,true)}
+  {const t=pick("Makeup",["lipstick","lip-tint","lip-gloss"]);add("Lip Makeup",first(t),t,true)}
+  add(catName("Baby care"),subUrl("Baby care"),pick("Baby care"));
+  CATS.filter(c=>!["Skincare","Sunscreen","Makeup","Hair care","Body care","Baby care"].includes(c)).forEach(c=>{let t=pick(c);if(!t.length)t=catTile(c,"All "+tCase(catName(c)));add(catName(c),subUrl(c),t)});
   return G}
 /* a picture tile like a shop shelf: up to 3 different best-selling products of the type, on a soft coloured circle */
 const MT_G=["#FAD3DE","#CDEFE3","#E3DAFA","#FFE0C7","#D6E9FB","#FBE3A8","#F7D0EE","#D9F2C9"];
