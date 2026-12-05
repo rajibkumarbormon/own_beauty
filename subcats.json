@@ -137,12 +137,12 @@
     {
       "s": "hair-serum",
       "n": "Hair Serum & Mist",
-      "re": "serum|essence|ampoule|mist"
+      "re": "serum|essence|ampoule|mist|heat|drink|protect"
     },
     {
       "s": "scalp-hair-growth",
       "n": "Scalp & Hair Growth",
-      "re": "tonic|scalp|growth|enhancer|caffeine|brush|spray"
+      "re": "tonic|scalp|growth|enhancer|caffeine|brush|spray|scaler"
     },
     {
       "s": "hair-styling",
@@ -159,12 +159,12 @@
     {
       "s": "body-wash",
       "n": "Body Wash & Soap",
-      "re": "wash|shower|cleanser|soap|bath"
+      "re": "wash|shower|cleanser|soap|bath|beauty bar|\\bbar\\b"
     },
     {
       "s": "body-lotion-cream",
       "n": "Body Lotion & Cream",
-      "re": "lotion|butter|cream|milk|moistur|serum|ointment|healing"
+      "re": "lotion|butter|cream|milk|moistur|serum|ointment|healing|talc|powder|\\bstick\\b"
     },
     {
       "s": "body-oil",
@@ -179,12 +179,17 @@
     {
       "s": "shaving-grooming",
       "n": "Shaving & Grooming",
-      "re": "razor|shav|trimmer|wax strip"
+      "re": "razor|shav|trimmer|wax strip|cartridge|refill"
     },
     {
       "s": "hand-foot-care",
       "n": "Hand & Foot Care",
       "re": "\\bhand|\\bfoot|\\bfeet|\\bnail"
+    },
+    {
+      "s": "oral-care",
+      "n": "Oral Care",
+      "re": "tooth|dental|\\bdent\\b"
     }
   ],
   "Makeup": [
@@ -206,7 +211,7 @@
     {
       "s": "concealer",
       "n": "Concealer",
-      "re": "concealer|corrector"
+      "re": "concealer|corrector|conceal"
     },
     {
       "s": "powder",
@@ -221,12 +226,12 @@
     {
       "s": "setting-spray",
       "n": "Setting Spray",
-      "re": "setting|fixer|fixing|\\bfix\\b"
+      "re": "setting|fixer|fixing|\\bfix\\b|\\bmist\\b"
     },
     {
       "s": "lipstick",
       "n": "Lipstick",
-      "re": "lipstick|lip cream|matte lip|lip colou?r"
+      "re": "lipstick|lip cream|matte lip|lip colou?r|crayon"
     },
     {
       "s": "lip-tint",
@@ -283,15 +288,51 @@
   ],
   "Baby care": [
     {
+      "s": "diapers-wipes",
+      "n": "Diapers & Wipes",
+      "re": "diaper|baby pants|\\bpants\\b|wipes|napkin",
+      "pos": 3
+    },
+    {
+      "s": "baby-care-essentials",
+      "n": "Bottle Cleaners & Laundry",
+      "re": "detergent|laundry|bottle wash|bottle & nipple cleanser|nipple cleanser",
+      "pos": 7
+    },
+    {
+      "s": "pacifiers-teethers",
+      "n": "Pacifiers & Teethers",
+      "re": "pacifier|soother|teether|teeth|gum\\b",
+      "pos": 5
+    },
+    {
+      "s": "feeding",
+      "n": "Feeding & Bottles",
+      "re": "feeder|feeding|nipple(?! cream)|bottle|spoon|sippy|\\bbibs?\\b|\\bcups?\\b|breast pump|teat",
+      "pos": 4
+    },
+    {
+      "s": "baby-oral-care",
+      "n": "Baby Oral Care",
+      "re": "tooth|dent",
+      "pos": 6
+    },
+    {
+      "s": "baby-accessories",
+      "n": "Towels, Brushes & Care",
+      "re": "towel|swab|comb|brush|wash cloth|grooming|kit|nail|repellent",
+      "pos": 8
+    },
+    {
       "s": "baby-shampoo",
       "n": "Baby Shampoo",
-      "re": "shampoo",
+      "re": "shampoo|conditioner",
       "pos": 1
     },
     {
       "s": "baby-lotion-cream",
       "n": "Baby Lotion & Cream",
-      "re": "lotion|cream|balm|\\boil\\b",
+      "re": "lotion|cream|balm|\\boil\\b|vaseline|ointment|powder|sun|\\bgel\\b|spf",
       "pos": 2
     },
     {
@@ -302,6 +343,12 @@
     }
   ],
   "Kits & tools": [
+    {
+      "s": "cotton-pads",
+      "n": "Cotton Pads",
+      "re": "cotton pad",
+      "pos": 4
+    },
     {
       "s": "device-accessories",
       "n": "Device Heads & Cases",
@@ -317,7 +364,7 @@
     {
       "s": "beauty-tools",
       "n": "Beauty Tools",
-      "re": "tool|remover|deep clean master",
+      "re": "tool|remover|deep clean master|razor|trimmer|puff|file|glove|lashes|tonic",
       "pos": 2
     },
     {
@@ -357,7 +404,7 @@
     {
       "s": "hair-combo",
       "n": "Hair Care Combo",
-      "re": "hair|shampoo",
+      "re": "hair|shampoo|চুল|হেয়ার",
       "pos": 1
     },
     {
