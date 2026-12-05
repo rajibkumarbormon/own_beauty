@@ -281,6 +281,92 @@
       "re": "."
     }
   ],
+  "Baby care": [
+    {
+      "s": "baby-shampoo",
+      "n": "Baby Shampoo",
+      "re": "shampoo",
+      "pos": 1
+    },
+    {
+      "s": "baby-lotion-cream",
+      "n": "Baby Lotion & Cream",
+      "re": "lotion|cream|balm|\\boil\\b",
+      "pos": 2
+    },
+    {
+      "s": "baby-wash-bath",
+      "n": "Baby Wash & Bath",
+      "re": ".",
+      "pos": 0
+    }
+  ],
+  "Kits & tools": [
+    {
+      "s": "device-accessories",
+      "n": "Device Heads & Cases",
+      "re": "\\bhead\\b|\\bcase\\b",
+      "pos": 3
+    },
+    {
+      "s": "beauty-devices",
+      "n": "Beauty Devices",
+      "re": "device",
+      "pos": 1
+    },
+    {
+      "s": "beauty-tools",
+      "n": "Beauty Tools",
+      "re": "tool|remover|deep clean master",
+      "pos": 2
+    },
+    {
+      "s": "skincare-kits",
+      "n": "Skincare Kits & Sets",
+      "re": ".",
+      "pos": 0
+    }
+  ],
+  "Supplements": [
+    {
+      "s": "glutathione",
+      "n": "Glutathione & Glow",
+      "re": "glutathione|white",
+      "pos": 0
+    },
+    {
+      "s": "collagen",
+      "n": "Collagen & Elastin",
+      "re": "collagen|elastin",
+      "pos": 1
+    },
+    {
+      "s": "joint-bone",
+      "n": "Joint & Bone",
+      "re": "glucosamine|chondroitin|calcium|joint|bone",
+      "pos": 3
+    },
+    {
+      "s": "vitamins-wellness",
+      "n": "Vitamins & Wellness",
+      "re": ".",
+      "pos": 2
+    }
+  ],
+  "Combo": [
+    {
+      "s": "hair-combo",
+      "n": "Hair Care Combo",
+      "re": "hair|shampoo",
+      "pos": 1
+    },
+    {
+      "s": "skincare-combo",
+      "n": "Skincare Combo",
+      "re": ".",
+      "pos": 0
+    }
+  ],
   "_collections": [
     {
       "s": "k-beauty",

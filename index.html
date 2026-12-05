@@ -3326,6 +3326,24 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
  .rt3-node b{font-size:11px;padding:1px 7px}.rt3-core{width:44%;padding:5%}.rt3-core small{font-size:9px;letter-spacing:.06em}.rt3-core b{font-size:16px}
  .rt3-switch button{padding:9px 10px;gap:8px}.rt3-ic{width:32px;height:32px}.rt3-switch b{font-size:14px}.rt3-switch small{font-size:10.5px}.rt3-side h2{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.rt3-hand{transition:none}.rt3-sky i,.rt3-core.pop>*{animation:none}}
+
+/* ===== menu tiles v2: product collage on a coloured circle ===== */
+.mt-i,.subt-i{position:relative;background:linear-gradient(180deg,var(--g,#FAD3DE) 0%,#FFF8FA 70%,#fff 100%)!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #F3DCE3,0 10px 20px -14px rgba(168,35,90,.5)}
+.mt-c{position:absolute;inset:0;display:block}
+.mt-c i{position:absolute;bottom:8%;display:flex;align-items:flex-end;justify-content:center;transition:transform .3s;mix-blend-mode:multiply}
+.mt-c i img{width:100%!important;height:100%!important;object-fit:contain;object-position:bottom;mix-blend-mode:normal!important;transform:scale(1.18);transform-origin:50% 100%}
+.mt-c.n1 i{left:14%;width:72%;height:76%}
+.mt-c.n2 i{width:56%;height:70%}.mt-c.n2 i:nth-child(1){left:4%;transform:rotate(-7deg)}.mt-c.n2 i:nth-child(2){right:4%;transform:rotate(7deg)}
+.mt-c.n3 i:nth-child(1){left:22%;width:56%;height:74%;z-index:2}
+.mt-c.n3 i:nth-child(2){left:-2%;width:48%;height:60%;bottom:12%;transform:rotate(-11deg)}
+.mt-c.n3 i:nth-child(3){right:-2%;width:48%;height:60%;bottom:12%;transform:rotate(11deg)}
+.mt:hover .mt-c i:nth-child(2),.subt:hover .mt-c i:nth-child(2){transform:rotate(-15deg) translateX(-3px)}
+.mt:hover .mt-c i:nth-child(3),.subt:hover .mt-c i:nth-child(3){transform:rotate(15deg) translateX(3px)}
+.mt b,.subt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mt.all .mt-i{background:linear-gradient(180deg,#FAD3DE,#fff)!important}
+:root[data-theme="dark"] .mt-i,:root[data-theme="dark"] .subt-i{background:linear-gradient(180deg,var(--g,#FAD3DE) 0%,#fff 100%)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mt-i,:root:not([data-theme="light"]) .subt-i{background:linear-gradient(180deg,var(--g,#FAD3DE) 0%,#fff 100%)!important}}
+.mega2 .mt-i{width:118px;height:118px}.mg-tiles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 </style>
 
 </head>
@@ -4521,7 +4539,7 @@ function typesIn(list){const m={};list.forEach(p=>{const s=subOf(p);if(s)(m[s]=m
   CATS.forEach(c=>subsShow(c).forEach(x=>{if(m[x.s]&&!out.some(o=>o.s===x.s))out.push({s:x.s,n:x.n,ps:m[x.s]})}));return out}
 function tileRow(all,items,curS){if(!items.length)return "";
   const pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
-  return `<nav class="subtiles" aria-label="Types">${all?`<a class="subt all${curS?"":" on"}" href="${all.href}"><span class="subt-i">${all.icon||IC.grid}</span><b>${esc(all.n)}</b><small>${all.k} items</small></a>`:""}${items.map(x=>`<a class="subt${curS===x.s?" on":""}" href="${x.href}"${curS===x.s?' aria-current="page"':""}><span class="subt-i">${imgOf0(pic(x.ps),80)}</span><b>${esc(x.n)}</b><small>${collapse(x.ps).length} items</small></a>`).join("")}</nav>`}
+  return `<nav class="subtiles" aria-label="Types">${all?`<a class="subt all${curS?"":" on"}" href="${all.href}"><span class="subt-i">${all.icon||IC.grid}</span><b>${esc(all.n)}</b><small>${all.k} items</small></a>`:""}${(up=>items.map((x,i)=>`<a class="subt${curS===x.s?" on":""}" href="${x.href}"${curS===x.s?' aria-current="page"':""}${mtStyle(i)}><span class="subt-i">${collage(up(x.ps,3),90)}</span><b>${esc(x.n)}</b><small>${collapse(x.ps).length} items</small></a>`).join(""))(uniqPics())}</nav>`}
 V.collection=a=>{const [cs,ss]=String(a||"").split("/"),col=COLLS.find(x=>x.s===cs);if(!col)return V.notfound();
   const all=S.products.filter(p=>originOf(p)===col.origin),vis=all.filter(inShop),types=typesIn(vis),cur=ss?types.find(x=>x.s===ss):null;
   const tiles=tileRow({n:"All "+col.n,href:collUrl(col),k:collapse(vis).length,icon:IC.spark},types.map(x=>({...x,href:collUrl(col,x.s)})),cur&&cur.s);
@@ -4534,7 +4552,7 @@ function menuGroups(sp){const G=[],byCat=c=>sp.filter(p=>p.c===c);
   const pick=(c,slugs)=>{const L=byCat(c);return subsShow(c).filter(x=>slugs.includes(x.s)).map(x=>({s:x.s,n:x.n,href:subUrl(c,x.s),ps:L.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length)};
   const add=(n,href,all,tiles)=>{if(all.length)G.push({n:tCase(n),href,all,tiles})};
   const cat=c=>{const L=byCat(c);let t=tilesFor(c,L);if(c==="Skincare"&&byCat("Sunscreen").length)t=[...t.slice(0,6),{s:"sunscreen",n:"Sunscreen",href:subUrl("Sunscreen"),ps:byCat("Sunscreen")},...t.slice(6)];
-    if(!t.length)t=collapse(L.filter(hasPic)).sort((a,b)=>num(b.sold)-num(a.sold)).slice(0,11).map(p=>({s:p.id,n:fullName(p),href:pUrl(p.id),ps:[p],prod:1}));add(catName(c),subUrl(c),L,t)};
+    if(!t.length)t=[{s:"all",n:"All "+tCase(catName(c)),href:subUrl(c),ps:L}];add(catName(c),subUrl(c),L,t)};
   ["Skincare","Sunscreen"].forEach(c=>CATS.includes(c)&&cat(c));
   COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).slice(0,16).map(x=>({...x,href:collUrl(col,x.s)})))});
   ["Makeup","Hair care","Body care"].forEach(c=>CATS.includes(c)&&cat(c));
@@ -4543,13 +4561,19 @@ function menuGroups(sp){const G=[],byCat=c=>sp.filter(p=>p.c===c);
   COLLS.filter(x=>x.s!=="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).map(x=>({...x,href:collUrl(col,x.s)})))});
   CATS.filter(c=>!["Skincare","Sunscreen","Makeup","Hair care","Body care"].includes(c)).forEach(cat);
   return G}
+/* a picture tile like a shop shelf: up to 3 different best-selling products of the type, on a soft coloured circle */
+const MT_G=["#FAD3DE","#CDEFE3","#E3DAFA","#FFE0C7","#D6E9FB","#FBE3A8","#F7D0EE","#D9F2C9"];
+function uniqPics(){const used=new Set();return (ps,n)=>{const seen=new Set(),L=collapse(ps.filter(hasPic)).sort((a,b)=>(num(b.stock)>0)-(num(a.stock)>0)||num(b.sold)-num(a.sold)).filter(p=>!seen.has(p.img)&&seen.add(p.img));
+  const out=[...L.filter(p=>!used.has(p.img)),...L.filter(p=>used.has(p.img))].slice(0,n);out.forEach(p=>used.add(p.img));return out}}
+function collage(L,w){return `<span class="mt-c n${L.length}">${L.map(p=>`<i>${imgOf0(p,w)}</i>`).join("")}</span>`}
+const mtStyle=i=>` style="--g:${MT_G[i%MT_G.length]}"`;
 function uniqPic(){const used=new Set();return ps=>{const L=ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold));const p=L.find(q=>!used.has(q.img))||L[0]||ps[0];if(p)used.add(p.img);return p}}
 function megaHtml(sp){const G=menuGroups(sp),pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
-  let up=uniqPic();const tile=x=>{const p=up(x.ps);return `<a class="mt" href="${x.href}"><span class="mt-i">${p?imgOf0(p,120):""}</span><b>${esc(x.n)}</b></a>`};
+  let up=uniqPics();const tile=(x,i)=>`<a class="mt" href="${x.href}"${mtStyle(i)}><span class="mt-i">${collage(up(x.ps,3),140)}</span><b>${esc(x.n)}</b></a>`;
   return `<div class="ddm mega2"><div class="mg-left">${G.map((g,i)=>`<a class="mg-g${i?"":" on"}" href="${g.href}" data-mg="${i}"><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span class="mg-gn">${esc(g.n)}</span>${IC.chevR}</a>`).join("")}<a class="mg-g hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span class="mg-gn">Offers</span>${IC.chevR}</a></div>
-   <div class="mg-right">${G.map((g,i)=>`<div class="mg-p${i?"":" on"}" data-mgp="${i}"><div class="mg-ph"><small>Shop by category</small><a href="${g.href}">Shop all ${esc(g.n)} ${IC.arrow}</a></div><div class="mg-tiles">${(up=uniqPic(),g.tiles.map(tile).join(""))}</div></div>`).join("")}</div></div>`}
+   <div class="mg-right">${G.map((g,i)=>`<div class="mg-p${i?"":" on"}" data-mgp="${i}"><div class="mg-ph"><small>Shop by category</small><a href="${g.href}">Shop all ${esc(g.n)} ${IC.arrow}</a></div><div class="mg-tiles">${(up=uniqPics(),g.tiles.map(tile).join(""))}</div></div>`).join("")}</div></div>`}
 function drawerCats(sp){const G=menuGroups(sp),pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
-  return `<div class="nd-cats">${G.map(g=>`<details class="nd-cat"><summary><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span>${esc(g.n)}</span>${IC.chev}</summary><div class="nd-tiles"><a class="mt all" href="${g.href}"><span class="mt-i">${IC.grid}</span><b>All ${esc(g.n)}</b></a>${(up=>g.tiles.map(x=>{const p=up(x.ps);return `<a class="mt" href="${x.href}"><span class="mt-i">${p?imgOf0(p,100):""}</span><b>${esc(x.n)}</b></a>`}).join(""))(uniqPic())}</div></details>`).join("")}<a class="nd-cat hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span>Offers</span></a></div>`}
+  return `<div class="nd-cats">${G.map(g=>`<details class="nd-cat"><summary><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span>${esc(g.n)}</span>${IC.chev}</summary><div class="nd-tiles"><a class="mt all" href="${g.href}"><span class="mt-i">${IC.grid}</span><b>All ${esc(g.n)}</b></a>${(up=>g.tiles.map((x,i)=>`<a class="mt" href="${x.href}"${mtStyle(i+1)}><span class="mt-i">${collage(up(x.ps,3),100)}</span><b>${esc(x.n)}</b></a>`).join(""))(uniqPics())}</div></details>`).join("")}<a class="nd-cat hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span>Offers</span></a></div>`}
 document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest(".mg-g[data-mg]");if(!g||g.classList.contains("on"))return;const m=g.closest(".mega2");if(!m)return;
   m.querySelectorAll(".mg-g.on,.mg-p.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");m.querySelector(`[data-mgp="${g.dataset.mg}"]`)?.classList.add("on")});
 document.addEventListener("focusin",e=>{const g=e.target.closest&&e.target.closest(".mg-g[data-mg]");if(g)g.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}))});
