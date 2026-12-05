@@ -5,7 +5,10 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("ob_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <title>Own Beauty BD – Original Korean Skincare &amp; Makeup in Bangladesh</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<noscript><style>html body main .seo-copy{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important;margin:0 auto!important;padding:16px!important}html body #view:has(>.seo-copy){display:block;min-height:0}html body #view:has(>.seo-copy)::before{display:none}</style></noscript>
+<noscript><style>html body main .seo-copy{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important;margin:0 auto!important;padding:16px!important}html body #view:has(>.seo-copy){display:block;min-height:0}html body #view:has(>.seo-copy)::before{display:none}
+/* drop-down closed right after choosing an item */
+.dd.ddoff .ddm{display:none!important}
+</style></noscript>
 <meta name="description" content="Shop 100% original Korean &amp; global skincare, makeup and hair care in Bangladesh – COSRX, Anua, CeraVe, medicube &amp; more. Cash on delivery all over BD.">
 <meta name="theme-color" content="#E5436A">
 <link rel="icon" href="/logo.png">
@@ -3693,7 +3696,10 @@ function p2r(path){let s=String(path||"/").replace(/^\/+|\/+$/g,"").replace(/^in
 function route(){return p2r(location.pathname)}
 function nav(path,replace){if(!path)return;if(path===location.pathname+location.search){render();window.scrollTo({top:0});return}
   history[replace?"replaceState":"pushState"](null,"",path);onNav()}
-function onNav(){render();window.scrollTo({top:0});closeCart();navOpen(false)}
+function onNav(){render();window.scrollTo({top:0});closeCart();navOpen(false);ddShut()}
+/* after a click in a drop-down menu (Categories, Skin concerns) close it, so the new page is not hidden under it; it opens again on the next hover */
+function ddShut(){document.querySelectorAll(".dd").forEach(d=>{if(d.contains(document.activeElement))document.activeElement.blur();d.classList.add("ddoff");
+  const off=()=>{d.classList.remove("ddoff");d.removeEventListener("mouseleave",off)};setTimeout(()=>{if(!d.matches(":hover"))off();else d.addEventListener("mouseleave",off)},50)})}
 const go=h=>nav(h2p(h)||"/");
 /* old #product-… links (bookmarks, ads, shares) move to the new address */
 (function(){const h=location.hash.slice(1);if(h){const p=h2p(decodeURIComponent(h));if(p)history.replaceState(null,"",p)}})();
@@ -5675,10 +5681,13 @@ function render(){
   if(r.name!=="home")S.flashEnd=null;
   if(!r.name.startsWith("admin")){S.hd=null;S.pd=null}
   initCarousels();initShowcases();fcLayout();cbStart();rwStart();
+  subtCenter();
   if(location.hash==="#review"&&S.user&&S.mode==="live"&&(r.name==="home"||(r.name==="product"&&P(r.arg)))){history.replaceState(null,"",location.pathname);setTimeout(()=>openRvm(r.name==="product"?r.arg:""),250)}
   const nS=document.querySelectorAll(".slide").length;if($("slides")&&nS>1){let i=0;slideTimer=setInterval(()=>showSlide(++i%nS),6000)}
   tick();
 }
+/* the row of type tiles on category / collection pages: bring the chosen tile into view (it can be far to the right) */
+function subtCenter(){document.querySelectorAll(".subtiles").forEach(n=>{const a=n.querySelector(".subt.on:not(.all)");if(!a)return;const x=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollLeft=Math.max(0,x)})}
 function showSlide(i){const s=document.querySelectorAll(".slide"),d=document.querySelectorAll(".dots button");s.forEach((el,j)=>el.hidden=j!==i);d.forEach((el,j)=>el.setAttribute("aria-current",j===i))}
 function tick(){const n=new Date();let m=new Date(n);m.setHours(24,0,0,0);if(S.flashEnd&&S.flashEnd>n)m=S.flashEnd;const s=Math.max(0,Math.floor((m-n)/1000)),p=v=>String(v).padStart(2,"0");
   const set=(sel,v)=>document.querySelectorAll(sel).forEach(e=>{if(e.textContent!==v){e.textContent=v;if(e.classList.contains("fxd")){e.classList.remove("tk");void e.offsetWidth;e.classList.add("tk")}}});
