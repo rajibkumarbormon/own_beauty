@@ -4553,14 +4553,14 @@ const tCase=n=>String(n).replace(/^Skincare$/i,"Skin Care").replace(/(^|[\s&-])(
 function menuGroups(sp){const G=[],byCat=c=>sp.filter(p=>p.c===c);
   const tilesFor=(c,list)=>subsShow(c).map(x=>({s:x.s,n:x.n,href:subUrl(c,x.s),ps:list.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length);
   const pick=(c,slugs)=>{const L=byCat(c);return subsShow(c).filter(x=>slugs.includes(x.s)).map(x=>({s:x.s,n:x.n,href:subUrl(c,x.s),ps:L.filter(p=>subOf(p)===x.s)})).filter(x=>x.ps.length)};
-  const add=(n,href,all,tiles)=>{if(all.length)G.push({n:tCase(n),href,all,tiles})};
+  const add=(n,href,all,tiles,syn)=>{if(all.length)G.push({n:tCase(n),href,all,tiles,syn})};   // syn: a group that mixes Skincare and Makeup, so it has no single "All" page
   const cat=c=>{const L=byCat(c);let t=tilesFor(c,L);if(c==="Skincare"&&byCat("Sunscreen").length)t=[...t.slice(0,6),{s:"sunscreen",n:"Sunscreen",href:subUrl("Sunscreen"),ps:byCat("Sunscreen")},...t.slice(6)];
     if(!t.length)t=[{s:"all",n:"All "+tCase(catName(c)),href:subUrl(c),ps:L}];add(catName(c),subUrl(c),L,t)};
   ["Skincare","Sunscreen"].forEach(c=>CATS.includes(c)&&cat(c));
   COLLS.filter(x=>x.s==="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).slice(0,16).map(x=>({...x,href:collUrl(col,x.s)})))});
   ["Makeup","Hair care","Body care"].forEach(c=>CATS.includes(c)&&cat(c));
-  {const t=[...pick("Skincare",["lip-care"]),...pick("Makeup",["lipstick","lip-tint","lip-gloss"])];add("Lip Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t)}
-  {const t=[...pick("Skincare",["eye-care"]),...pick("Makeup",["mascara","eyeliner-kajal","eyebrow","eyeshadow"])];add("Eye Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t)}
+  {const t=[...pick("Skincare",["lip-care"]).map(x=>({...x,n:"Lip Balm & Treatment"})),...pick("Makeup",["lipstick","lip-tint","lip-gloss"])];add("Lip Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t,true)}
+  {const t=[...pick("Skincare",["eye-care"]).map(x=>({...x,n:"Eye Cream & Patch"})),...pick("Makeup",["mascara","eyeliner-kajal","eyebrow","eyeshadow"])];add("Eye Care",t[0]?t[0].href:"#shop",t.flatMap(x=>x.ps),t,true)}
   COLLS.filter(x=>x.s!=="k-beauty").forEach(col=>{const L=sp.filter(p=>originOf(p)===col.origin);add(col.n,collUrl(col),L,typesIn(L).map(x=>({...x,href:collUrl(col,x.s)})))});
   CATS.filter(c=>!["Skincare","Sunscreen","Makeup","Hair care","Body care"].includes(c)).forEach(cat);
   return G}
@@ -4574,9 +4574,9 @@ function uniqPic(){const used=new Set();return ps=>{const L=ps.filter(p=>hasPic(
 function megaHtml(sp){const G=menuGroups(sp),pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
   let up=uniqPics();const tile=(x,i)=>`<a class="mt" href="${x.href}"${mtStyle(i)}><span class="mt-i">${collage(up(x.ps,3),140)}</span><b>${esc(x.n)}</b></a>`;
   return `<div class="ddm mega2"><div class="mg-left">${G.map((g,i)=>`<a class="mg-g${i?"":" on"}" href="${g.href}" data-mg="${i}"><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span class="mg-gn">${esc(g.n)}</span>${IC.chevR}</a>`).join("")}<a class="mg-g hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span class="mg-gn">Offers</span>${IC.chevR}</a></div>
-   <div class="mg-right">${G.map((g,i)=>`<div class="mg-p${i?"":" on"}" data-mgp="${i}"><div class="mg-ph"><small>Shop by category</small><a href="${g.href}">Shop all ${esc(g.n)} ${IC.arrow}</a></div><div class="mg-tiles">${(up=uniqPics(),g.tiles.map(tile).join(""))}</div></div>`).join("")}</div></div>`}
+   <div class="mg-right">${G.map((g,i)=>`<div class="mg-p${i?"":" on"}" data-mgp="${i}"><div class="mg-ph"><small>Shop by category</small>${g.syn?"":`<a href="${g.href}">Shop all ${esc(g.n)} ${IC.arrow}</a>`}</div><div class="mg-tiles">${(up=uniqPics(),g.tiles.map(tile).join(""))}</div></div>`).join("")}</div></div>`}
 function drawerCats(sp){const G=menuGroups(sp),pic=ps=>ps.filter(p=>hasPic(p)&&num(p.stock)>0).sort((a,b)=>num(b.sold)-num(a.sold))[0]||ps[0];
-  return `<div class="nd-cats">${G.map(g=>`<details class="nd-cat"><summary><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span>${esc(g.n)}</span>${IC.chev}</summary><div class="nd-tiles"><a class="mt all" href="${g.href}"><span class="mt-i">${IC.grid}</span><b>All ${esc(g.n)}</b></a>${(up=>g.tiles.map((x,i)=>`<a class="mt" href="${x.href}"${mtStyle(i+1)}><span class="mt-i">${collage(up(x.ps,3),100)}</span><b>${esc(x.n)}</b></a>`).join(""))(uniqPics())}</div></details>`).join("")}<a class="nd-cat hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span>Offers</span></a></div>`}
+  return `<div class="nd-cats">${G.map(g=>`<details class="nd-cat"><summary><span class="mg-gi">${pic(g.all)?imgOf0(pic(g.all),60):""}</span><span>${esc(g.n)}</span>${IC.chev}</summary><div class="nd-tiles">${g.syn?"":`<a class="mt all" href="${g.href}"><span class="mt-i">${IC.grid}</span><b>All ${esc(g.n)}</b></a>`}${(up=>g.tiles.map((x,i)=>`<a class="mt" href="${x.href}"${mtStyle(i+1)}><span class="mt-i">${collage(up(x.ps,3),100)}</span><b>${esc(x.n)}</b></a>`).join(""))(uniqPics())}</div></details>`).join("")}<a class="nd-cat hot" href="#offers"><span class="mg-gi">${IC.tag}</span><span>Offers</span></a></div>`}
 document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest(".mg-g[data-mg]");if(!g||g.classList.contains("on"))return;const m=g.closest(".mega2");if(!m)return;
   m.querySelectorAll(".mg-g.on,.mg-p.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");m.querySelector(`[data-mgp="${g.dataset.mg}"]`)?.classList.add("on")});
 document.addEventListener("focusin",e=>{const g=e.target.closest&&e.target.closest(".mg-g[data-mg]");if(g)g.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}))});
