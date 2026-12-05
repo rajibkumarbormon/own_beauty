@@ -38,7 +38,7 @@ $variant = function (array $p) use ($COLORS): array {
 $cats = []; foreach (seo_cats() as $c) $cats[$c['id']] = seo_cat_name($c);
 $vis = seo_visible(); $info = []; $count = [];
 foreach ($vis as $id => $p) { $v = $variant($p); $info[$id] = $v; $count[$v[0]] = ($count[$v[0]] ?? 0) + 1; }
-$full = []; foreach (seo_col('pdesc') as $id => $d) if (is_array($d) && !empty($d['h'])) $full[(string)$id] = (string)$d['h'];
+$full = []; $fd = []; foreach (seo_col('pdesc') as $id => $d) if (is_array($d)) { if (!empty($d['h'])) $full[(string)$id] = (string)$d['h']; if (!empty($d['d'])) $fd[(string)$id] = (string)$d['d']; }
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>' . "\n"
   . '<title>Own Beauty BD</title><link>' . SEO_SITE . '/</link><description>Original Korean and global skincare, makeup and hair care in Bangladesh</description>' . "\n";
@@ -48,8 +48,9 @@ foreach ($vis as $id => $p) {
   $w1 = $an(strtok($b, ' ') ?: ''); $n1 = $an(strtok($n, ' ') ?: '');
   $hasB = $b === '' || strpos($an($n), $an($b)) !== false || (strlen($w1) >= 4 && strpos($an($n), $w1) === 0) || (strlen($n1) >= 4 && strpos($an($b), $n1) !== false);
   $title = $hasB ? $n : "$b $n";
-  $desc = $plain($p['d'] ?? '');
-  $dk = (string)($p['dk'] ?? ''); if (mb_strlen($desc) < 120 && $dk !== '' && isset($full[$dk])) $desc = $plain($full[$dk]);
+  $dk = (string)($p['dk'] ?? '');
+  $desc = $plain($p['d'] ?? '');   // the whole short description (the product keeps only its first 150 letters)
+  if ($dk !== '' && isset($fd[$dk]) && (substr($desc, -3) === '…' || mb_strlen($desc) < 120)) $desc = $plain($fd[$dk]); if (mb_strlen($desc) < 120 && $dk !== '' && isset($full[$dk])) $desc = $plain($full[$dk]);
   if ($desc === '') $desc = $plain($p['seoDesc'] ?? '') ?: $title . ' — 100% original, cash on delivery all over Bangladesh.';
   $imgs = array_values(array_unique(array_filter(array_map($pic, array_map('strval', array_merge((array)($p['imgs'] ?? []), [(string)($p['img'] ?? '')]))))));
   if (!$imgs) continue;
