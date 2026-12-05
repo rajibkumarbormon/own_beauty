@@ -231,6 +231,10 @@ if ($seg === '') {
 } else {
   $seo['status'] = 404;
 }
+// share picture of a category, collection or brand page: the photo of its first product that has one (else the logo)
+if ($seo['status'] === 200 && in_array($kind, ['category', 'collection', 'brand'], true) && !empty($list) && is_array($list)) {
+  $n = 0; foreach ($list as $lid => $lp) { if ($n++ >= 20) break; $im = seo_img((string)$lid, $lp); if (substr($im, -9) !== '/logo.png') { $seo['img'] = $im; break; } }
+}
 if ($seo['status'] === 404) { $seo['title'] = 'Page not found'; $seo['robots'] = 'noindex,follow'; $seo['body'] = '<h1>Page not found</h1><p><a href="' . SEO_SITE . '/shop">Browse all products</a></p>'; }
 
 http_response_code($seo['status']);
@@ -242,13 +246,17 @@ $tags = '<title>' . seo_e($full) . "</title>\n"
   . '<meta name="description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta name="robots" content="' . $seo['robots'] . ($seo['robots'][0] === 'i' ? ',max-image-preview:large,max-snippet:-1' : '') . "\">\n"
   . ($seo['status'] === 200 ? '<link rel="canonical" href="' . seo_e($seo['url']) . "\">\n" : '')
-  . '<meta property="og:site_name" content="' . $SITE . "\">\n<meta property=\"og:locale\" content=\"en_US\">\n"
+  . '<meta property="og:site_name" content="' . $SITE . "\">\n<meta property=\"og:locale\" content=\"en_US\">\n<meta property=\"og:locale:alternate\" content=\"bn_BD\">\n"
   . '<meta property="og:type" content="' . $seo['type'] . "\">\n"
   . '<meta property="og:title" content="' . seo_e($full) . "\">\n"
   . '<meta property="og:description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta property="og:url" content="' . seo_e($seo['url']) . "\">\n"
   . '<meta property="og:image" content="' . seo_e($seo['img']) . "\">\n"
+  . '<meta property="og:image:alt" content="' . seo_e($seo['title']) . "\">\n"
   . '<meta name="twitter:card" content="summary_large_image">' . "\n"
+  . '<meta name="twitter:title" content="' . seo_e($full) . "\">\n"
+  . '<meta name="twitter:description" content="' . seo_e($seo['desc']) . "\">\n"
+  . '<meta name="twitter:image" content="' . seo_e($seo['img']) . "\">\n"
   . (!empty($seo['preload']) ? '<link rel="preload" as="image" href="' . seo_e($seo['preload']) . '" fetchpriority="high">' . "\n" : '');
 if ($seo['type'] === 'product' && isset($price)) $tags .= '<meta property="product:price:amount" content="' . seo_e($price) . "\">\n<meta property=\"product:price:currency\" content=\"BDT\">\n";
 foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
