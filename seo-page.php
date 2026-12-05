@@ -257,3 +257,13 @@ foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . jso
 $html = preg_replace(['#<title>.*?</title>\s*#s', '#<meta name="description"[^>]*>\s*#', '#<link rel="canonical"[^>]*>\s*#'], '', $html, 1);
 if (($vp = strpos($html, '<meta name="viewport"')) !== false) $html = substr_replace($html, $tags, $vp, 0);   // plain insert: text may hold \ and $ signs
 if ($seo['body'] !== '') $html = str_replace('<main id="view" tabindex="-1"></main>', '<main id="view" tabindex="-1"><div class="wrap seo-copy">' . $seo['body'] . '</div></main>', $html);
+
+// The menu and footer links in the page are written as "#delivery"; the page script turns them into real addresses,
+// but crawlers that do not run scripts only see the "#". Write the real address into the page markup (before the first script only).
+// The list below must stay the same as PATHS in index.html.
+$hashPaths = ['home' => '', 'shop' => 'shop', 'offers' => 'offers', 'brands' => 'brands', 'bestsellers' => 'bestsellers', 'new' => 'new-arrivals', 'edit' => 'blog', 'track' => 'track-order',
+  'account' => 'account', 'wishlist' => 'wishlist', 'cart' => 'cart', 'checkout' => 'checkout', 'about' => 'about', 'contact' => 'contact', 'faq' => 'faq', 'delivery' => 'delivery', 'returns' => 'returns', 'terms' => 'terms', 'privacy' => 'privacy'];
+if (($bp = stripos($html, '<body')) !== false && ($sp = stripos($html, '<script', $bp)) !== false) {
+  $markup = preg_replace_callback('/(<a\b[^>]*?\bhref=")#([a-z-]+)(")/i', fn($m) => isset($hashPaths[$m[2]]) ? $m[1] . '/' . $hashPaths[$m[2]] . $m[3] : $m[0], substr($html, $bp, $sp - $bp));
+  if ($markup !== null) $html = substr($html, 0, $bp) . $markup . substr($html, $sp);
+}
