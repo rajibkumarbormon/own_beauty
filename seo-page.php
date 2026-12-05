@@ -11,6 +11,10 @@ $kind = $parts[0] ?? '';
 $arg = $parts[1] ?? '';
 
 $SITE = 'Own Beauty BD';
+// store settings from Admin, with the same fallbacks as DEFAULT_SETTINGS in index.html
+$S = $st + ['hotline' => '01934-237130', 'whatsapp' => '8801934237130', 'email' => 'ownbeautybd@gmail.com', 'facebook' => 'facebook.com/ownbeautybd', 'instagram' => 'instagram.com/ownbeauty.com.bd',
+  'tiktok' => '', 'youtube' => '', 'messenger' => '', 'address' => '', 'inside' => 70, 'sub' => 100, 'outside' => 130, 'freeOver' => 2000];
+$S_addr = trim((string)$S['address']); if (stripos($S_addr, 'House 00') !== false) $S_addr = '';   // the untouched sample address is not a real one
 $home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty BD – Original Korean Skincare & Makeup in Bangladesh';
 $home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Shop 100% original Korean & global skincare, makeup and hair care in Bangladesh – COSRX, Anua, CeraVe, medicube & more. Cash on delivery all over BD.';
 $seo = ['title' => '', 'desc' => $home_desc, 'url' => SEO_SITE . ($seg === '' ? '/' : '/' . implode('/', array_map('rawurlencode', explode('/', $seg)))), 'robots' => 'index,follow', 'img' => SEO_SITE . '/logo.png', 'type' => 'website', 'ld' => [], 'body' => '', 'status' => 200];
@@ -33,14 +37,14 @@ $INFO_DESC = [
   'returns' => 'Own Beauty BD return and refund policy: what to do if an item arrives damaged, leaking or wrong, and when sealed products can be returned.',
   'terms' => 'Terms and conditions of shopping at Own Beauty BD: prices in BDT, order cancellation, offers and coupons.',
   'privacy' => 'Own Beauty BD privacy policy: what customer details we collect, why we collect them and who we share them with.'];
-$INFO_BODY = function (string $k) use ($st, $fm): string {
-  $in = $st['inside'] ?? 70; $sb = $st['sub'] ?? 100; $out = $st['outside'] ?? 130; $free = $st['freeOver'] ?? 2000;
+$INFO_BODY = function (string $k) use ($S, $S_addr, $fm): string {
+  $in = $S['inside'] ?? 70; $sb = $S['sub'] ?? 100; $out = $S['outside'] ?? 130; $free = $S['freeOver'] ?? 2000;
   switch ($k) {
     case 'about': return '<p>Own Beauty BD is a Bangladeshi beauty and skincare shop. We started because finding genuine products online was hard, and fakes were everywhere.</p><p>Every product we sell comes from the brand or an authorised importer, with batch numbers we can trace. We choose formulas that work in our climate: light sunscreens for humid summers, rich barrier creams for dry winters.</p><p>Our team is happy to help you build a routine. Call us, message us on WhatsApp, or drop by our Dhanmondi office.</p>';
     case 'contact':
-      $adr = trim((string)($st['address'] ?? '')); $wa = preg_replace('/\D/', '', (string)($st['whatsapp'] ?? '8801934237130'));
-      return '<p><b>Hotline</b><br>' . seo_e($st['hotline'] ?? '01934-237130') . ' (10am–10pm, every day)</p><p><b>WhatsApp</b><br>+' . seo_e($wa) . '</p><p><b>Email</b><br>' . seo_e($st['email'] ?? 'ownbeautybd@gmail.com') . '</p>'
-        . ($adr !== '' && stripos($adr, 'House 00') === false ? '<p><b>Office</b><br>' . seo_e($adr) . '</p>' : '');
+      $adr = $S_addr; $wa = preg_replace('/\D/', '', (string)($S['whatsapp'] ?? '8801934237130'));
+      return '<p><b>Hotline</b><br>' . seo_e($S['hotline'] ?? '01934-237130') . ' (10am–10pm, every day)</p><p><b>WhatsApp</b><br>+' . seo_e($wa) . '</p><p><b>Email</b><br>' . seo_e($S['email'] ?? 'ownbeautybd@gmail.com') . '</p>'
+        . ($adr !== '' ? '<p><b>Office</b><br>' . seo_e($adr) . '</p>' : '');
     case 'faq':
       $qa = [['Are your products original?', 'Yes. We buy only from brands and authorised importers. If you ever receive a product you believe is not authentic, we refund you in full.'],
         ['How long does delivery take?', 'Inside Dhaka 24–48 hours. Dhaka suburbs 2–3 days. Outside Dhaka 2–4 days.'],
@@ -71,9 +75,11 @@ $vis = seo_visible();
 if ($seg === '') {
   $seo['title'] = $home_title;
   $org = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $SITE, 'url' => SEO_SITE . '/', 'logo' => SEO_SITE . '/logo.png'];
-  $same = []; foreach (['facebook', 'instagram', 'tiktok', 'youtube'] as $k) { $u = trim((string)($st[$k] ?? '')); if ($u !== '') $same[] = preg_match('#^https?://#', $u) ? $u : 'https://' . $u; }
+  $same = []; foreach (['facebook', 'instagram', 'tiktok', 'youtube'] as $k) { $u = trim((string)($S[$k] ?? '')); if ($u !== '') $same[] = preg_match('#^https?://#', $u) ? $u : 'https://' . $u; }
   if ($same) $org['sameAs'] = $same;
-  $tel = trim((string)($st['hotline'] ?? '01934-237130'));
+  if (trim((string)$S['email']) !== '') $org['email'] = trim((string)$S['email']);
+  if ($S_addr !== '') $org['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $S_addr, 'addressCountry' => 'BD'];
+  $tel = trim((string)$S['hotline']);
   if ($tel !== '') $org['contactPoint'] = ['@type' => 'ContactPoint', 'telephone' => '+88' . preg_replace('/\D/', '', $tel), 'contactType' => 'customer service', 'areaServed' => 'BD', 'availableLanguage' => ['en', 'bn']];
   $seo['ld'][] = $org;
   $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $SITE, 'alternateName' => ['Own Beauty', 'ownbeauty.com.bd'], 'url' => SEO_SITE . '/'];
@@ -277,4 +283,26 @@ $hashPaths = ['home' => '', 'shop' => 'shop', 'offers' => 'offers', 'brands' => 
 if (($bp = stripos($html, '<body')) !== false && ($sp = stripos($html, '<script', $bp)) !== false) {
   $markup = preg_replace_callback('/(<a\b[^>]*?\bhref=")#([a-z-]+)(")/i', fn($m) => isset($hashPaths[$m[2]]) ? $m[1] . '/' . $hashPaths[$m[2]] . $m[3] : $m[0], substr($html, $bp, $sp - $bp));
   if ($markup !== null) $html = substr($html, 0, $bp) . $markup . substr($html, $sp);
+}
+
+// The footer contact details, social links, shop links and the chat buttons are filled by the page script from the store settings.
+// Put the same content into the page markup, so search engines and crawlers without JavaScript see it too (the script replaces it on load).
+if ($seo['status'] !== null) {
+  $wa = preg_replace('/\D/', '', (string)$S['whatsapp']); $tel = preg_replace('/[^\d+]/', '', (string)$S['hotline']);
+  $surl = function ($v) { $v = trim((string)$v); return preg_match('#^https://#', $v) ? $v : 'https://' . ltrim($v, '/'); };
+  $soc = ''; foreach (['facebook', 'instagram', 'tiktok', 'youtube'] as $k) if (trim((string)$S[$k]) !== '') $soc .= '<a href="' . seo_e($surl($S[$k])) . '" target="_blank" rel="noopener" aria-label="' . $k . '">' . ucfirst($k) . '</a>';
+  $cf = '';
+  if ($tel !== '') $cf .= '<li><a href="tel:' . seo_e($tel) . '">' . seo_e($S['hotline']) . '</a></li>';
+  if ($wa !== '') $cf .= '<li><a href="https://wa.me/' . $wa . '" target="_blank" rel="noopener">WhatsApp +' . $wa . '</a></li>';
+  if (trim((string)$S['email']) !== '') $cf .= '<li><a href="mailto:' . seo_e(trim($S['email'])) . '">' . seo_e(trim($S['email'])) . '</a></li>';
+  if ($S_addr !== '') $cf .= '<li><span>' . seo_e($S_addr) . '</span></li>';
+  $fc = ''; $n = 0; foreach (seo_cats() as $c) { if (($c['on'] ?? true) === false) continue; if ($n++ >= 6) break; $fc .= '<li><a href="' . SEO_SITE . '/category/' . seo_slug($c['id']) . '">' . seo_e(seo_cat_name($c)) . '</a></li>'; }
+  $fp = ''; foreach (seo_col('pages') as $pid => $pg) if (!empty($pg['title'])) $fp .= '<li><a href="/page/' . rawurlencode((string)$pid) . '">' . seo_e($pg['title']) . '</a></li>';
+  $msPage = fn($v) => preg_replace('/[^A-Za-z0-9._-]/', '', preg_replace('/[\/?#].*$/', '', preg_replace('#^(m\.me|facebook\.com|fb\.com|messenger\.com/t)/#', '', preg_replace('#^(www\.|web\.|m\.)#', '', preg_replace('#^https?://#', '', trim((string)$v))))));
+  $ms = $msPage($S['messenger']) ?: (preg_match('/facebook\.com|fb\.com/', (string)$S['facebook']) ? $msPage($S['facebook']) : '');
+  $html = str_replace(['<div class="socials" id="socials"></div>', '<ul class="ficons" id="contactFoot"></ul>', '<ul id="footCats"></ul>', '<ul id="footPages"></ul>'],
+    ['<div class="socials" id="socials">' . $soc . '</div>', '<ul class="ficons" id="contactFoot">' . $cf . '</ul>', '<ul id="footCats">' . $fc . '</ul>', '<ul id="footPages">' . $fp . '</ul>'], $html);
+  if ($wa !== '') $html = str_replace('id="waBtn" href="https://wa.me/"', 'id="waBtn" href="https://wa.me/' . $wa . '"', $html);
+  if ($tel !== '') $html = str_replace('id="telBtn" href="tel:"', 'id="telBtn" href="tel:' . seo_e($tel) . '"', $html);
+  if ($ms !== '') $html = str_replace('id="msBtn" href="https://m.me/"', 'id="msBtn" href="https://m.me/' . $ms . '"', $html);
 }
