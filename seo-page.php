@@ -23,6 +23,40 @@ $plist = function (array $list, int $max = 60): string {
   foreach ($list as $id => $p) { if ($i++ >= $max) break; $o .= '<li><a href="' . seo_e(seo_purl((string)$id)) . '">' . seo_e($p['n'] ?? '') . '</a> — ৳' . seo_e(seo_num($p['p'] ?? 0)) . '</li>'; }
   return $o ? "<ul>$o</ul>" : '';
 };
+// Info pages: own description and the same text the shop page shows (index.html PAGES), so search engines get it without running JavaScript
+$fm = fn($v) => '৳' . number_format((float)$v);
+$INFO_DESC = [
+  'about' => 'About Own Beauty BD: a Bangladeshi beauty and skincare shop selling 100% original Korean and global products from brands and authorised importers.',
+  'contact' => 'Contact Own Beauty BD: hotline, WhatsApp, email and office address. Ask us about products, orders or building a skincare routine.',
+  'faq' => 'Answers about original products, delivery time and charges, bKash and Nagad payment, cash on delivery, coupons and choosing skincare at Own Beauty BD.',
+  'delivery' => 'Own Beauty BD delivery charges and time inside Dhaka, Dhaka suburbs and outside Dhaka. Free delivery on big orders. Cash on delivery all over Bangladesh.',
+  'returns' => 'Own Beauty BD return and refund policy: what to do if an item arrives damaged, leaking or wrong, and when sealed products can be returned.',
+  'terms' => 'Terms and conditions of shopping at Own Beauty BD: prices in BDT, order cancellation, offers and coupons.',
+  'privacy' => 'Own Beauty BD privacy policy: what customer details we collect, why we collect them and who we share them with.'];
+$INFO_BODY = function (string $k) use ($st, $fm): string {
+  $in = $st['inside'] ?? 70; $sb = $st['sub'] ?? 100; $out = $st['outside'] ?? 130; $free = $st['freeOver'] ?? 2000;
+  switch ($k) {
+    case 'about': return '<p>Own Beauty BD is a Bangladeshi beauty and skincare shop. We started because finding genuine products online was hard, and fakes were everywhere.</p><p>Every product we sell comes from the brand or an authorised importer, with batch numbers we can trace. We choose formulas that work in our climate: light sunscreens for humid summers, rich barrier creams for dry winters.</p><p>Our team is happy to help you build a routine. Call us, message us on WhatsApp, or drop by our Dhanmondi office.</p>';
+    case 'contact':
+      $adr = trim((string)($st['address'] ?? '')); $wa = preg_replace('/\D/', '', (string)($st['whatsapp'] ?? '8801934237130'));
+      return '<p><b>Hotline</b><br>' . seo_e($st['hotline'] ?? '01934-237130') . ' (10am–10pm, every day)</p><p><b>WhatsApp</b><br>+' . seo_e($wa) . '</p><p><b>Email</b><br>' . seo_e($st['email'] ?? 'ownbeautybd@gmail.com') . '</p>'
+        . ($adr !== '' && stripos($adr, 'House 00') === false ? '<p><b>Office</b><br>' . seo_e($adr) . '</p>' : '');
+    case 'faq':
+      $qa = [['Are your products original?', 'Yes. We buy only from brands and authorised importers. If you ever receive a product you believe is not authentic, we refund you in full.'],
+        ['How long does delivery take?', 'Inside Dhaka 24–48 hours. Dhaka suburbs 2–3 days. Outside Dhaka 2–4 days.'],
+        ['How much is delivery?', 'Inside Dhaka ' . $fm($in) . ', suburbs ' . $fm($sb) . ', outside Dhaka ' . $fm($out) . '. Free on orders over ' . $fm($free) . '.'],
+        ['Can I pay with bKash or Nagad?', 'Yes. Choose bKash or Nagad at checkout, send money to our number, and enter the transaction ID. Cash on delivery is also available.'],
+        ['Can I check the parcel before paying?', 'Yes, you can check the outer packaging and item count in front of the delivery person.'],
+        ['How do I use a coupon?', 'Enter the code in your bag or at checkout and press Apply. One coupon per order.'],
+        ['How do I know which product suits my skin?', "Use 'Shop by skin concern' on the home page, or message us on WhatsApp with a photo and we'll suggest a routine."]];
+      $o = ''; foreach ($qa as [$q, $a]) $o .= '<h2>' . seo_e($q) . '</h2><p>' . seo_e($a) . '</p>'; return $o;
+    case 'delivery': return '<table><thead><tr><th>Area</th><th>Charge</th><th>Time</th></tr></thead><tbody><tr><td>Inside Dhaka city</td><td>' . $fm($in) . '</td><td>24–48 hours</td></tr><tr><td>Dhaka suburbs (Gazipur, Narayanganj, Savar, Keraniganj, Tongi)</td><td>' . $fm($sb) . '</td><td>2–3 days</td></tr><tr><td>Outside Dhaka</td><td>' . $fm($out) . '</td><td>2–4 days</td></tr></tbody></table><p>Orders over ' . $fm($free) . ' ship free anywhere in Bangladesh. Orders placed after 6pm are processed the next day. We deliver through trusted courier partners.</p>';
+    case 'returns': return '<p>We want you to be happy with every order.</p><ul><li>If an item arrives damaged, leaking or wrong, tell us within <b>3 days</b> with a photo or video of the unboxing. We\'ll send a replacement at no cost.</li><li>Unopened, sealed products can be returned within 7 days. Delivery charges are not refunded.</li><li>For hygiene reasons we cannot accept returns of opened makeup or skincare unless it is faulty.</li><li>Refunds go to your bKash or Nagad within 3–5 working days after we receive the item.</li></ul>';
+    case 'privacy': return '<p>We collect your name, phone number and address only to deliver your orders and contact you about them.</p><ul><li>We never sell or share your details with anyone except the courier delivering your parcel.</li><li>Payment transaction IDs are used only to verify your payment.</li><li>You can ask us to delete your details at any time by contacting us.</li></ul>';
+    case 'terms': return '<ul><li>Prices are in Bangladeshi Taka (৳) and include VAT.</li><li>We may cancel an order if a product goes out of stock or the price was listed in error. We\'ll refund any advance payment in full.</li><li>Offers and coupons cannot be combined unless stated.</li><li>Product images are for illustration. Packaging may vary by batch.</li></ul>';
+  }
+  return '';
+};
 $STATIC = ['shop' => ['Shop all products', 'Shop original Korean and global skincare, makeup and hair care in Bangladesh. Cash on delivery all over Bangladesh.'],
   'offers' => ['Offers & discounts', 'Today\'s beauty deals and discounts at Own Beauty BD — original skincare and makeup at the best price in Bangladesh.'],
   'brands' => ['All brands', 'All Korean and global beauty brands at Own Beauty BD Bangladesh — 100% original products.'],
@@ -172,8 +206,9 @@ if ($seg === '') {
   $seo['title'] = ucwords(str_replace('-', ' ', $arg)) . ' Price in Bangladesh';
   $seo['desc'] = seo_cut('Shop original ' . str_replace('-', ' ', $arg) . ' in Bangladesh at Own Beauty BD. Cash on delivery all over Bangladesh.');
 } elseif (isset($STATIC[$seg])) {
-  [$seo['title'], $d] = $STATIC[$seg]; if ($d !== '') $seo['desc'] = $d;
-  $seo['body'] = '<h1>' . seo_e($seo['title']) . '</h1>' . ($seg === 'shop' ? $plist($vis, 200) : '');
+  [$seo['title'], $d] = $STATIC[$seg]; if ($d === '') $d = $INFO_DESC[$seg] ?? ''; if ($d !== '') $seo['desc'] = $d;
+  $seo['body'] = '<h1>' . seo_e($seo['title']) . '</h1>' . ($seg === 'shop' ? $plist($vis, 200) : $INFO_BODY($seg));
+  if (isset($INFO_DESC[$seg])) $seo['ld'][] = $crumbs([['Home', SEO_SITE . '/'], [$seo['title'], $seo['url']]]);
   if ($seg === 'brands') { $o = ''; foreach (seo_brands() as $b) $o .= '<li><a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a></li>'; $seo['body'] .= "<ul>$o</ul>"; }
 } elseif (isset($PRIVATE[$seg])) {
   $seo['title'] = $PRIVATE[$seg]; $seo['robots'] = 'noindex,follow';
