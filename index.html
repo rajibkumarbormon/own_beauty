@@ -3572,7 +3572,7 @@ function variantChips(x,asLinks){
     return `<div class="vars">${g.map(m=>el(m,"sw","",`style="background:${m.color&&/^#[0-9a-fA-F]{6}$/.test(m.color)?m.color:shadeHex(m.shade)}"`)).join("")}<span class="varname">Shade: ${esc(cur?.shade||"")}</span></div>`}
   return `<div class="vars">${g.map(m=>el(m,"sz",esc(m.size||"Standard"))).join("")}</div>`;
 }
-const bsrc=v=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
+const bsrc=(v,x)=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+(x&&x.id?mediaName(x):"")+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
 const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{16}$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
 const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const alnum=t=>plainTxt(t).replace(/[^a-z0-9]/g,"");
@@ -3583,7 +3583,7 @@ const IC_RESTOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const soldTag=x=>soldOut(x)?`<span class="restock" aria-label="Sold out, restocking soon"><i>${IC_RESTOCK}</i><b class="rs-l">Restocking Soon</b><b class="rs-s">Sold Out</b></span>`:"";
 const notifyBtn=(x,cls="")=>`<a class="notifybtn ${cls}" href="${notifyHref(x)}" target="_blank" rel="noopener">${IC_BELL}<span>Notify me</span></a>`;
 const notifyHref=x=>{const wa=String(S.settings.whatsapp||"").replace(/\D/g,"");return wa?`https://wa.me/${wa}?text=${encodeURIComponent("Hi! Please tell me when this is back in stock: "+fullName(x))}`:"#contact"};
-const imgOf0=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img)}" alt="${esc(fullName(x))}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
+const imgOf0=(x,w)=>okPImg(x.img)?`<img src="${bsrc(x.img,x)}" alt="${esc(fullName(x))}" loading="lazy" decoding="async"${/^(https|m):/.test(x.img)?` onerror="this.style.opacity=0"`:""}>`:PICS[x.id]&&/^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(PICS[x.id].src)?`<img src="/${PICS[x.id].src}" alt="${esc(x.n)}" loading="lazy" style="object-fit:contain;background:#fff">`:productSvg(x,w);
 /* every product picture: sold-out products get the same simple label everywhere (cards, home sections, offers, product page) */
 const imgOf=(x,w)=>soldOut(x)?`<span class="soldwrap">${imgOf0(x,w)}${soldTag(x)}</span>`:imgOf0(x,w);
 const tint=x=>`background:${hex(x.col)}66`;
@@ -3658,6 +3658,8 @@ function slugMap(){const L=S.products||[];if(_sm&&_smSrc===L&&_smN===L.length)re
   _smSrc=L;_smN=L.length;return _sm={byS,byId}}
 const pSlug=id=>slugMap().byId[id]||slug(id);
 const pUrl=id=>"/product/"+pSlug(id);
+/* "product-name-" in front of a photo id, so the photo address says what it shows (the server maps it to the same file) */
+const mediaName=x=>{const s=String(pSlug(x.id)||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80).replace(/-+$/,"");return s?s+"-":""};
 function h2p(h){h=String(h||"").replace(/^#/,"");if(h==="")return "/";if(h in PATHS)return "/"+PATHS[h];
   const m=h.match(/^(product|done|admin|cat|brand|type|page|guide)-(.+)$/);if(!m)return null;
   return "/"+PFX[m[1]]+"/"+(m[1]==="product"?pSlug(m[2]):encodeURIComponent(m[2]))}
@@ -4697,7 +4699,7 @@ V.product=id=>{
      ${soldOut(x)?"":off(x)?`<span class="pd-off"><b>-${off(x)}%</b><small>OFF</small></span>`:""}<span class="pd-auth">${IC.shield} 100% Authentic</span>
      <div class="pd-disc"><div class="pd-zoom">${imgOf(x.imgs&&x.imgs.length?{...x,img:x.imgs[Math.min(pd.gi||0,x.imgs.length-1)]}:x,200).replace(' loading="lazy"',' fetchpriority="high"')}</div></div>
      ${keyIngs.slice(0,2).map((g,i)=>`<span class="pd-chip c${i}">${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>
-    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g))}" alt="" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
+    ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g,x))}" alt="${esc(x.n)} photo ${i+1}" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
     <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>

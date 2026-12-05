@@ -13,7 +13,7 @@ foreach (seo_sub_pages() as [$c, $s]) $add(SEO_SITE . '/category/' . seo_slug($c
 foreach (seo_coll_pages() as [$cs, $ts]) $add(SEO_SITE . '/collection/' . $cs . ($ts !== '' ? '/' . $ts : ''), 0, 'daily', $ts === '' ? '0.8' : '0.6');
 $bc = seo_brand_counts();
 foreach (seo_brands() as $b) if (($bc[$b] ?? 0) >= SEO_MIN_BRAND) $add(SEO_SITE . '/brand/' . seo_slug($b), 0, 'weekly', '0.6');
-foreach (seo_visible() as $id => $p) $add(seo_purl((string)$id), (int)($p['_t'] ?? 0), 'weekly', '0.9', seo_img((string)$id, $p), (string)($p['n'] ?? ''));
+foreach (seo_visible() as $id => $p) $add(seo_purl((string)$id), (int)($p['_t'] ?? 0), 'weekly', '0.9', implode(' ', seo_imgs((string)$id, $p)), (string)($p['n'] ?? ''));
 foreach (seo_col('pages') as $id => $pg) if (!empty($pg['title'])) $add(SEO_SITE . '/page/' . rawurlencode((string)$id), (int)($pg['_t'] ?? 0), 'weekly', '0.6');
 foreach (seo_guides() as $id => $t) $add(SEO_SITE . '/blog/' . $id, 0, 'monthly', '0.5');
 foreach (['about', 'contact', 'faq', 'delivery', 'returns', 'terms', 'privacy'] as $p) $add(SEO_SITE . "/$p", 0, 'monthly', '0.3');
@@ -21,6 +21,6 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://ww
 foreach ($u as [$loc, $ms, $freq, $pri, $img, $title]) {
   echo '<url><loc>' . seo_e($loc) . '</loc>' . ($ms > 0 ? '<lastmod>' . gmdate('Y-m-d', (int)($ms / 1000)) . '</lastmod>' : '')
     . "<changefreq>$freq</changefreq><priority>$pri</priority>"
-    . ($img !== '' && substr($img, -9) !== '/logo.png' ? '<image:image><image:loc>' . seo_e($img) . '</image:loc></image:image>' : '') . "</url>\n";
+    . implode('', array_map(fn($i) => '<image:image><image:loc>' . seo_e($i) . '</image:loc></image:image>', array_filter(explode(' ', $img), fn($i) => $i !== '' && substr($i, -9) !== '/logo.png'))) . "</url>\n";
 }
 echo "</urlset>\n";

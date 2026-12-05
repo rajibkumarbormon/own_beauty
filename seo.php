@@ -54,8 +54,21 @@ function seo_has_pic(string $id, array $p): bool {
   return (bool)preg_match('#^img/[A-Za-z0-9_-]+\.(jpg|png|webp)$#', (string)$src);
 }
 function seo_visible(): array { $o = []; foreach (seo_products() as $id => $p) if (seo_has_pic((string)$id, $p)) $o[(string)$id] = $p; return $o; }
+/** Photo address with the product name in it, e.g. /media/cosrx-snail-essence-100ml-<id>.webp (same rule as mediaName() in index.html) */
+function seo_media(string $id, string $hex): string {
+  $s = (string)(seo_slugmap()[1][$id] ?? '');
+  $s = rtrim(substr(trim((string)preg_replace('/[^a-z0-9-]+/', '-', strtolower($s)), '-'), 0, 80), '-');
+  return '/media/' . ($s !== '' ? $s . '-' : '') . $hex . '.webp';
+}
+/** All photos of a product (main first, at most 6), as full addresses */
+function seo_imgs(string $id, array $p): array {
+  $L = []; foreach (array_merge([(string)($p['img'] ?? '')], array_map('strval', (array)($p['imgs'] ?? []))) as $v)
+    if (preg_match('/^m:([a-f0-9]{16})$/', $v, $mm)) $L[$mm[1]] = SEO_SITE . seo_media($id, $mm[1]);
+  $L = array_values($L);
+  return $L ? array_slice($L, 0, 6) : [seo_img($id, $p)];
+}
 function seo_img(string $id, array $p): string {
-  if (!empty($p['img']) && preg_match('/^m:([a-f0-9]{16})$/', (string)$p['img'], $mm)) return SEO_SITE . '/media/' . $mm[1] . '.webp';
+  if (!empty($p['img']) && preg_match('/^m:([a-f0-9]{16})$/', (string)$p['img'], $mm)) return SEO_SITE . seo_media($id, $mm[1]);
   if (!empty($p['img']) && preg_match('/^[A-Za-z0-9_-]+$/', (string)$p['img'])) return SEO_SITE . '/_blob/' . $p['img'];
   if (!empty($p['img']) && preg_match('#^https://[^"<>\s]+$#', (string)$p['img'])) return (string)$p['img'];
   $src = seo_pics()[$id]['src'] ?? '';

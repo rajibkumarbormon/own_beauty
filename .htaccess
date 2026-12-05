@@ -20,6 +20,8 @@ RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # Search engines: sitemap and robots
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# Product photos with the product name in the address (better for Google Images): /media/name-<id>.webp is /media/<id>.webp
+RewriteRule ^media/[a-z0-9-]+-([a-f0-9]{16})\.webp$ media/$1.webp [L]
 RewriteRule ^robots\.txt$ robots.php [L]
 # Facebook / Instagram catalogue feed, and its JPG photos (made once, then served as files)
 RewriteRule ^catalog\.xml$ catalog.php [L]

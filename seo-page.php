@@ -107,12 +107,14 @@ if ($seg === '') {
     if (!empty($full['ing'])) $p['ing'] = $full['ing'];
     $seo['desc'] = trim((string)($p['seoDesc'] ?? '')) ?: seo_cut('Buy original ' . $n . ' in Bangladesh at ৳' . seo_num($p['p'] ?? 0) . ' from Own Beauty BD. ' . $plain);
     $seo['img'] = seo_img($id, $p); $seo['type'] = 'product';
+    // for Facebook / WhatsApp share cards a JPG works everywhere (made once from the photo by feedimg.php)
+    if (preg_match('/^m:([a-f0-9]{16})$/', (string)($p['img'] ?? ''), $mo) && is_file(__DIR__ . '/feedimg.php')) $seo['ogimg'] = SEO_SITE . '/feed-img/' . $mo[1] . '.jpg';
     // the big product photo is the first thing people see: ask the browser to fetch it straight away
     $first = (string)(($p['imgs'][0] ?? '') ?: ($p['img'] ?? ''));
-    if (preg_match('/^m:([a-f0-9]{16})$/', $first, $mm)) $seo['preload'] = '/media/' . $mm[1] . '.webp';
+    if (preg_match('/^m:([a-f0-9]{16})$/', $first, $mm)) $seo['preload'] = seo_media($id, $mm[1]);
     $price = seo_num($p['p'] ?? 0); $instock = (int)($p['stock'] ?? 0) > 0;
     if (!isset($vis[$id])) $seo['robots'] = 'noindex,follow';
-    $prod = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $n, 'image' => [$seo['img']], 'description' => seo_cut($plain ?: $seo['desc']), 'sku' => $id, 'url' => $canon,
+    $prod = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $n, 'image' => seo_imgs($id, $p), 'description' => seo_cut($plain ?: $seo['desc']), 'sku' => $id, 'url' => $canon,
       'offers' => ['@type' => 'Offer', 'url' => $canon, 'priceCurrency' => 'BDT', 'price' => $price, 'itemCondition' => 'https://schema.org/NewCondition',
         'availability' => $instock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'seller' => ['@type' => 'Organization', 'name' => $SITE],
         'priceValidUntil' => date('Y-m-d', strtotime('+6 months')),
@@ -124,7 +126,23 @@ if ($seg === '') {
     if (!empty($p['c'])) $prod['category'] = (string)$p['c'];
     [$rc, $ra] = seo_rating($id);
     if ($rc > 0) $prod['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $ra, 'reviewCount' => $rc, 'bestRating' => 5, 'worstRating' => 1];
-    $seo['ld'][] = $prod;
+    if (!empty($p['sku'])) $prod['mpn'] = (string)$p['sku'];
+    // size / colour options: each option has its own page, so tell Google they belong together (ProductGroup with its variants)
+    $grp = (string)($p['group'] ?? ''); $vt = (string)($p['vtype'] ?? '') === 'color' ? 'color' : 'size';
+    $mates = $grp !== '' ? array_filter($vis + [$id => $p], fn($q) => (string)($q['group'] ?? '') === $grp) : [];
+    if (count($mates) > 1) {
+      if (!empty($p['vlabel'])) $prod[$vt] = (string)$p['vlabel'];
+      $prod['inProductGroupWithID'] = $grp; unset($prod['@context']);
+      $base = trim((string)preg_replace('/\s*\([^()]*\)\s*$/', '', $n)) ?: $n;
+      $vars = [$prod];
+      foreach ($mates as $k => $q) if ((string)$k !== (string)$id) { $v = ['@type' => 'Product', 'url' => seo_purl((string)$k), 'name' => (string)($q['n'] ?? ''), 'image' => seo_img((string)$k, $q), 'sku' => (string)$k, 'inProductGroupWithID' => $grp,
+        'offers' => ['@type' => 'Offer', 'url' => seo_purl((string)$k), 'priceCurrency' => 'BDT', 'price' => seo_num($q['p'] ?? 0), 'itemCondition' => 'https://schema.org/NewCondition', 'availability' => (int)($q['stock'] ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock']];
+        if (!empty($q['vlabel'])) $v[$vt] = (string)$q['vlabel']; $vars[] = $v; }
+      $g = ['@context' => 'https://schema.org', '@type' => 'ProductGroup', 'name' => $base, 'url' => $canon, 'productGroupID' => $grp, 'variesBy' => 'https://schema.org/' . $vt, 'description' => $prod['description'], 'hasVariant' => $vars];
+      if (isset($prod['brand'])) $g['brand'] = $prod['brand'];
+      if (isset($prod['aggregateRating'])) $g['aggregateRating'] = $prod['aggregateRating'];
+      $seo['ld'][] = $g;
+    } else $seo['ld'][] = $prod;
     $cr = [['Home', SEO_SITE . '/']];
     foreach (seo_cats() as $c) if ($c['id'] === ($p['c'] ?? null)) $cr[] = [seo_cat_name($c), SEO_SITE . '/category/' . seo_slug($c['id'])];
     $ps = seo_sub_of($p); if ($ps !== '' && count($cr) > 1) foreach (seo_subs()[$p['c']] ?? [] as $x) if ($x[0] === $ps) $cr[] = [$x[1], $cr[1][1] . '/' . $ps];
@@ -260,12 +278,12 @@ $tags = '<title>' . seo_e($full) . "</title>\n"
   . '<meta property="og:title" content="' . seo_e($full) . "\">\n"
   . '<meta property="og:description" content="' . seo_e($seo['desc']) . "\">\n"
   . '<meta property="og:url" content="' . seo_e($seo['url']) . "\">\n"
-  . '<meta property="og:image" content="' . seo_e($seo['img']) . "\">\n"
+  . '<meta property="og:image" content="' . seo_e($seo['ogimg'] ?? $seo['img']) . "\">\n"
   . '<meta property="og:image:alt" content="' . seo_e($seo['title']) . "\">\n"
   . '<meta name="twitter:card" content="summary_large_image">' . "\n"
   . '<meta name="twitter:title" content="' . seo_e($full) . "\">\n"
   . '<meta name="twitter:description" content="' . seo_e($seo['desc']) . "\">\n"
-  . '<meta name="twitter:image" content="' . seo_e($seo['img']) . "\">\n"
+  . '<meta name="twitter:image" content="' . seo_e($seo['ogimg'] ?? $seo['img']) . "\">\n"
   . (!empty($seo['preload']) ? '<link rel="preload" as="image" href="' . seo_e($seo['preload']) . '" fetchpriority="high">' . "\n" : '');
 if ($seo['type'] === 'product' && isset($price)) $tags .= '<meta property="product:price:amount" content="' . seo_e($price) . "\">\n<meta property=\"product:price:currency\" content=\"BDT\">\n";
 foreach ($seo['ld'] as $ld) $tags .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
