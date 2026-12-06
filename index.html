@@ -4760,7 +4760,7 @@ V.product=id=>{
     <div class="pd-del">${IC.truck}<span>Delivery: Dhaka <b>${fmt(S.settings.inside)}</b> · Outside Dhaka <b>${fmt(S.settings.outside)}</b> · <b>Free</b> over ${fmt(S.settings.freeOver)}</span></div>
     <div class="pd-help">${IC.headset}<span>Not sure if it suits your skin? Call <b>${esc(S.settings.hotline)}</b>${wa?` or <a class="link" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I want to ask about: "+x.n)}" target="_blank" rel="noopener">ask on WhatsApp</a>`:""}.</span></div>
    </div></div>
-  <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${tabBody[pd.tab]||tabBody.desc}</div></section>
+  <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${(k=>["desc","use","ing"].map(t=>`<div data-pane="${t}"${t===k?"":" hidden"}>${tabBody[t]}</div>`).join(""))(tabBody[pd.tab]?pd.tab:"desc")}</div></section>
   ${pdMore(x,keyIngs)}
   ${pdReviews(x)}
   ${related.length?`<section class="s"><div class="archhead"><div><span class="t10eye">${IC.spark} Pairs well with</span><h2>You may also like</h2></div><a class="viewall" href="#cat-${slug(x.c)}">More ${esc(catName(x.c))} ${IC.arrow}</a></div>${gridHtml(related)}</section>`:""}

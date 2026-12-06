@@ -144,9 +144,8 @@ def write(p, f, name, pid, shared=False):
     size = (re.search(r'(\d+(?:\.\d+)?\s?(?:ml|g|gm|kg|l|oz|pcs|pieces|sheets?|patches|pads|ea|capsules|tablets)\b)', name, re.I) or [None, ''])[1]
     if size: hi.append(f'Pack size: {size}')
     if hi: H += '<h3>Highlights</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in hi) + '</ul>'
-    H += '<h3>How to use</h3><ol>' + ''.join(f'<li>{e(s)}</li>' for s in st) + '</ol>'
+    # how to use and the full ingredient list have their own tabs on the product page, so they are not repeated here
     H += '<h3>Tips from Own Beauty BD</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in tp) + '</ul>'
-    if f['inci']: H += f'<h3>Full ingredient list</h3><p>{e(f["inci"])}</p>'
     if mk: H += f'<h3>Made in</h3><p>{e(mk)}</p>'
     H += PROMISE
     names = [IK[k][0] for k in ks]
