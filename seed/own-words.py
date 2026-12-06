@@ -3,11 +3,13 @@
 # the old texts and kept in seed/own-facts.json; the words come from seed/own_words_kb.py.
 # Safe to run again: it rebuilds from the saved facts. Run from the repository root:
 #   python3 seed/own-words.py
-import json, os, re, glob, hashlib, html, sys
+import json, os, re, glob, hashlib, html, sys, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hand_written import H as HAND
 from own_words_kb import ING, T, FLAGS, FLAG_TXT, SKIN, SKIN_TXT, SKIN_SHORT, HAIR, HAIR_TXT, CONCERN_TXT
 
 PD, PR, FACTS = 'data/pdesc', 'data/products', 'seed/own-facts.json'
+SRC = '466c7c23'   # last commit with the original (copied) texts, read only for facts
 PROMISE = '<h3>Why buy from Own Beauty BD</h3><ul><li>100% original, from the brand or authorised importers</li><li>Cash on delivery all over Bangladesh</li><li>Return within 3 days if it arrives damaged, leaking or wrong</li><li>Help on WhatsApp before and after you buy</li></ul>'
 TAIL = '100% original from Own Beauty BD, with cash on delivery all over Bangladesh.'
 SUBS = {c: [(x['s'], re.compile(x['re'], re.I)) for x in L] for c, L in json.load(open('subcats.json')).items() if c[0] != '_'}
@@ -37,7 +39,7 @@ def facts_from(p, q):
         if re.search(r'^(full )?ingredients?( list)?$|full ingredient|full material', k): inci = plain(v)
     if not inci and not ing.startswith('Key ingredients') and ing.count(',') >= 5: inci = ing
     inci = re.sub(r'^(full )?ingredients?( list)?:\s*', '', inci, flags=re.I).strip()
-    keytxt = ' '.join(plain(v) for k, v in sec.items() if re.search(r'key ingredient|active|benefit|works', k)) + ' ' + (ing if ing.startswith('Key ingredients') else '')
+    keytxt = ' '.join(plain(v) for k, v in sec.items() if re.search(r'key ingredient|active|benefit|works|_intro', k)) + ' ' + (ing if ing.startswith('Key ingredients') else '') + ' ' + re.sub(r'Key ingredients:.*', '', q.get('d') or '')
     alltxt = plain(q.get('h', '')).replace(inci, ' ') + ' ' + (q.get('d') or '') + ' ' + (p.get('d') or '') + ' ' + (q.get('use') or '')
     suits = ' '.join(plain(v) for k, v in sec.items() if re.search(r'suit|who|skin type', k)) + ' ' + (q.get('d') or '')
     use = q.get('use') or p.get('use') or plain(sec.get('how to use', ''))
@@ -109,17 +111,20 @@ def write(p, f, name, pid, shared=False):
     if f.get('age'): out.append(f'Suitable from {f["age"]}.')
     out.append(role)
     intro = ' '.join(out)
+    hd = HAND.get(pid)
+    if hd: intro = hd['intro']
     # how to use
     amt = f.get('amt') or amt0
     f = dict(f, inci=re.sub(r'\s*(?:Total ingredient|Please note|Note:|Ingredient lists?|Ingredients? (?:may|can|are)|Always check|\*).*$', '', f['inci'], flags=re.I).rstrip(' ,;'))
     m = re.match(r'pump (.+?)\s*times?$', amt)
     if m: amt = {'once': 'one pump', 'twice': 'two pumps'}.get(m.group(1), m.group(1) + ' pumps')
-    st = [s.replace('{amt}', amt) for s in steps]
+    st = list(hd['use']) if hd else [s.replace('{amt}', amt) for s in steps]
     st = [s if s.strip() else s for s in st if s.strip() and '{amt}' not in s]
-    if f.get('min') and not any('minute' in s for s in st): st.insert(max(1, len(st) - 1), f'Leave it on for about {f["min"]} minutes.')
-    if f.get('freq') and not any(f['freq'] in s for s in st): st.append(f'Use it {f["freq"]}.' if f['freq'] != 'daily' else 'Use it every day for the best results.')
-    if f.get('time') == 'am': st.append('It works best in your morning routine.')
-    if f.get('time') == 'pm': st.append('It works best in your night routine.')
+    if hd: pass
+    elif f.get('min') and not any('minute' in s for s in st): st.insert(max(1, len(st) - 1), f'Leave it on for about {f["min"]} minutes.')
+    if f.get('freq') and not hd and not any(f['freq'] in s for s in st): st.append(f'Use it {f["freq"]}.' if f['freq'] != 'daily' else 'Use it every day for the best results.')
+    if f.get('time') == 'am' and not hd: st.append('It works best in your morning routine.')
+    if f.get('time') == 'pm' and not hd: st.append('It works best in your night routine.')
     tp = list(tips)
     if any(k in f['act'] for k in ('retinol', 'glycolic', 'lactic', 'mandelic', 'aha', 'salicylic', 'vitc', 'tranexamic')) and not any('sunscreen' in x.lower() for x in tp):
         tp.append('Wear sunscreen every morning while you use this product.')
@@ -127,9 +132,12 @@ def write(p, f, name, pid, shared=False):
     # details page
     H = ''   # the intro (d) is shown above these details on the page
     ks = (prim + sec)[:5]
+    if hd and 'keys' in hd: ks = hd['keys']
     if ks: H += '<h3>Key ingredients</h3><ul>' + ''.join(f'<li><b>{e(IK[k][0])}</b>: {e(IK[k][2])}</li>' for k in ks) + '</ul>'
+    if hd: H += '<h3>Why we like it</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in hd['why']) + '</ul>'
     good = [SKIN_TXT[k] for k in f['skin'] if skc or k in ('oily', 'dry', 'sensitive', 'combination', 'all skin types')][:4] + [HAIR_TXT[k] for k in f['hair']][:4]
     if p.get('k') in CONCERN_TXT and p.get('c') in ('Skincare', 'Sunscreen', 'Hair care', 'Body care', 'Combo'): good.append('Anyone working on ' + CONCERN_TXT[p['k']])
+    if hd: good = hd['who']
     if good: H += '<h3>Who it is for</h3><ul>' + ''.join(f'<li>{e(g)}</li>' for g in good) + '</ul>'
     hi = [FLAG_TXT[k] for k in f['flags'] if k in FLAG_TXT][:6]
     if f.get('spf'): hi.insert(0, f'SPF {f["spf"]}{" PA" + f["pa"] if f.get("pa") else ""} broad-spectrum protection')
@@ -157,7 +165,10 @@ nd = np_ = 0
 for dk, ids in sorted(by_dk.items()):
     qf = f'{PD}/{dk}.json'; q = json.load(open(qf)) if os.path.exists(qf) else {}
     base = prods[ids[0]]
-    if dk not in facts: facts[dk] = facts_from(base, q)
+    if dk not in facts:   # facts come from the original texts (before our rewrite), kept in git
+        try: q0 = json.loads(subprocess.run(['git', 'show', f'{SRC}:{qf}'], capture_output=True, text=True, check=True).stdout)
+        except Exception: q0 = q
+        facts[dk] = facts_from(base, q0)
     f = facts[dk]
     name = base.get('n', '')
     if len(ids) > 1: name = re.sub(r'\s*\([^()]*\)\s*$', '', name).strip() or name
