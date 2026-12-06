@@ -148,7 +148,7 @@ if ($seg === '') {
       foreach ($mates as $k => $q) if ((string)$k !== (string)$id) { $v = ['@type' => 'Product', 'url' => seo_purl((string)$k), 'name' => (string)($q['n'] ?? ''), 'image' => seo_img((string)$k, $q), 'sku' => (string)$k, 'inProductGroupWithID' => $grp,
         'offers' => ['@type' => 'Offer', 'url' => seo_purl((string)$k), 'priceCurrency' => 'BDT', 'price' => seo_num($q['p'] ?? 0), 'itemCondition' => 'https://schema.org/NewCondition', 'availability' => (int)($q['stock'] ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock']];
         if (!empty($q['vlabel'])) $v[$vt] = (string)$q['vlabel']; $vars[] = $v; }
-      $g = ['@context' => 'https://schema.org', '@type' => 'ProductGroup', 'name' => $base, 'url' => $canon, 'productGroupID' => $grp, 'variesBy' => 'https://schema.org/' . $vt, 'description' => $prod['description'], 'hasVariant' => $vars];
+      $g = ['@context' => 'https://schema.org', '@type' => 'ProductGroup', 'name' => $base, 'url' => $canon, 'productGroupID' => $grp, 'variesBy' => 'https://schema.org/' . $vt, 'description' => $prod['description'], 'image' => $prod['image'], 'sku' => $grp, 'hasVariant' => $vars];
       if (isset($prod['brand'])) $g['brand'] = $prod['brand'];
       if (isset($prod['aggregateRating'])) $g['aggregateRating'] = $prod['aggregateRating'];
       $seo['ld'][] = $g;
@@ -162,6 +162,32 @@ if ($seg === '') {
       . '<p><b>৳' . seo_e($price) . '</b>' . ($instock ? ' — In stock' : ' — Out of stock') . ($b !== '' ? ' · Brand: <a href="' . SEO_SITE . '/brand/' . seo_slug($b) . '">' . seo_e($b) . '</a>' : '') . '</p>'
       . '<p>' . seo_e($plain) . '</p>' . (!empty($p['use']) ? '<h2>How to use</h2><p>' . seo_e($p['use']) . '</p>' : '') . (!empty($p['ing']) ? '<h2>Ingredients</h2><p>' . seo_e($p['ing']) . '</p>' : '')
       . (!empty($full['h']) ? '<section>' . strip_tags((string)$full['h'], '<p><ul><ol><li><strong><b><em><i><br><h3><h4><h5><table><thead><tbody><tr><td><th>') . '</section>' : '');
+    // Bangla summary + common questions (same text as pdMore() in index.html)
+    $BN = json_decode((string)@file_get_contents(__DIR__ . '/bn.json'), true) ?: [];
+    $bd = fn($v) => strtr(number_format((float)round((float)$v)), ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+    $en = fn($v) => number_format((float)round((float)$v));
+    $pn = (string)($p['n'] ?? ''); $pp = (float)($p['p'] ?? 0); $po = (float)($p['o'] ?? 0); $poff = $po > $pp ? (int)round((1 - $pp / $po) * 100) : 0;
+    $org = trim((string)($p['mk'] ?? '')) ?: (preg_match('/Made in ([A-Z][A-Za-z ]+?)\./', (string)($p['d'] ?? ''), $om) ? trim($om[1]) : '');
+    $kind = $BN['sub'][seo_sub_of($p)] ?? $BN['cat'][$p['c'] ?? ''] ?? 'বিউটি প্রোডাক্ট'; $con = $BN['concern'][$p['k'] ?? ''] ?? ''; $orgBn = $BN['origin'][$org] ?? '';
+    $ki = []; if (preg_match('/Key ingredients:\s*([^.]+)/', (string)($p['ing'] ?? ''), $km)) foreach (explode(',', $km[1]) as $g) { $g = trim((string)preg_replace('/\s*\(.*?\)/', '', trim($g))); if ($g !== '' && !isset($ki[strtolower($g)])) $ki[strtolower($g)] = ucfirst($g); }
+    $ki = array_slice(array_values($ki), 0, 3);
+    $sIn = $st['inside'] ?? 70; $sSub = $st['sub'] ?? 100; $sOut = $st['outside'] ?? 130; $sFree = $st['freeOver'] ?? 2000;
+    $bnTxt = $pn . ' একটি অরিজিনাল ' . $kind . ($orgBn !== '' ? ', যা ' . $orgBn . ' তৈরি' : '') . '।' . ($b !== '' ? ' ব্র্যান্ড: ' . $b . '।' : '') . ($con !== '' ? ' এটি বিশেষ করে ' . $con . '-এর জন্য ভালো।' : '') . ($ki ? ' মূল উপাদান: ' . implode(', ', $ki) . '।' : '')
+      . ' Own Beauty BD-তে বাংলাদেশে এর দাম ৳' . $bd($pp) . ($poff ? ' (আগের দাম ৳' . $bd($po) . ', ' . $bd($poff) . '% ছাড়)' : '') . '। ' . ($instock ? 'এখন স্টকে আছে।' : 'এই মুহূর্তে স্টকে নেই।')
+      . ' ঢাকার ভেতরে ডেলিভারি চার্জ ৳' . $bd($sIn) . ' (২৪–৪৮ ঘণ্টা), ঢাকার বাইরে ৳' . $bd($sOut) . ' (২–৪ দিন); ৳' . $bd($sFree) . '-এর বেশি অর্ডারে ডেলিভারি ফ্রি। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদেও পেমেন্ট করা যায়। প্রতিটি প্রোডাক্ট ১০০% অরিজিনাল ও সিল করা।';
+    $CL = ['Acne' => 'Acne & Breakouts', 'Dark spots' => 'Dark Spots & Pigmentation', 'Dry skin' => 'Dry & Dehydrated', 'Oily skin' => 'Oily Skin & Pores', 'Sensitive' => 'Sensitive Skin', 'Hair fall' => 'Hair Fall & Scalp'];
+    $steps = array_map(fn($v) => preg_match('/[.!?]$/', $v) ? $v : $v . '.', array_slice(array_values(array_filter(array_map('trim', preg_split('/(?<=\.)\s+(?=[A-Z])|\s*[•\n]+\s*/u', (string)($p['use'] ?? '')) ?: []), 'strlen')), 0, 2));
+    $qa = array_values(array_filter([
+      ['Is this ' . $pn . ' original?', 'Yes. Own Beauty BD sources ' . ($b !== '' ? $b : 'its') . ' products only from the brand or authorised importers, and every pack arrives sealed. If you ever believe an item is not authentic, we refund you in full.'],
+      ['What is the price of ' . $pn . ' in Bangladesh?', $pn . ' costs ৳' . $en($pp) . ' at Own Beauty BD' . ($poff ? ', down from ৳' . $en($po) . ' (you save ' . $poff . '%)' : '') . '. The price includes VAT' . ($instock ? ' and it is in stock now.' : ', and it is out of stock right now.')],
+      isset($CL[$p['k'] ?? '']) ? ['Who is it best for?', 'It is best for ' . strtolower($CL[$p['k']]) . '. Not sure it suits your skin? Message us on WhatsApp and we will help you choose.'] : null,
+      $steps ? ['How do I use it?', implode(' ', $steps)] : null,
+      ['How fast is delivery and what does it cost?', 'Inside Dhaka ৳' . $en($sIn) . ' (24–48 hours), Dhaka suburbs ৳' . $en($sSub) . ' (2–3 days), outside Dhaka ৳' . $en($sOut) . ' (2–4 days). Delivery is free on orders over ৳' . $en($sFree) . ', and you can pay cash on delivery.'],
+      $org !== '' ? ['Where is it made?', 'This product is made in ' . $org . '.'] : null,
+      ['বাংলাদেশে ' . $pn . ' এর দাম কত?', 'Own Beauty BD-তে ' . $pn . ' এর দাম ৳' . $bd($pp) . '। সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন।']]));
+    $seo['body'] .= '<section lang="bn"><h2>বাংলায় সংক্ষেপে</h2><p>' . seo_e($bnTxt) . '</p></section><h2>Questions about this product</h2>';
+    foreach ($qa as [$q, $a]) $seo['body'] .= '<h3>' . seo_e($q) . '</h3><p>' . seo_e($a) . '</p>';
+    $seo['ld'][] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $qa)];
     // links to close products help Google find and rank them (same brand first, then the same category)
     $rel = $vis; unset($rel[$id]);
     $sameB = $b !== '' ? array_filter($rel, fn($q) => ($q['b'] ?? '') === $b) : [];

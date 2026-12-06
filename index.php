@@ -24,7 +24,7 @@ function ob_pc_file(): string {
 function ob_pc_fresh(string $f): bool {
   $t = @filemtime($f);
   if (!$t || $t < time() - 600) return false;
-  foreach (['cache/pages/.stamp', 'index.html', 'index.php', 'seo.php', 'seo-page.php', 'lib.php', 'subcats.json', 'pics.json', 'brands.json', 'products.json'] as $x)
+  foreach (['cache/pages/.stamp', 'index.html', 'index.php', 'seo.php', 'seo-page.php', 'lib.php', 'subcats.json', 'bn.json', 'pics.json', 'brands.json', 'products.json'] as $x)
     if ((int)@filemtime(__DIR__ . '/' . $x) >= $t) return false;
   return true;
 }
@@ -117,6 +117,9 @@ if ($px && $GLOBALS['seo_db']) { $cc = json_decode((string)(ob_meta_get('capi_cf
 // sub-category rules (subcats.json) for the menu and category pages
 $subs = json_decode((string)@file_get_contents(__DIR__ . '/subcats.json'), true);
 if (is_array($subs)) { unset($subs['_about']); $head .= '<script>window.OB_SUB=' . json_encode($subs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . "</script>\n"; }
+// Bangla words for the product page summary and FAQ (bn.json)
+$bn = json_decode((string)@file_get_contents(__DIR__ . '/bn.json'), true);
+if (is_array($bn)) { unset($bn['_about']); $head .= '<script>window.OB_BN=' . json_encode($bn, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . "</script>\n"; }
 $extra = (string)($t['head'] ?? '');
 if ($extra !== '' && strlen($extra) < 20000) $head .= $extra . "\n";
 if ($head && ($hp = stripos($html, '</head>')) !== false) $html = substr_replace($html, $head, $hp, 0);   // plain insert: the code may hold \ and $ signs

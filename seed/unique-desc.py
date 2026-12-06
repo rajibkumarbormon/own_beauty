@@ -150,12 +150,22 @@ for f in sorted(glob.glob('data/pdesc/*.json')):
             if p.get('d') != sd: p['d'] = sd; json.dump(p, open(pf, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); nk += 1
     if D0 != json.dumps(D, ensure_ascii=False): json.dump(D, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # where it is made, kept as its own field (mk), since the short text is cut to 150 letters; the K-Beauty / Japanese collections use it
+# only real country names, written one way (the long texts sometimes say "Korea", "United States" or "Not specified")
+COUNTRY = {k.lower(): v for v, ks in {
+    'South Korea': ['South Korea', 'Korea', 'South Kore', 'Republic of Korea'], 'USA': ['USA', 'United States', 'USA Variant', 'US', 'United States of America'],
+    'Japan': ['Japan'], 'India': ['India'], 'France': ['France', 'Franc'], 'Canada': ['Canada'], 'China': ['China'], 'Thailand': ['Thailand'], 'Indonesia': ['Indonesia'],
+    'Spain': ['Spain'], 'Germany': ['Germany'], 'Poland': ['Poland'], 'UK': ['United Kingdom', 'UK', 'England'], 'Switzerland': ['Switzerland'], 'Jamaica': ['Jamaica'],
+    'Chile': ['Chile'], 'Mexico': ['Mexico'], 'Egypt': ['Egypt'], 'Bangladesh': ['Bangladesh'], 'Italy': ['Italy'], 'Taiwan': ['Taiwan'], 'Malaysia': ['Malaysia'],
+    'Vietnam': ['Vietnam'], 'Turkey': ['Turkey'], 'Australia': ['Australia'], 'Belgium': ['Belgium'], 'Netherlands': ['Netherlands'], 'Pakistan': ['Pakistan']}.items() for k in ks}
 nm = 0
 for pf, p in P.items():
     try: D = json.load(open('data/pdesc/' + str(p.get('dk')) + '.json', encoding='utf-8'))
     except Exception: continue
     m = re.search(r'Made in ([A-Z][A-Za-z ]+?)\.', D.get('d', '') or '')
-    mk = m.group(1).strip() if m else ''
-    if mk and p.get('mk') != mk: p['mk'] = mk; json.dump(p, open(pf, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); nm += 1
+    mk = COUNTRY.get(re.sub(r'(?i)^made in\s+', '', m.group(1)).strip().lower(), '') if m else ''
+    if mk != p.get('mk', ''):
+        if mk: p['mk'] = mk
+        else: p.pop('mk', None)
+        json.dump(p, open(pf, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); nm += 1
 print('made in', nm)
 print('cleaned', nc, 'new short descriptions', nd, 'products updated', nk)

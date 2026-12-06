@@ -144,7 +144,7 @@ function ob_order_vars(array $o): array {
   $store = ob_store(); $paid = !empty($o['paid']) || ($o['pay'] ?? 'cod') !== 'cod';
   return ['name' => trim((string)($o['name'] ?? '')) ?: 'Customer', 'order' => $o['id'] ?? '', 'total' => number_format((float)($o['total'] ?? 0)), 'due' => $paid ? '0' : number_format((float)($o['total'] ?? 0)),
     'status' => $o['status'] ?? '', 'phone' => $o['phone'] ?? '', 'hotline' => $store['hotline'] ?? '', 'shop' => 'Own Beauty BD', 'district' => $o['district'] ?? '',
-    'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd', 'reviewlink' => 'ownbeauty.com.bd/account'];
+    'courier' => $o['courier'] ?? '', 'tracking' => $o['trk'] ?? '', 'items' => (string)count($o['items'] ?? []), 'website' => 'ownbeauty.com.bd', 'reviewlink' => 'ownbeauty.com.bd/#review'];
 }
 /** Text for an order status SMS (its own text, or the general one). */
 function ob_status_text(array $sms, string $st): string { $t = trim((string)($sms['tpl']['st_' . $st] ?? '')); return $t !== '' ? $t : (string)$sms['tpl']['status']; }
