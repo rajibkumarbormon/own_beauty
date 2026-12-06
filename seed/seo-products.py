@@ -2,6 +2,7 @@
 #   n (brand + clean name), slug, seoTitle, seoDesc, d (our own short text), exp (expiry, shown as a badge)
 # and our own short description in data/pdesc. Run from the repository root: python3 seed/seo-products.py
 import json,os,re,hashlib,collections
+import sys; sys.exit('seo-products.py is replaced: titles by seed/seo-titles.py, texts by seed/own-words.py (running this would undo them).')
 P='data/products';D='data/pdesc'
 prods={f[:-5]:json.load(open(f'{P}/{f}',encoding='utf-8')) for f in os.listdir(P) if f.endswith('.json')}
 descs={f[:-5]:json.load(open(f'{D}/{f}',encoding='utf-8')) for f in os.listdir(D) if f.endswith('.json')}
