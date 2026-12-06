@@ -5,6 +5,7 @@
 #     who it suits — instead of the same sentence pattern on every product (better for Google: no near-copies).
 #   python3 seed/unique-desc.py            (run from the project folder; only changes files whose text changes)
 import json, glob, re, html, os
+import sys; sys.exit('unique-desc.py is replaced by seed/own-words.py (it would undo the new texts). Run: python3 seed/own-words.py')
 
 def txt(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h or ''))).strip()
 def cut(t, n): return t if len(t) <= n else t[:n - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
