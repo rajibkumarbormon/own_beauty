@@ -111,6 +111,43 @@ try {
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
   // ---- admin: wholesale shop link (the API key stays on the server) ----
+  // Admin → Inventory → "Set up inventory.ownbeauty.com.bd": asks cPanel (its own uapi command on this server, no password
+  // needed) to make the subdomain on this same folder and to get it an SSL certificate, then checks DNS and https.
+  if ($a === 'subsetup') {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    session_write_close(); @set_time_limit(120);
+    $sub = 'inventory'; $root = 'ownbeauty.com.bd'; $fqdn = "$sub.$root"; $steps = [];
+    $can = function_exists('shell_exec') && !in_array('shell_exec', array_map('trim', explode(',', (string)ini_get('disable_functions'))), true);
+    $uapi = ''; foreach (['/usr/bin/uapi', '/usr/local/cpanel/bin/uapi'] as $u) if (@is_executable($u)) { $uapi = $u; break; }
+    $run = function (string $mod, string $fn, array $args) use ($uapi) {
+      $cmd = escapeshellarg($uapi) . ' --output=json ' . escapeshellarg($mod) . ' ' . escapeshellarg($fn);
+      foreach ($args as $k => $v) $cmd .= ' ' . escapeshellarg("$k=$v");
+      $j = json_decode((string)@shell_exec($cmd . ' 2>&1'), true);
+      $r = $j['result'] ?? null;
+      return ['ok' => (int)($r['status'] ?? 0) === 1, 'err' => implode(' ', (array)($r['errors'] ?? [])), 'data' => $r['data'] ?? null, 'raw' => $j === null];
+    };
+    $home = function_exists('posix_getpwuid') && function_exists('posix_geteuid') ? (string)(posix_getpwuid(posix_geteuid())['dir'] ?? '') : (string)getenv('HOME');
+    $dir = __DIR__; $rel = ($home !== '' && strpos($dir, rtrim($home, '/') . '/') === 0) ? substr($dir, strlen(rtrim($home, '/')) + 1) : '';
+    if (!$can || $uapi === '') $steps[] = ['cPanel subdomain', false, $can ? 'This server does not let the website use cPanel\'s own tools (uapi not found).' : 'This server does not let the website run cPanel\'s own tools (shell_exec is switched off).'];
+    elseif ($rel === '') $steps[] = ['cPanel subdomain', false, 'Could not work out the website folder inside your cPanel account.'];
+    else {
+      $r = $run('SubDomain', 'addsubdomain', ['domain' => $sub, 'rootdomain' => $root, 'dir' => $rel, 'disallowdot' => 0]);
+      $exists = !$r['ok'] && preg_match('/already exist|exists/i', $r['err']);
+      if ($exists) { $r2 = $run('SubDomain', 'changedocroot', ['subdomain' => $sub, 'rootdomain' => $root, 'dir' => $rel]); $steps[] = ['cPanel subdomain', true, "Already there; its folder is set to $rel" . ($r2['ok'] ? '' : ' (could not confirm: ' . $r2['err'] . ')')]; }
+      else $steps[] = ['cPanel subdomain', $r['ok'], $r['ok'] ? "Made, using the shop's own folder ($rel)" : ($r['raw'] ? 'cPanel did not answer.' : $r['err'])];
+      $r = $run('SSL', 'start_autossl_check', []);
+      $steps[] = ['SSL certificate (AutoSSL)', $r['ok'], $r['ok'] ? 'Asked cPanel for a free certificate. It can take a few minutes up to a few hours.' : ($r['err'] ?: 'Could not start AutoSSL.')];
+    }
+    $ip = @gethostbyname($fqdn); $dns = $ip !== $fqdn && filter_var($ip, FILTER_VALIDATE_IP);
+    $steps[] = ['DNS', (bool)$dns, $dns ? "$fqdn points to $ip" : "$fqdn does not point anywhere yet. Add it in your DNS (Cloudflare): type CNAME, name inventory, target $root, proxied."];
+    $code = 0;
+    if ($dns) { $ch = curl_init("https://$fqdn/admin/inventory"); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOBODY => true, CURLOPT_TIMEOUT => 20, CURLOPT_FOLLOWLOCATION => false]); curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $e = curl_error($ch); curl_close($ch);
+      $steps[] = ['Opens with https', $code === 200, $code === 200 ? "https://$fqdn works" : ($code ? "It answers with HTTP $code. Wait for the certificate, then check again." : "Not reachable yet ($e). Wait for the certificate, then check again.")]; }
+    $all = !array_filter($steps, fn($x) => !$x[1]);
+    if ($all) ob_meta_set('sub_ok', (string)time());
+    ob_json(['ok' => $all, 'url' => "https://$fqdn", 'steps' => $steps]);
+  }
+
   if (in_array($a, ['wscfg', 'wssync', 'wsitems', 'wssugg'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     session_write_close(); require_once __DIR__ . '/wholesale.php';

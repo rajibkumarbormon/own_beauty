@@ -3101,6 +3101,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .wsopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .wsopt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.wsopt span{display:grid;gap:2px}.wsopt b{font-size:14px}.wsopt small{font-size:12.5px;color:var(--muted);line-height:1.4}
 .wsdev summary,.wshist summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}.wshist summary{font-weight:400}
+.substeps{list-style:none;margin:0;padding:0;display:grid;gap:8px}.substeps li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;font-size:13.5px}.substeps li.ok{background:#ECF8F1}.substeps li.ok b{color:#2E7D4F}.substeps li.no{background:#FDECEC}.substeps li.no b{color:#C0392B}.substeps span{color:var(--muted);word-break:break-word}
 .wspre{background:var(--bg,#f7f7f8);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;overflow-x:auto;white-space:pre}
 .wslog{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6;max-height:340px;overflow:auto}
 .wslink{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
@@ -5724,6 +5725,9 @@ V["admin-inventory"]=()=>{
    <p class="muted" style="font-size:13.5px;margin:0">${list.length} products · Type a <b>Discount price</b> only when the product is on sale; leave it empty to sell at the regular price. Purchase prices are private: customers never see them.</p>
    <div class="tablewrap invtable"><table><thead><tr><th></th><th>Product</th><th>Purchase price</th><th>Regular price</th><th>Discount price</th><th>Quantity</th><th>Profit / unit</th><th>Wholesale</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="muted" style="text-align:center;padding:28px">No products here.</td></tr>`}</tbody></table></div>
    ${pager}
+   ${INVH?"":`<div class="panel stack subset"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">Inventory on its own address</h3><p class="muted" style="margin:4px 0 0;font-size:13.5px">Open this page at <b>inventory.ownbeauty.com.bd</b>. One click asks cPanel to make the subdomain on this same shop (same products and prices) and to get it an SSL certificate.</p></div>
+    <button class="btn soft sm" type="button" data-inva="sub" ${S.subBusy?"disabled":""}>${S.subBusy?"Working…":S.sub?"Check again":"Set it up"}</button></div>
+    ${S.sub?`${S.sub.err?`<p class="aierr" style="margin:0">${esc(S.sub.err)}</p>`:`<ul class="substeps">${S.sub.steps.map(([t,ok,m])=>`<li class="${ok?"ok":"no"}"><b>${ok?"✓":"✕"} ${esc(t)}</b><span>${esc(m)}</span></li>`).join("")}</ul>${S.sub.ok?`<a class="btn sm" href="${esc(S.sub.url)}/admin/inventory" target="_blank" rel="noopener">Open ${esc(S.sub.url.replace("https://",""))}</a>`:""}`}`:""}</div>`}
    <div class="savebar invsave" ${nEd?"":"hidden"}><span><b id="invEdN">${nEd}</b> <span class="muted">product${nEd===1?"":"s"} changed and not saved yet</span></span><span class="row" style="gap:8px"><button class="btn ghost" type="button" data-inva="discard">Discard</button><button class="btn" type="button" data-inva="save">${S.invBusy?"Saving…":"Save changes"}</button></span></div>`)};
 function invMark(id){const E=S.invEd||(S.invEd={}),p=P(id);if(!p)return;const v=invVals(p);
   const tr=$("ir_"+id);if(tr)tr.classList.add("inv-ed");const pr=$("ip_"+id);if(pr)pr.innerHTML=invProfitHtml(v);const b=$("ib_"+id);if(b)b.hidden=!v.bad;
@@ -5863,6 +5867,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
   else if(d.inva==="save")invSave();
   else if(d.inva==="discard"){if(confirm("Throw away the changes you have not saved?")){S.invEd={};refresh()}}
   else if(d.inva==="csv")invCsvDl();
+  else if(d.inva==="sub"){if(S.subBusy)return;S.subBusy=true;refresh();obApi("subsetup",{}).then(r=>{S.sub=r},e=>{S.sub={err:e.message||"Could not run the setup"}}).finally(()=>{S.subBusy=false;refresh()})}
   else if(d.wsa==="save")wsSave();
   else if(d.wsa==="sync")wsSync();
   else if(d.wsa==="items")wsLoadItems();
