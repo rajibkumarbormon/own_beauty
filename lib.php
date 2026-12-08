@@ -81,7 +81,7 @@ if (!defined('SITE_URL')) define('SITE_URL', 'https://ownbeauty.com.bd');
 
 function ob_schema(): void {
   static $done = false; if ($done) return; $done = true;
-  if (ob_meta_get('schema') === '2') return;
+  if (ob_meta_get('schema') === '2') { ob_main_admin(); return; }
   ob_create_tables();
   $pdo = ob_pdo();
   if (ob_driver() === 'mysql') {
@@ -94,7 +94,7 @@ function ob_schema(): void {
   if ($u && $h && !$pdo->query("SELECT COUNT(*) FROM ob_users WHERE role='owner'")->fetchColumn()) {
     $pdo->prepare('INSERT INTO ob_users (role,name,username,pass,created) VALUES (?,?,?,?,?)')->execute(['owner', $u, $u, $h, ob_now()]);
   }
-  ob_meta_set('schema', '2');
+  ob_meta_set('schema', '2'); ob_main_admin();
 }
 function ob_user(int $id): ?array { ob_schema(); $s = ob_pdo()->prepare('SELECT * FROM ob_users WHERE id=?'); $s->execute([$id]); return $s->fetch() ?: null; }
 function ob_user_by(string $field, string $v): ?array {
@@ -102,6 +102,42 @@ function ob_user_by(string $field, string $v): ?array {
   ob_schema(); $s = ob_pdo()->prepare("SELECT * FROM ob_users WHERE $field=?"); $s->execute([$v]); return $s->fetch() ?: null;
 }
 function ob_is_staff(?array $u): bool { return $u && in_array($u['role'], ['owner', 'admin'], true); }
+/** What each staff member may open. Kept in ob_meta 'staff_perms' (shared with the inventory website):
+ *  {"<user id>": {"shop": "all" | ["orders", ...], "inv": "all" | ["orders", ...]}}. An admin with no entry has full access; the owner always has. */
+const OB_SHOP_PERMS = ['dashboard' => 'Dashboard & sales reports', 'orders' => 'Orders', 'coupons' => 'Coupons', 'sms' => 'SMS management',
+  'products' => 'Products, import & reviews', 'design' => 'Categories, home page & pages', 'customers' => 'Customers & messages', 'settings' => 'Store settings, chat & tracking'];
+const OB_INV_PERMS = ['orders' => 'Orders', 'customers' => 'Customers (VIP & win-back)', 'reorder' => 'Re-order reminders', 'stock' => 'Stock & prices, barcode scan',
+  'purchases' => 'Purchases & suppliers', 'wholesale' => 'Wholesale sync', 'reports' => 'Reports & stock history'];
+const OB_MAIN_ADMIN = 'ownbeautybd@gmail.com';
+function ob_perms_all(): array { return json_decode((string)(ob_meta_get('staff_perms') ?? ''), true) ?: []; }
+/** ['shop' => [keys], 'inv' => [keys]] for one account. */
+function ob_perms(?array $u): array {
+  if (!$u || !ob_is_staff($u)) return ['shop' => [], 'inv' => []];
+  $all = ['shop' => array_keys(OB_SHOP_PERMS), 'inv' => array_keys(OB_INV_PERMS)];
+  if ($u['role'] === 'owner') return $all;
+  $p = ob_perms_all()[(string)$u['id']] ?? null; if (!is_array($p)) return $all;
+  foreach (['shop' => OB_SHOP_PERMS, 'inv' => OB_INV_PERMS] as $site => $keys)
+    $all[$site] = ($p[$site] ?? 'all') === 'all' ? array_keys($keys) : array_values(array_intersect(array_keys($keys), (array)$p[$site]));
+  return $all;
+}
+function ob_can(?array $u, string $key, string $site = 'shop'): bool { return in_array($key, ob_perms($u)[$site], true); }
+function ob_perms_save(int $id, $shop, $inv): void {
+  $clean = fn($v, $keys) => $v === 'all' ? 'all' : array_values(array_intersect(array_keys($keys), (array)$v));
+  $all = ob_perms_all(); $all[(string)$id] = ['shop' => $clean($shop, OB_SHOP_PERMS), 'inv' => $clean($inv, OB_INV_PERMS)];
+  ob_meta_set('staff_perms', json_encode($all));
+}
+/** Once: the main administrator email (ownbeautybd@gmail.com) gets full owner access. */
+function ob_main_admin(): void {
+  if (ob_meta_get('main_admin_set') === OB_MAIN_ADMIN) return;
+  $pdo = ob_pdo(); $u = ob_user_by('email', OB_MAIN_ADMIN);
+  if ($u) $pdo->prepare("UPDATE ob_users SET role='owner', active=1 WHERE id=?")->execute([$u['id']]);
+  else {
+    $o = $pdo->query("SELECT * FROM ob_users WHERE role='owner' AND (email IS NULL OR email='') ORDER BY id LIMIT 1")->fetch();
+    if ($o) $pdo->prepare('UPDATE ob_users SET email=? WHERE id=?')->execute([OB_MAIN_ADMIN, $o['id']]);
+    else $pdo->prepare('INSERT INTO ob_users (role,name,email,pass,created) VALUES (?,?,?,?,?)')->execute(['owner', 'Own Beauty BD', OB_MAIN_ADMIN, password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), ob_now()]);
+  }
+  ob_meta_set('main_admin_set', OB_MAIN_ADMIN);
+}
 function ob_current_user(): ?array {
   ob_session();
   if (empty($_SESSION['ob_uid_user'])) return null;

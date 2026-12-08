@@ -31,6 +31,13 @@ try {
   $me = ob_current_user();
   $uid = $me ? 'u_' . $me['id'] : $visitor;
   $admin = ob_is_admin();
+  // staff permissions (Admin → Users & admins): which parts of the admin this account may use
+  $perm = $me ? ob_perms($me) : ($admin ? ob_perms(['id' => 0, 'role' => 'owner']) : ['shop' => [], 'inv' => []]);
+  $can = fn(string ...$k) => $admin && (bool)array_intersect($k, $perm['shop']);
+  $isOwner = $admin && (!$me || $me['role'] === 'owner');
+  $colPerm = function (string $c, string $id = '') { return ['products' => ['products', 'orders'], 'pdesc' => ['products'], 'reviews' => ['products'], 'inv' => ['products'],
+    'coupons' => ['coupons'], 'orders' => ['orders'], 'messages' => ['customers'], 'pages' => ['design'], 'config' => [$id === 'home' ? 'design' : 'settings']][$c] ?? ['settings']; };
+  $deny = fn() => ob_json(['error' => 'You do not have access to this part of the admin. Ask the shop owner.'], 403);
   $in = ($_SERVER['REQUEST_METHOD'] === 'POST') ? (json_decode(file_get_contents('php://input'), true) ?: []) : [];
   $post = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_X_OB'] ?? '') === '1';
   $str = fn($k, $n = 200) => mb_substr(trim((string)($in[$k] ?? '')), 0, $n);
@@ -83,7 +90,7 @@ try {
   if ($a === 'me') { $sc = ob_sms_cfg();
     // after answering, keep wholesale prices and stock fresh when a sync is due (the visitor does not wait for it).
     // Wholesale sync lives in the inventory app (inventory.ownbeauty.com.bd); it saves its folder in ob_meta 'inv_dir'.
-    ob_json_then(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]],
+    ob_json_then(['uid' => $uid, 'admin' => $admin, 'perms' => $admin ? $perm['shop'] : [], 'owner' => $isOwner, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]],
       function () { session_write_close(); $d = (string)(ob_meta_get('inv_dir') ?? ''); if ($d !== '' && is_file($d . '/wholesale.php')) { require_once $d . '/wholesale.php'; ws_maybe_sync(); } }); }
 
   // ---- one-time codes by SMS ----
@@ -113,6 +120,7 @@ try {
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
   if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can(in_array($a, ['trackcfg', 'capitest'], true) ? 'settings' : 'sms')) $deny();
     if ($a === 'smscfg') {
       $c = ob_sms_cfg();
       if (!empty($in['save'])) {
@@ -212,13 +220,16 @@ try {
   }
 
   // ---- admin: manage admins and customers ----
-  if (in_array($a, ['users', 'useradd', 'userdel', 'userpass', 'useractive'], true)) {
+  if (in_array($a, ['users', 'useradd', 'userdel', 'userpass', 'useractive', 'userperms'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($a === 'users') {
       $rows = ob_pdo()->query("SELECT * FROM ob_users ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, id DESC")->fetchAll();
-      ob_json(['users' => array_map('ob_public_user', $rows), 'me' => $me ? (int)$me['id'] : 0]);
+      if (!$isOwner) $rows = array_values(array_filter($rows, fn($r) => ($r['role'] === 'customer' && $can('customers')) || ($me && (int)$r['id'] === (int)$me['id'])));
+      $pm = []; if ($isOwner) foreach ($rows as $r) if ($r['role'] !== 'customer') $pm[$r['id']] = ob_perms($r) + ['custom' => isset(ob_perms_all()[(string)$r['id']]) && $r['role'] !== 'owner'];
+      ob_json(['users' => array_map('ob_public_user', $rows), 'me' => $me ? (int)$me['id'] : 0, 'owner' => $isOwner, 'perms' => (object)$pm, 'permList' => ['shop' => OB_SHOP_PERMS, 'inv' => OB_INV_PERMS]]);
     }
     if (!$post) ob_json(['error' => 'bad request'], 400);
+    if ($a === 'useradd' && !$isOwner) ob_json(['error' => 'Only the shop owner can add admins.'], 403);
     if ($a === 'useradd') {
       $name = $str('name', 80); $email = strtolower($str('email', 190)); $pw = (string)($in['password'] ?? '');
       if ($name === '') ob_json(['error' => 'Write the admin\'s name.'], 422);
@@ -226,6 +237,7 @@ try {
       if (strlen($pw) < 10) ob_json(['error' => 'Admin passwords need at least 10 characters.'], 422);
       if (ob_user_by('email', $email)) ob_json(['error' => 'This email already has an account.'], 409);
       ob_pdo()->prepare('INSERT INTO ob_users (role,name,email,pass,created) VALUES (?,?,?,?,?)')->execute(['admin', $name, $email, password_hash($pw, PASSWORD_DEFAULT), ob_now()]);
+      if (isset($in['shop']) || isset($in['inv'])) ob_perms_save((int)ob_user_by('email', $email)['id'], $in['shop'] ?? 'all', $in['inv'] ?? 'all');
       ob_mail($email, 'You are now an Own Beauty BD admin', "Hello $name,\n\nYou were added as an admin of the Own Beauty BD shop.\nLog in here with this email address: " . rtrim(SITE_URL, '/') . "/login.php\n\nThe password was set by the person who added you. You can change it after logging in (Admin → Users → My account).\n\nOwn Beauty BD");
       ob_json(['ok' => true]);
     }
@@ -233,6 +245,8 @@ try {
     if (!$t) ob_json(['error' => 'Account not found.'], 404);
     if ($t['role'] === 'owner') ob_json(['error' => 'The shop owner account cannot be changed here.'], 403);
     if ($me && (int)$t['id'] === (int)$me['id']) ob_json(['error' => 'Use My account to change your own login.'], 403);
+    if (!$isOwner && ($t['role'] !== 'customer' || !$can('customers'))) ob_json(['error' => 'Only the shop owner can change admin accounts.'], 403);
+    if ($a === 'userperms') { if ($t['role'] !== 'admin') ob_json(['error' => 'Only admin accounts have permissions.'], 422); ob_perms_save((int)$t['id'], $in['shop'] ?? [], $in['inv'] ?? []); ob_json(['ok' => true, 'perms' => ob_perms(ob_user((int)$t['id']))]); }
     if ($a === 'userdel') { ob_pdo()->prepare('DELETE FROM ob_users WHERE id=?')->execute([$t['id']]); ob_json(['ok' => true]); }
     if ($a === 'useractive') { ob_pdo()->prepare('UPDATE ob_users SET active=? WHERE id=?')->execute([empty($in['active']) ? 0 : 1, $t['id']]); ob_json(['ok' => true]); }
     if ($a === 'userpass') {
@@ -247,6 +261,7 @@ try {
     $c = $_GET['c'] ?? '';
     if (!in_array($c, OB_COLS, true)) ob_json(['error' => 'bad collection'], 400);
     if (in_array($c, OB_PRIVATE, true) && !$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (in_array($c, OB_PRIVATE, true) && !$can(...($c === 'orders' ? ['orders', 'dashboard'] : $colPerm($c)))) $deny();
     $v = ob_meta_get('v_' . $c) ?? '0';
     if (($_GET['v'] ?? '') === $v) ob_json(['same' => true, 'v' => $v]);
     $s = ob_pdo()->prepare('SELECT id, data FROM ob_docs WHERE col=? ORDER BY id'); $s->execute([$c]);
@@ -258,6 +273,7 @@ try {
   if ($a === 'doc') {
     [$c, $id] = ob_path($_GET['p'] ?? '');
     if (in_array($c, OB_PRIVATE, true) && !$admin && $id !== $uid) ob_json(['error' => 'permission-denied'], 403);
+    if (in_array($c, OB_PRIVATE, true) && $admin && $id !== $uid && !$can(...($c === 'orders' ? ['orders', 'dashboard'] : $colPerm($c)))) $deny();
     $d = ob_get($c, $id);
     $sig = $d === null ? 'none' : md5(json_encode($d));
     if (($_GET['v'] ?? '') === $sig) ob_json(['same' => true, 'v' => $sig]);
@@ -270,6 +286,7 @@ try {
     $mine = in_array($c, OB_SELF_WRITE, true) && $id === $uid;
     if ($c === 'reviews' && !$admin && !$me) ob_json(['error' => 'Please log in to write a review.'], 401);
     if (!$admin && !$mine) ob_json(['error' => 'permission-denied'], 403);
+    if ($admin && !$mine && !$can(...$colPerm($c, $id))) $deny();
     // a product added, changed or removed by the shop: tell Bing at once (IndexNow)
     $ping = function (string $id) { require_once __DIR__ . '/indexnow.php'; require_once __DIR__ . '/seo.php'; ob_indexnow([seo_purl($id)]); };
     if ($a === 'delete') {
@@ -298,6 +315,7 @@ try {
 
   if ($a === 'upload') {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('products', 'design', 'settings', 'coupons')) $deny();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     $f = $_FILES['file'] ?? null;
     if (!$f || $f['error'] !== UPLOAD_ERR_OK) ob_json(['error' => 'upload failed'], 400);
@@ -313,6 +331,7 @@ try {
 
   if ($a === 'photopack') {             // install the product photo packs from this shop's GitHub repository
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('products')) $deny();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     @set_time_limit(120);
     require __DIR__ . '/photopack.php';
@@ -321,6 +340,7 @@ try {
 
   if ($a === 'import' || $a === 'importimg') {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('products')) $deny();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
     require __DIR__ . '/importer.php';
     try {

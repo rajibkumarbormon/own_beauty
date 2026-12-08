@@ -11,8 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   else {
     $id = trim((string)($_POST['user'] ?? '')); $pw = (string)($_POST['pass'] ?? '');
     $u = ob_user_by('email', strtolower($id)) ?: ob_user_by('username', $id);
-    if ($u && ob_is_staff($u) && $u['active'] && password_verify($pw, $u['pass'])) { ob_sign_in($u); header('Location: ./#admin-dashboard'); exit; }
-    sleep(1); $err = 'Wrong email or password.';
+    if ($u && ob_is_staff($u) && $u['active'] && password_verify($pw, $u['pass'])) {
+      if (!ob_perms($u)['shop']) $err = 'This account can only use the inventory website (inventory.ownbeauty.com.bd).';
+      else { ob_sign_in($u); header('Location: ./#admin-dashboard'); exit; }
+    } else { sleep(1); $err = 'Wrong email or password.'; }
   }
 }
 if (ob_is_admin()) { header('Location: ./#admin-dashboard'); exit; }

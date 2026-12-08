@@ -2856,7 +2856,7 @@ body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:#FFF0F4}.auth-tabs button{border:0;background:none;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:#7A5363;cursor:pointer}.auth-tabs button.on{background:#fff;color:#A8235A;box-shadow:0 4px 10px -6px #A8235A88}
 .auth-card .btn{justify-content:center;width:100%}.auth-card .link{justify-self:center;font-size:14px}
 .acc-head{display:flex;align-items:center;gap:14px;margin:18px 0 20px}.acc-av{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#E5436A,#A8235A);color:#fff;font-weight:800;font-size:22px}.acc-av.sm{width:38px;height:38px;font-size:15px}
-.ulist{display:grid;gap:8px}.urow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.urow.off{opacity:.6}.urow-t{flex:1;min-width:0;display:grid}.urow-t small{color:var(--muted);font-size:12.5px}
+.ulist{display:grid;gap:8px}.urow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.urow.off{opacity:.6}.urow{flex-wrap:wrap}.urow .permsum{display:block;color:var(--muted);font-size:12px;margin-top:2px}.permedit{flex-basis:100%;margin:4px 0 0}.permcol{display:grid;gap:6px;align-content:start}.permcol .chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500}.urow-t{flex:1;min-width:0;display:grid}.urow-t small{color:var(--muted);font-size:12.5px}
 @media (max-width:760px){.urow{flex-wrap:wrap}.urow>.row{width:100%;justify-content:flex-end}}
 /* admin: SMS and tracking */
 .adm-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}.adm-grid>.stack:last-child{position:sticky;top:84px}
@@ -3682,7 +3682,7 @@ async function initDb(){
   if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
-  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
+  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
   if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
@@ -5080,11 +5080,24 @@ const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]]
 const ATABS=ANAV.flatMap(g=>g[1]);
 /* stock, purchases and reports live on their own website */
 const INV_URL="https://inventory.ownbeauty.com.bd/";
+/* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
+const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings"};
+const canTab=k=>!S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k]);
+const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
+ stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
+ content:["Product & website editor",{shop:["products","design"],inv:[]}]};
+function permBox(pfx,cur){const L=S.permList||{shop:{},inv:{}},has=(site,k)=>cur[site]==="all"||(cur[site]||[]).includes(k);
+  return `<div class="stack" style="gap:10px"><div class="row" style="gap:6px;flex-wrap:wrap"><small class="muted" style="align-self:center">Quick choice:</small>${Object.entries(PM_PRE).map(([k,[l]])=>`<button type="button" class="btn ghost sm" data-pmpre="${pfx}|${k}">${l}</button>`).join("")}</div>
+   <div class="grid2">${[["shop","Shop admin (ownbeauty.com.bd)"],["inv","Inventory (inventory.ownbeauty.com.bd)"]].map(([site,t])=>`<div class="permcol"><b>${t}</b>${Object.entries(L[site]).map(([k,l])=>`<label class="chk"><input type="checkbox" data-pm="${pfx}|${site}|${k}" ${has(site,k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>`).join("")}</div></div>`}
+function permRead(pfx){const o={shop:[],inv:[]};document.querySelectorAll(`[data-pm^="${pfx}|"]`).forEach(c=>{const [,site,k]=c.dataset.pm.split("|");if(c.checked)o[site].push(k)});return o}
+function permSummary(p){const L=S.permList||{shop:{},inv:{}},f=(site)=>{const a=p[site]||[],n=Object.keys(L[site]).length;return a.length>=n?"full access":a.length?a.map(k=>L[site][k]).join(", "):"no access"};return `Shop: ${f("shop")} · Inventory: ${f("inv")}`}
 function adminShell(tab,body){
+  if(S.admin&&!canTab(tab)){const f=ATABS.find(x=>canTab(x[0])&&x[0]!=="users");if(tab==="dashboard"&&f){setTimeout(()=>go("admin-"+f[0]));}
+    body=`<div class="panel stack"><h3 style="margin:0">No access</h3><p class="muted" style="margin:0">Your account cannot open this page. Ask the shop owner to give you access in Users &amp; admins.</p></div>`}
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
-  const nav=ANAV.map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
+  const nav=ANAV.map(([g,all])=>[g,all.filter(x=>canTab(x[0]))]).filter(g=>g[1].length).map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
   return `<div class="adm">
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
     <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>Store admin</small></span></a>
@@ -5293,24 +5306,27 @@ async function impSave(){const I=S.imp,p=I.p;if(!p||I.busy)return;if(!p.name.tri
     else{const x=vars[0];const id=mk();await db.doc("products/"+id).set({...base,n:p.name.trim()+(x&&x.label?` (${x.label})`:""),p:num(x?x.price:p.price),o:num(x?x.old:p.old)||num(x?x.price:p.price),img:(x&&ids[x.img])||gallery[0]||""})}
     toast(`Saved ${Math.max(1,vars.length)} product${vars.length>1?"s":""} with ${gallery.length} photo${gallery.length===1?"":"s"}`);S.imp={url:"",p:null};go("admin-products")}
   catch(e){toast("Couldn't save: "+(e.message||""));I.busy="";refresh()}}
-async function loadUsers(){try{const r=await obApi("users",{});S.users=r.users;S.usersMe=r.me}catch(e){S.users=[];toast(e.message)}if(route().name==="admin-users")refresh()}
+async function loadUsers(){try{const r=await obApi("users",{});S.users=r.users;S.usersMe=r.me;S.usersOwner=!!r.owner;S.uperms=r.perms||{};S.permList=r.permList}catch(e){S.users=[];toast(e.message)}if(route().name==="admin-users")refresh()}
 V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   const U=S.users,staff=U.filter(u=>u.role!=="customer"),cust=U.filter(u=>u.role==="customer"),me=U.find(u=>u.id===S.usersMe),q=(S.uq||"").toLowerCase();
   const list=cust.filter(u=>!q||[u.name,u.phone,u.email].join(" ").toLowerCase().includes(q));
-  const row=u=>`<div class="urow ${u.active?"":"off"}"><span class="acc-av sm">${esc((u.name||"?").charAt(0).toUpperCase())}</span><div class="urow-t"><b>${esc(u.name||"—")}${u.role==="owner"?` <span class="tag">Owner</span>`:u.role==="admin"?` <span class="tag new">Admin</span>`:""}${u.active?"":` <span class="tag out">Turned off</span>`}</b><small>${esc([u.phone,u.email||(u.role!=="customer"?"no email yet":"")].filter(Boolean).join(" · "))} · joined ${dateStr(u.created)}</small></div>
-    ${u.role==="owner"||u.id===S.usersMe?"":`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn ghost sm" type="button" data-upass="${u.id}">Set password</button><button class="btn ghost sm" type="button" data-uact="${u.id}:${u.active?0:1}">${u.active?"Turn off":"Turn on"}</button><button class="rm" type="button" data-udel="${u.id}">Delete</button></div>`}</div>`;
+  const OWN=S.usersOwner,showCust=OWN||!S.perms||S.perms.includes("customers");
+  const row=u=>`<div class="urow ${u.active?"":"off"}"><span class="acc-av sm">${esc((u.name||"?").charAt(0).toUpperCase())}</span><div class="urow-t"><b>${esc(u.name||"—")}${u.role==="owner"?` <span class="tag">Owner · full access</span>`:u.role==="admin"?` <span class="tag new">Admin</span>`:""}${u.active?"":` <span class="tag out">Turned off</span>`}</b><small>${esc([u.phone,u.email||(u.role!=="customer"?"no email yet":"")].filter(Boolean).join(" · "))} · joined ${dateStr(u.created)}</small>${u.role==="admin"&&S.uperms[u.id]?`<small class="permsum">${esc(permSummary(S.uperms[u.id]))}</small>`:""}</div>
+    ${u.role==="owner"||u.id===S.usersMe?"":`<div class="row" style="flex-wrap:nowrap;gap:6px">${u.role==="admin"&&OWN?`<button class="btn soft sm" type="button" data-upm="${u.id}">Access</button>`:""}<button class="btn ghost sm" type="button" data-upass="${u.id}">Set password</button><button class="btn ghost sm" type="button" data-uact="${u.id}:${u.active?0:1}">${u.active?"Turn off":"Turn on"}</button><button class="rm" type="button" data-udel="${u.id}">Delete</button></div>`}</div>
+    ${u.role==="admin"&&OWN&&S.uedit===u.id?`<div class="panel stack permedit"><h4 style="margin:0">What can ${esc(u.name||"this admin")} open?</h4>${permBox("u"+u.id,S.uperms[u.id]||{shop:"all",inv:"all"})}<div class="row" style="gap:8px"><button class="btn sm" type="button" data-upmsave="${u.id}">Save access</button><button class="btn ghost sm" type="button" data-upm="${u.id}">Cancel</button></div></div>`:""}`;
   return adminShell("users",`
    ${me?`<form class="panel stack" id="accForm"><h3>My account</h3>${!me.email?`<p class="notice warn" style="margin:0">Please add your email address. You will log in with it, and it is needed to reset your password.</p>`:""}
     <div class="grid2"><label class="f">Name<input class="in" id="acName" required value="${esc(me.name||"")}"></label><label class="f">Email <span class="h">you log in with this</span><input class="in" id="acEmail" type="email" required value="${esc(me.email||"")}"></label></div>
     <div class="grid2"><label class="f">Current password <span class="h">only to change it</span><input class="in" id="acPw" type="password" autocomplete="current-password"></label><label class="f">New password <span class="h">10+ characters</span><input class="in" id="acPw2" type="password" autocomplete="new-password"></label></div>
     <button class="btn" type="submit" style="justify-self:start">Save my account</button></form>`:""}
-   <div class="panel stack"><h3>Admins (${staff.length})</h3><p class="muted" style="font-size:14px;margin:0">Admins can manage products, orders and settings. Each admin logs in at <b>/login.php</b> with their own email.</p>
+   ${OWN?`<div class="panel stack"><h3>Admins (${staff.length})</h3><p class="muted" style="font-size:14px;margin:0">Each admin logs in with their own email: the shop admin at <b>/login.php</b>, the inventory at <b>inventory.ownbeauty.com.bd</b>. Choose with <b>Access</b> which pages each one can open on both websites. Owners always have full access. Forgot password works on both login pages.</p>
     <div class="ulist">${staff.map(row).join("")}</div>
     <details ${staff.length<2?"open":""}><summary class="btn soft sm" style="display:inline-flex">+ Add an admin</summary>
      <form class="stack" id="admAddForm" style="margin-top:12px"><div class="grid2"><label class="f">Name<input class="in" id="auName" required maxlength="80"></label><label class="f">Email <span class="h">must be valid, they log in with it</span><input class="in" id="auEmail" type="email" required></label></div>
-     <label class="f">Password <span class="h">10+ characters. Tell it to them; they can change it.</span><input class="in" id="auPw" type="text" required minlength="10" autocomplete="off"></label><button class="btn" type="submit" style="justify-self:start">Add admin</button></form></details></div>
-   <div class="panel stack"><div class="row between"><h3 style="margin:0">Customers (${cust.length})</h3><input class="in" style="max-width:260px" placeholder="Search name or mobile" value="${esc(S.uq||"")}" data-uq="1" aria-label="Search customers"></div>
-    <div class="ulist">${list.slice(0,200).map(row).join("")||`<p class="muted">No customer accounts yet.</p>`}</div></div>`)};
+     <label class="f">Password <span class="h">10+ characters. Tell it to them; they can change it.</span><input class="in" id="auPw" type="text" required minlength="10" autocomplete="off"></label>
+     <div class="f"><b style="font-size:14px">Access</b>${permBox("new",PM_PRE.orders[1])}</div><button class="btn" type="submit" style="justify-self:start">Add admin</button></form></details></div>`:""}
+   ${showCust?`<div class="panel stack"><div class="row between"><h3 style="margin:0">Customers (${cust.length})</h3><input class="in" style="max-width:260px" placeholder="Search name or mobile" value="${esc(S.uq||"")}" data-uq="1" aria-label="Search customers"></div>
+    <div class="ulist">${list.slice(0,200).map(row).join("")||`<p class="muted">No customer accounts yet.</p>`}</div></div>`:""}`)};
 const SMS_PROV={bulksmsbd:["BulkSMSBD (bulksmsbd.net)","Needs your API key and an approved Sender ID from bulksmsbd.net → API settings."],smsnetbd:["Alpha SMS (sms.net.bd)","Needs your API key from sms.net.bd. Sender ID is optional."],greenweb:["Greenweb (greenweb.com.bd)","Needs your token from greenweb.com.bd. No sender ID needed."],custom:["Any other gateway (custom URL)","Write the provider's send link and use {number}, {number88}, {message}, {apikey} and {sender} where they go."]};
 async function loadSms(){try{const r=await obApi("smscfg",{});S.sms=r}catch(e){S.sms={err:e.message}}if(route().name==="admin-sms")refresh()}
 V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="panel"><p class="muted">Loading…</p></div>`)}
@@ -5876,6 +5892,9 @@ document.addEventListener("click",async e=>{
   else if(d.act==="logout"){try{await obApi("logout",{})}catch(e){}location.href="/"}
   else if(d.udel){if(!confirm("Delete this account? This can't be undone."))return;try{await obApi("userdel",{id:+d.udel});toast("Deleted");loadUsers()}catch(e){toast(e.message)}}
   else if(d.uact){const [id,on]=d.uact.split(":");try{await obApi("useractive",{id:+id,active:on==="1"});loadUsers()}catch(e){toast(e.message)}}
+  else if(d.upm){S.uedit=S.uedit===+d.upm?null:+d.upm;refresh()}
+  else if(d.pmpre){const [pfx,k]=d.pmpre.split("|"),P=PM_PRE[k][1];document.querySelectorAll(`[data-pm^="${pfx}|"]`).forEach(c=>{const [,site,key]=c.dataset.pm.split("|");c.checked=P[site]==="all"||P[site].includes(key)})}
+  else if(d.upmsave){const id=+d.upmsave;try{const r=await obApi("userperms",{id,...permRead("u"+id)});S.uperms[id]=r.perms;S.uedit=null;toast("Access saved. It works from their next page load.");refresh()}catch(e){toast(e.message)}}
   else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
   else if(d.act==="smsSave")smsSave();
   else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
@@ -6097,7 +6116,7 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value,code:$("rgCode")?.value.trim()||""});
   else if(f.id==="resetForm")authCall("otpreset",{phone:$("rsPhone").value.trim(),code:$("rsCode").value.trim(),password:$("rsPw").value});
   else if(f.id==="accForm"){try{const r=await obApi("profile",{name:$("acName").value.trim(),email:$("acEmail").value.trim(),password:$("acPw").value,newPassword:$("acPw2").value});S.user=r.user;S.users=null;toast("Saved");refresh()}catch(e){toast(e.message)}}
-  else if(f.id==="admAddForm"){try{await obApi("useradd",{name:$("auName").value.trim(),email:$("auEmail").value.trim(),password:$("auPw").value});toast("Admin added");f.reset();loadUsers()}catch(e){toast(e.message)}}
+  else if(f.id==="admAddForm"){try{await obApi("useradd",{name:$("auName").value.trim(),email:$("auEmail").value.trim(),password:$("auPw").value,...permRead("new")});toast("Admin added");f.reset();loadUsers()}catch(e){toast(e.message)}}
   else if(f.id==="contactForm")sendMessage({name:$("ctName").value.trim(),phone:$("ctPhone").value.trim(),text:$("ctMsg").value.trim()},f);
   else if(f.id==="newsForm")sendMessage({name:"Newsletter sign-up",phone:$("newsPhone").value.trim(),text:"Wants offer updates."},f);
   else if(f.id==="impForm"){impFetch($("impUrl").value.trim())}
