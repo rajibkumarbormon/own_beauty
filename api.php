@@ -111,15 +111,27 @@ try {
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
   // ---- admin: wholesale shop link (the API key stays on the server) ----
-  if (in_array($a, ['wscfg', 'wssync', 'wsitems'], true)) {
+  if (in_array($a, ['wscfg', 'wssync', 'wsitems', 'wssugg'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     session_write_close(); require_once __DIR__ . '/wholesale.php';
-    if ($a === 'wssync') { @set_time_limit(180); ob_json(ws_sync('manual')); }
+    if ($a === 'wssync') {   // reading the whole wholesale shop takes about a minute: answer now, sync after
+      $lock = (int)(ob_meta_get('ws_lock') ?? 0);
+      if ($lock > time() - 300) ob_json(['started' => false, 'running' => true]);
+      if (!ws_ready(ws_cfg())) ob_json(['started' => false, 'error' => 'Add the wholesale shop address first.']);
+      ob_json_then(['started' => true], function () { @set_time_limit(300); ws_sync('manual'); });
+    }
     if ($a === 'wsitems') ob_json(['items' => json_decode((string)(ob_meta_get('ws_items') ?? ''), true) ?: []]);
+    if ($a === 'wssugg') ob_json(['sugg' => json_decode((string)(ob_meta_get('ws_sugg') ?? ''), true) ?: []]);
     $c = ws_cfg();
     if (!empty($in['save'])) {
       $n = (array)($in['cfg'] ?? []);
       foreach (['on', 'cost', 'out', 'qty', 'autoSku', 'autoName'] as $k) $c[$k] = !empty($n[$k]);
+      $c['mode'] = ($n['mode'] ?? '') === 'feed' ? 'feed' : 'site';
+      $c['site'] = rtrim(mb_substr(trim((string)($n['site'] ?? 'https://wholesalemart.bd')), 0, 200), '/');
+      if (!preg_match('#^https://[a-z0-9.-]+$#i', $c['site'])) ob_json(['error' => 'The wholesale shop address must look like https://wholesalemart.bd'], 422);
+      $c['user'] = mb_substr(trim((string)($n['user'] ?? '')), 0, 160);
+      if ((string)($n['pass'] ?? '') !== '') $c['pass'] = (string)$n['pass'];
+      if (!empty($n['clearPass'])) $c['pass'] = '';
       $c['url'] = mb_substr(trim((string)($n['url'] ?? '')), 0, 600);
       if ($c['url'] !== '' && !preg_match('#^https://#i', $c['url'])) ob_json(['error' => 'The feed address must start with https://'], 422);
       $c['every'] = max(5, min(1440, (int)($n['every'] ?? 30)));
@@ -129,9 +141,10 @@ try {
       ob_meta_set('ws_cfg', json_encode($c));
     }
     $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
+    $pub['hasPass'] = $c['pass'] !== ''; $pub['pass'] = '';
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     $pub['hookUrl'] = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'ownbeauty.com.bd') . '/wholesale.php?key=' . $c['hook']; unset($pub['hook']);
-    ob_json(['cfg' => $pub, 'last' => json_decode((string)(ob_meta_get('ws_last') ?? ''), true), 'log' => json_decode((string)(ob_meta_get('ws_log') ?? ''), true) ?: []]);
+    ob_json(['cfg' => $pub, 'running' => (int)(ob_meta_get('ws_lock') ?? 0) > time() - 300, 'last' => json_decode((string)(ob_meta_get('ws_last') ?? ''), true), 'log' => json_decode((string)(ob_meta_get('ws_log') ?? ''), true) ?: []]);
   }
 
   if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
