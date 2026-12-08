@@ -3091,7 +3091,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .invin{width:104px;padding:8px 10px;font-size:14px;text-align:right}.invin::-webkit-inner-spin-button{opacity:.4}
 .inv-pic>div{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .inv-name{min-width:220px;max-width:340px}.inv-name b{display:block;font-size:14px;line-height:1.35}.inv-name small{font-size:12px}
-.inv-bad{display:block;color:var(--bad);font-size:11.5px;margin-top:3px}.invst{display:block;font-size:11.5px;font-weight:600;margin-top:3px}.invst.in{color:var(--ok)}.invst.low{color:var(--warn)}.invst.out{color:var(--bad)}
+.inv-bad{display:block;color:var(--bad);font-size:11.5px;margin-top:3px}.invst{display:block;font-size:11.5px;font-weight:600;margin-top:3px}.invst.ok{color:var(--ok)}.invst.low{color:var(--warn)}.invst.out{color:var(--bad)}
 .inv-prof b,.inv-ws b{display:block}.inv-prof small{color:var(--muted);font-size:12px}.invp.pos{color:var(--ok)}.invp.neg{color:var(--bad)}.invp.thin{color:var(--warn)}
 .invtable tr.inv-ed td{background:rgba(229,67,106,.06)}.invtable tr.inv-ed td:first-child{box-shadow:inset 3px 0 0 #E5436A}
 .inv-tools{display:flex;gap:8px;margin-left:auto}
@@ -5077,16 +5077,19 @@ const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]]
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
+/* inventory.ownbeauty.com.bd opens a small admin: stock and prices only */
+const INVH=/^inventory\./i.test(location.hostname),MAIN_URL="https://ownbeauty.com.bd";
+const INV_NAV=[["Stock & prices",[["inventory","Inventory"],["wholesale","Wholesale sync"],["products","Products"]]]];
 function adminShell(tab,body){
-  if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p></div></div>`;
+  if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
-  const nav=ANAV.map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
+  const nav=(INVH?INV_NAV:ANAV).map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("")+(INVH?`<h5>More</h5><a href="${MAIN_URL}/admin/dashboard">${ADM_IC.dashboard||""}<span>Full admin ↗</span></a>`:"");
   return `<div class="adm">
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
-    <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>Store admin</small></span></a>
+    <a class="adm-logo" href="${INVH?"/admin/inventory":"#admin-dashboard"}"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>${INVH?"Inventory":"Store admin"}</small></span></a>
     <span class="adm-cur">${esc(cur)}</span>
-    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="/" target="_blank" rel="noopener" title="View shop (opens in a new tab)">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
+    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="${INVH?MAIN_URL+"/":"/"}" target="_blank" rel="noopener" title="View shop (opens in a new tab)">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
    ${S.mode!=="live"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="adm-body"><nav class="adm-side ${S.admNav?"open":""}" aria-label="Admin sections"><div class="adm-sidehead"><b>Menu</b><button type="button" class="close" data-act="admNav" aria-label="Close menu">✕</button></div>${nav}</nav>
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
@@ -5704,7 +5707,7 @@ V["admin-inventory"]=()=>{
      <td data-l="Purchase">${inp(p.id,"cost",v.cost,"৳ cost","Purchase price of "+p.n)}</td>
      <td data-l="Regular">${inp(p.id,"reg",v.reg,"৳ price","Regular price of "+p.n)}</td>
      <td data-l="Discount">${inp(p.id,"disc",v.disc,"none","Discount price of "+p.n)}<small class="inv-bad" id="ib_${esc(p.id)}" ${v.bad?"":"hidden"}>Must be less than regular</small></td>
-     <td data-l="Qty">${inp(p.id,"qty",v.qty,"0","Quantity of "+p.n)}<small class="invst ${qn<=0?"out":qn<=10?"low":"in"}" id="iq_${esc(p.id)}">${qn<=0?"Out of stock":qn<=10?"Low":"In stock"}</small></td>
+     <td data-l="Qty">${inp(p.id,"qty",v.qty,"0","Quantity of "+p.n)}<small class="invst ${qn<=0?"out":qn<=10?"low":"ok"}" id="iq_${esc(p.id)}">${qn<=0?"Out of stock":qn<=10?"Low":"In stock"}</small></td>
      <td data-l="Profit / unit" class="inv-prof" id="ip_${esc(p.id)}">${invProfitHtml(v)}</td>
      <td data-l="Wholesale" class="inv-ws">${invWsHtml(v,p)}</td></tr>`}).join("");
   const pager=pages>1?`<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${F.page>1?`<button class="btn ghost sm" type="button" data-invpage="${F.page-1}">← Previous</button>`:""}<span class="muted" style="align-self:center">Page ${F.page} of ${pages}</span>${F.page<pages?`<button class="btn ghost sm" type="button" data-invpage="${F.page+1}">Next →</button>`:""}</div>`:"";
@@ -5724,7 +5727,7 @@ V["admin-inventory"]=()=>{
    <div class="savebar invsave" ${nEd?"":"hidden"}><span><b id="invEdN">${nEd}</b> <span class="muted">product${nEd===1?"":"s"} changed and not saved yet</span></span><span class="row" style="gap:8px"><button class="btn ghost" type="button" data-inva="discard">Discard</button><button class="btn" type="button" data-inva="save">${S.invBusy?"Saving…":"Save changes"}</button></span></div>`)};
 function invMark(id){const E=S.invEd||(S.invEd={}),p=P(id);if(!p)return;const v=invVals(p);
   const tr=$("ir_"+id);if(tr)tr.classList.add("inv-ed");const pr=$("ip_"+id);if(pr)pr.innerHTML=invProfitHtml(v);const b=$("ib_"+id);if(b)b.hidden=!v.bad;
-  const q=$("iq_"+id),qn=num(v.qty);if(q){q.className="invst "+(qn<=0?"out":qn<=10?"low":"in");q.textContent=qn<=0?"Out of stock":qn<=10?"Low":"In stock"}
+  const q=$("iq_"+id),qn=num(v.qty);if(q){q.className="invst "+(qn<=0?"out":qn<=10?"low":"ok");q.textContent=qn<=0?"Out of stock":qn<=10?"Low":"In stock"}
   const n=Object.keys(E).length,bar=document.querySelector(".invsave");if(bar){bar.hidden=!n;const c=$("invEdN");if(c)c.textContent=n}}
 async function invSave(){const E=S.invEd||{},ids=Object.keys(E);if(!ids.length||S.invBusy)return;
   for(const id of ids){const p=P(id);if(!p)continue;const v=invVals(p);
