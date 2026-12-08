@@ -4704,7 +4704,7 @@ V.offers=()=>{const H=homeCfg(),pr=H.promo,ps=shopProducts().filter(p=>off(p)>0)
   const tf=(tiers.find(t=>t[0]===F.tier)||tiers[0])[2];
   const cats=["All",...CATS.filter(c=>ps.some(p=>p.c===c&&hasPic(p)))];
   const list=collapse(ps.filter(p=>inShop(p)&&tf(p)&&(F.cat==="All"||p.c===F.cat)).sort((a,b)=>off(b)-off(a)));
-  const coupons=S.coupons.filter(c=>c.active);
+  const coupons=S.coupons.filter(c=>c.active&&!c.hidden);
   const pics=ps.filter(hasPic).sort((a,b)=>off(b)-off(a)).slice(0,5),tcount=k=>collapse(ps.filter(p=>inShop(p)&&(tiers.find(t=>t[0]===k)||tiers[0])[2](p))).length;
   const tile=(k,l)=>`<span class="cb-tile"><b class="fxd num" data-${k}>00</b><small>${l}</small></span>`;
   const stamps=[["all","All","deals",IC.tag],["40","40%+","off",IC.spark],["20","20–39%","off",IC.leaf],["u500","Under","৳500",IC.cash],["u1000","Under","৳1,000",IC.bag]];
@@ -5731,7 +5731,7 @@ V["admin-coupons"]=()=>adminShell("coupons",`<form class="panel stack" id="coupo
    <label class="f">Value<input class="in" id="cp_value" type="number" min="0" value="10"></label><label class="f">Minimum subtotal (৳)<input class="in" id="cp_min" type="number" min="0" value="0"></label></div>
    <button class="btn" type="submit">Save coupon</button></form>
   <div class="tablewrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th>Status</th><th></th></tr></thead><tbody>
-  ${S.coupons.map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${c.type==="percent"?esc(c.value)+"%":c.type==="ship"?"Free delivery":fmt(c.value)}</td><td class="n">${fmt(c.min)}</td>
+  ${S.coupons.map(c=>`<tr><td><b>${esc(c.id)}</b>${c.hidden?`<br><small class="muted">Personal${c.exp?" · until "+esc(c.exp):""}${c.note?" · "+esc(c.note):""}</small>`:""}</td><td>${c.type==="percent"?esc(c.value)+"%":c.type==="ship"?"Free delivery":fmt(c.value)}</td><td class="n">${fmt(c.min)}</td>
    <td><span class="pill ${c.active?"st-Delivered":"st-Cancelled"}">${c.active?"Active":"Off"}</span></td><td class="row"><button class="btn ghost sm" type="button" data-cptoggle="${esc(c.id)}">${c.active?"Turn off":"Turn on"}</button><button class="rm" type="button" data-cpdel="${esc(c.id)}">Delete</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">No coupons yet.</td></tr>`}</tbody></table></div>`);
 V["admin-messages"]=()=>adminShell("messages",`<div class="stack">${S.messages.length?[...S.messages].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(m=>`<div class="panel stack"><div class="row between"><b>${esc(m.name)} · ${esc(m.phone)}</b><small class="muted">${dateStr(m.date)}</small></div><p>${esc(m.text)}</p></div>`).join(""):`<div class="panel"><p class="muted">No messages yet. Messages from the contact page and newsletter sign-ups appear here.</p></div>`}</div>`);
 V["admin-store"]=()=>{const s=S.settings,f=(k,l,type="text")=>`<label class="f">${l}<input class="in" id="st_${k}" type="${type}" value="${esc(s[k])}"></label>`;
@@ -6082,7 +6082,7 @@ document.addEventListener("submit",async e=>{
   if(f.id==="chatForm"){const c={whatsapp:$("ch_wa").value.replace(/\D/g,""),messenger:$("ch_ms").value.trim(),showWa:$("ch_showWa").checked,showMessenger:$("ch_showMs").checked,waOrder:$("ch_order").checked,waGreeting:$("ch_greet").value.trim()};
     try{await db.doc("config/store").set({...S.settings,...c});toast("Chat settings saved")}catch(err){toast("Couldn't save: "+(err.code||""))}return}
   if(f.id==="admSearch"){S.adm.q=$("admQ").value.trim();S.adm.page=1;refresh();return}
-  if(f.id==="couponForm"){const code=$("couponIn").value.trim().toUpperCase();const c=S.coupons.find(c=>c.id.toUpperCase()===code&&c.active);
+  if(f.id==="couponForm"){const code=$("couponIn").value.trim().toUpperCase();const c=S.coupons.find(c=>c.id.toUpperCase()===code&&c.active&&!(c.exp&&String(c.exp)<today().slice(0,10)));
     if(!code){S.coupon=null}else if(!c){toast("That code isn't valid");return}else{S.coupon=c;toast(totals().cp?"Coupon applied":`Spend ${fmt(c.min)} to use ${c.id}`)}
     if(f.dataset.inline){const tt=totals($("coDistrict").value);$("coSum").innerHTML=checkoutSum(tt)}else refresh()}
   else if(f.id==="checkoutForm")placeOrder();
