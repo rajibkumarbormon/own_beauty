@@ -1,15 +1,6 @@
 <?php
 // Own Beauty — serves the shop page and adds the marketing / tracking tags chosen in Admin → Website Tracking Setup.
 
-// ---- inventory.ownbeauty.com.bd: the same store files, opened straight on Admin → Inventory. Shop pages stay on the main
-// address, and search engines are told not to list the subdomain (no duplicate content).
-if (preg_match('/^inventory\./i', (string)($_SERVER['HTTP_HOST'] ?? ''))) {
-  header('X-Robots-Tag: noindex, nofollow');
-  $obP = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-  if ($obP === '' || $obP === '/' || $obP === '/index.php' || $obP === '/index.html') { header('Location: /admin/inventory', true, 302); exit; }
-  if (!preg_match('#^/admin(/|$)#', $obP)) { header('Location: https://ownbeauty.com.bd' . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301); exit; }
-}
-
 // ---- Page cache: visitors who are not signed in (and Google) get a ready copy of the page, made at most 10 minutes ago.
 // That skips the database, so the page starts loading in a fraction of the time. A copy is thrown away as soon as a
 // product, description, setting, page or review is saved (lib.php touches cache/pages/.stamp) or the website is updated.

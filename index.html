@@ -5074,23 +5074,22 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory"],["wholesale","Wholesale sync"],["import","Import from link"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory ↗"],["wholesale","Wholesale sync"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
-/* inventory.ownbeauty.com.bd opens a small admin: stock and prices only */
-const INVH=/^inventory\./i.test(location.hostname),MAIN_URL="https://ownbeauty.com.bd";
-const INV_NAV=[["Stock & prices",[["inventory","Inventory"],["wholesale","Wholesale sync"],["products","Products"]]]];
+/* stock, purchases and reports live on their own website */
+const INV_URL="https://inventory.ownbeauty.com.bd/";
 function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
-  const nav=(INVH?INV_NAV:ANAV).map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("")+(INVH?`<h5>More</h5><a href="${MAIN_URL}/admin/dashboard">${ADM_IC.dashboard||""}<span>Full admin ↗</span></a>`:"");
+  const nav=ANAV.map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
   return `<div class="adm">
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
-    <a class="adm-logo" href="${INVH?"/admin/inventory":"#admin-dashboard"}"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>${INVH?"Inventory":"Store admin"}</small></span></a>
+    <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>Store admin</small></span></a>
     <span class="adm-cur">${esc(cur)}</span>
-    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="${INVH?MAIN_URL+"/":"/"}" target="_blank" rel="noopener" title="View shop (opens in a new tab)">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
+    <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="/" target="_blank" rel="noopener" title="View shop (opens in a new tab)">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
    ${S.mode!=="live"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="adm-body"><nav class="adm-side ${S.admNav?"open":""}" aria-label="Admin sections"><div class="adm-sidehead"><b>Menu</b><button type="button" class="close" data-act="admNav" aria-label="Close menu">✕</button></div>${nav}</nav>
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
@@ -5693,78 +5692,13 @@ function invList(){const F=S.invF,q=F.q.toLowerCase();
   const val=p=>invVals(p),srt={name:(a,b)=>fullName(a).localeCompare(fullName(b)),qty:(a,b)=>num(val(a).qty)-num(val(b).qty),qtyd:(a,b)=>num(val(b).qty)-num(val(a).qty),
     margin:(a,b)=>(val(a).margin??1e9)-(val(b).margin??1e9),profit:(a,b)=>(val(b).profit??-1e9)-(val(a).profit??-1e9),value:(a,b)=>num(val(b).qty)*(val(b).c??0)-num(val(a).qty)*(val(a).c??0)};
   return L.sort(srt[F.sort]||srt.name)}
-V["admin-inventory"]=()=>{
-  if(!S.inv){loadInv();return adminShell("inventory",`<div class="panel"><p class="muted">Loading inventory…</p></div>`)}
-  const F=S.invF,all=S.products,E=S.invEd||(S.invEd={}),nEd=Object.keys(E).length;
-  let units=0,atCost=0,atSale=0,profitSum=0,noCost=0,loss=0,low=0,out=0,linked=0,thin=0,wsout=0;
-  all.forEach(p=>{const v=invVals(p),q=Math.max(0,num(v.qty));units+=q;atSale+=q*v.sale;if(v.c==null)noCost++;else{atCost+=q*v.c;profitSum+=q*(v.sale-v.c);if(v.profit<0)loss++;else if(v.margin<15)thin++}
-    if(q<=0)out++;else if(q<=10)low++;if(v.linked)linked++;if(p.wsOut||(v.ws&&v.ws.in===false))wsout++});
-  const list=invList(),per=50,pages=Math.max(1,Math.ceil(list.length/per));if(F.page>pages)F.page=1;const pg=list.slice((F.page-1)*per,F.page*per);
-  const chip=(k,label,n)=>`<button type="button" class="chip ${F.view===k?"on":""}" data-invview="${k}"><b>${n}</b>${label}</button>`;
-  const inp=(id,k,v,ph,lbl)=>`<input class="in invin" type="number" inputmode="decimal" min="0" step="${k==="qty"?1:"any"}" data-inv="${esc(id)}|${k}" value="${v===""||v==null?"":esc(String(v))}" placeholder="${ph}" aria-label="${lbl}">`;
-  const rows=pg.map(p=>{const v=invVals(p),ed=!!E[p.id],qn=num(v.qty);
-    return `<tr class="${ed?"inv-ed":""}" id="ir_${esc(p.id)}"><td class="inv-pic"><div>${imgOf(p,26)}</div></td>
-     <td class="inv-name"><b>${esc(fullName(p))}</b><small class="muted">${esc(p.b||"")}${p.sku?" · SKU "+esc(p.sku):""}</small></td>
-     <td data-l="Purchase">${inp(p.id,"cost",v.cost,"৳ cost","Purchase price of "+p.n)}</td>
-     <td data-l="Regular">${inp(p.id,"reg",v.reg,"৳ price","Regular price of "+p.n)}</td>
-     <td data-l="Discount">${inp(p.id,"disc",v.disc,"none","Discount price of "+p.n)}<small class="inv-bad" id="ib_${esc(p.id)}" ${v.bad?"":"hidden"}>Must be less than regular</small></td>
-     <td data-l="Qty">${inp(p.id,"qty",v.qty,"0","Quantity of "+p.n)}<small class="invst ${qn<=0?"out":qn<=10?"low":"ok"}" id="iq_${esc(p.id)}">${qn<=0?"Out of stock":qn<=10?"Low":"In stock"}</small></td>
-     <td data-l="Profit / unit" class="inv-prof" id="ip_${esc(p.id)}">${invProfitHtml(v)}</td>
-     <td data-l="Wholesale" class="inv-ws">${invWsHtml(v,p)}</td></tr>`}).join("");
-  const pager=pages>1?`<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${F.page>1?`<button class="btn ghost sm" type="button" data-invpage="${F.page-1}">← Previous</button>`:""}<span class="muted" style="align-self:center">Page ${F.page} of ${pages}</span>${F.page<pages?`<button class="btn ghost sm" type="button" data-invpage="${F.page+1}">Next →</button>`:""}</div>`:"";
-  return adminShell("inventory",`${S.invErr?`<div class="notice warn">${esc(S.invErr)}</div>`:""}
-   <div class="smskpi invkpi"><div><small>Units in stock</small><b class="num">${units.toLocaleString("en-IN")}</b><span>${all.length} products</span></div>
-    <div><small>Stock value (cost)</small><b class="num">${fmt(atCost)}</b><span>${noCost?`${noCost} without cost`:"all products costed"}</span></div>
-    <div><small>Stock value (sale)</small><b class="num">${fmt(atSale)}</b><span>at today's selling prices</span></div>
-    <div class="${profitSum<0?"warn":"ok"}"><small>Potential profit</small><b class="num">${profitSum<0?"−":""}${fmt(Math.abs(profitSum))}</b><span>${noCost?"costed products only":"if all stock sells"}</span></div></div>
-   <div class="chips">${chip("all","All",all.length)}${chip("low","Low stock",low)}${chip("out","Out of stock",out)}${chip("nocost","No purchase price",noCost)}${chip("loss","Selling at a loss",loss)}${chip("thin","Margin under 15%",thin)}${chip("linked","Linked to wholesale",linked)}${chip("wsout","Out at wholesale",wsout)}${nEd?chip("edited","Not saved",nEd):""}</div>
-   <div class="admbar"><form id="invSearch"><input class="in" id="invQ" placeholder="Search name, brand or SKU" value="${esc(F.q)}" aria-label="Search inventory"><button class="btn soft sm" type="submit">Search</button></form>
-    <select class="in" data-invf="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c=>`<option ${F.cat===c?"selected":""}>${c}</option>`).join("")}</select>
-    <select class="in" data-invf="sort" aria-label="Sort">${[["name","Sort: name"],["qty","Quantity: lowest first"],["qtyd","Quantity: highest first"],["margin","Margin: lowest first"],["profit","Profit: highest first"],["value","Stock value: highest first"]].map(([k,l])=>`<option value="${k}" ${F.sort===k?"selected":""}>${l}</option>`).join("")}</select>
-    <span class="inv-tools"><button class="btn ghost sm" type="button" data-inva="csv">Download CSV</button><label class="btn ghost sm" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,text/csv" data-invcsv hidden></label></span></div>
-   <p class="muted" style="font-size:13.5px;margin:0">${list.length} products · Type a <b>Discount price</b> only when the product is on sale; leave it empty to sell at the regular price. Purchase prices are private: customers never see them.</p>
-   <div class="tablewrap invtable"><table><thead><tr><th></th><th>Product</th><th>Purchase price</th><th>Regular price</th><th>Discount price</th><th>Quantity</th><th>Profit / unit</th><th>Wholesale</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="muted" style="text-align:center;padding:28px">No products here.</td></tr>`}</tbody></table></div>
-   ${pager}
-   ${INVH?"":`<div class="panel stack subset"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">Inventory on its own address</h3><p class="muted" style="margin:4px 0 0;font-size:13.5px">One click installs the separate inventory app (stock, purchases, suppliers) at <b>inventory.ownbeauty.com.bd</b> in its own folder, on this shop's database (same products and prices), and asks cPanel for its subdomain and SSL certificate. Click again later to install its newest version.</p></div>
-    <button class="btn soft sm" type="button" data-inva="sub" ${S.subBusy?"disabled":""}>${S.subBusy?"Working…":S.sub?"Check again":"Set it up"}</button></div>
-    ${S.sub?`${S.sub.err?`<p class="aierr" style="margin:0">${esc(S.sub.err)}</p>`:`<ul class="substeps">${S.sub.steps.map(([t,ok,m])=>`<li class="${ok?"ok":"no"}"><b>${ok?"✓":"✕"} ${esc(t)}</b><span>${esc(m)}</span></li>`).join("")}</ul>${S.sub.ok?`<a class="btn sm" href="${esc(S.sub.url)}/admin/inventory" target="_blank" rel="noopener">Open ${esc(S.sub.url.replace("https://",""))}</a>`:""}`}`:""}</div>`}
-   <div class="savebar invsave" ${nEd?"":"hidden"}><span><b id="invEdN">${nEd}</b> <span class="muted">product${nEd===1?"":"s"} changed and not saved yet</span></span><span class="row" style="gap:8px"><button class="btn ghost" type="button" data-inva="discard">Discard</button><button class="btn" type="button" data-inva="save">${S.invBusy?"Saving…":"Save changes"}</button></span></div>`)};
-function invMark(id){const E=S.invEd||(S.invEd={}),p=P(id);if(!p)return;const v=invVals(p);
-  const tr=$("ir_"+id);if(tr)tr.classList.add("inv-ed");const pr=$("ip_"+id);if(pr)pr.innerHTML=invProfitHtml(v);const b=$("ib_"+id);if(b)b.hidden=!v.bad;
-  const q=$("iq_"+id),qn=num(v.qty);if(q){q.className="invst "+(qn<=0?"out":qn<=10?"low":"ok");q.textContent=qn<=0?"Out of stock":qn<=10?"Low":"In stock"}
-  const n=Object.keys(E).length,bar=document.querySelector(".invsave");if(bar){bar.hidden=!n;const c=$("invEdN");if(c)c.textContent=n}}
-async function invSave(){const E=S.invEd||{},ids=Object.keys(E);if(!ids.length||S.invBusy)return;
-  for(const id of ids){const p=P(id);if(!p)continue;const v=invVals(p);
-    if(num(v.reg)<=0){toast(`${p.n}: the regular price is missing`);return}
-    if(v.bad){toast(`${p.n}: the discount price must be less than the regular price`);return}}
-  S.invBusy=true;refresh();let ok=0,fail=0;const now=Math.floor(Date.now()/1000);
-  for(const id of ids){const p=P(id);if(!p){delete E[id];continue}const v=invVals(p),e=E[id];
-    try{const reg=invRnd(v.reg),d=invRnd(v.disc),sale=d>0&&d<reg?d:reg,qty=Math.max(0,Math.round(num(v.qty)));
-      const up={};if(sale!==num(p.p))up.p=sale;if(reg!==num(p.o))up.o=reg;if(qty!==num(p.stock)){up.stock=qty;if(p.wsOut)up.wsOut=0}
-      if(Object.keys(up).length)await db.doc("products/"+id).update(up);
-      if("cost" in e){const iv={...((S.inv||{})[id]||{})};if(v.cost===""){delete iv.cost}else{iv.cost=invRnd(v.cost);iv.costAt=now;iv.costBy="admin"}
-        await db.doc("inv/"+id).set(iv);S.inv[id]=iv}
-      delete E[id];ok++}catch(err){fail++}}
-  S.invBusy=false;toast(fail?`Saved ${ok}, ${fail} could not be saved — try again`:`Saved ${ok} product${ok===1?"":"s"}`);refresh()}
-function invCsvDl(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const out=[["id","sku","brand","name","purchase_price","regular_price","discount_price","quantity","wholesale_price","wholesale_code"].join(",")]
-   .concat(invList().map(p=>{const v=invVals(p);return [p.id,p.sku||"",p.b,fullName(p),v.cost,v.reg,v.disc,v.qty,v.ws&&v.ws.price||"",v.iv.wk||""].map(q).join(",")}));
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv"}));a.download=`inventory-${new Date().toISOString().slice(0,10)}.csv`;a.click()}
+V["admin-inventory"]=()=>adminShell("inventory",`<div class="panel stack"><h3 style="margin:0">Inventory has its own website now</h3><p class="muted" style="margin:0">Stock, prices, purchases, suppliers, barcode scanning and reports are at <b>inventory.ownbeauty.com.bd</b>. Log in there with this same admin account. Prices and quantities saved there show on the shop at once.</p><a class="btn" href="${INV_URL}" target="_blank" rel="noopener" style="align-self:flex-start">Open inventory.ownbeauty.com.bd ↗</a></div>`);
+
 function csvParse(t){const rows=[];let row=[],f="",i=0,q=false;t=String(t).replace(/^﻿/,"");
   for(;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
     else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[]}else f+=c}
   row.push(f);if(row.some(x=>x.trim()!==""))rows.push(row);return rows}
-async function invCsvUp(file){const rows=csvParse(await file.text());if(rows.length<2){toast("The file is empty");return}
-  const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[\s-]+/g,"_")),col=(...n)=>n.map(x=>h.indexOf(x)).find(i=>i>=0)??-1;
-  const ci={id:col("id"),sku:col("sku","code"),cost:col("purchase_price","cost","purchase","buy_price"),reg:col("regular_price","regular","mrp","price"),disc:col("discount_price","discount","sale_price","offer_price"),qty:col("quantity","qty","stock")};
-  if(ci.id<0&&ci.sku<0){toast("The file needs an id or sku column");return}
-  const bySku={};S.products.forEach(p=>{if(p.sku)bySku[String(p.sku).toLowerCase()]=p});
-  const E=S.invEd||(S.invEd={});let n=0,miss=0;
-  rows.slice(1).forEach(r=>{const p=(ci.id>=0&&P(r[ci.id].trim()))||(ci.sku>=0&&bySku[String(r[ci.sku]).trim().toLowerCase()]);if(!p){miss++;return}
-    const cur=invVals(p),e={},val=k=>{const s=ci[k]>=0?String(r[ci[k]]??"").trim():null;return s===null?undefined:s===""?"":num(s.replace(/[^\d.]/g,""))};
-    for(const k of ["cost","reg","disc","qty"]){const x=val(k);if(x===undefined)continue;if(String(x)!==String(cur[k]))e[k]=x}
-    if(Object.keys(e).length){E[p.id]={...(E[p.id]||{}),...e};n++}});
-  S.invF.view=n?"edited":S.invF.view;S.invF.page=1;toast(`${n} products changed${miss?`, ${miss} rows not matched`:""} — check them and press Save`);refresh()}
+
 
 /* ---------- Wholesale sync with our own wholesale shop ---------- */
 async function loadWs(){try{S.ws=await obApi("wscfg",{});S.wsD=null}catch(e){S.ws={err:e.message}}if(route().name==="admin-wholesale")refresh()}
@@ -5820,7 +5754,7 @@ V["admin-wholesale"]=()=>{
    ${last&&last.ok?`<div class="panel"><h3 style="margin:0 0 6px">Last sync · ${esc(wsAgo(last.at))}</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">${last.items} in-stock items on the wholesale shop · ${last.linked} of our products linked · ${last.products} updated${last.mode==="site"?` · prices ${last.priced?"read":"not visible"}`:""} · ${last.secs}s${last.why==="manual"?" · started by you":last.why==="webhook"?" · started by the wholesale shop":""}</p>
      ${last.sample&&last.sample.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">Prices read, for example: ${last.sample.map(x=>`${esc(x.n)} <b>${fmt(x.price)}</b>`).join(" · ")}. If these are not the wholesale prices you see when logged in, tell us.</p>`:""}
      ${last.changes&&last.changes.length?`<ul class="wslog">${last.changes.slice(0,40).map(c=>`<li>${esc(c)}</li>`).join("")}${last.changes.length>40||last.more?`<li class="muted">…and ${last.changes.length-40+(last.more||0)} more</li>`:""}</ul>`:`<p class="muted" style="margin:0">Nothing changed.</p>`}</div>`:""}
-   ${warn.length?`<div class="panel" style="border-color:#F3C4C0"><h3 style="margin:0 0 6px">Selling at or below the wholesale price</h3><div class="lowlist">${warn.map(x=>`<div class="lowrow"><span>${esc(fullName(x.p))}</span><span>wholesale <b>${fmt(x.iv.ws.price)}</b> · ours <b>${fmt(x.v.sale)}</b></span></div>`).join("")}</div><p class="muted" style="font-size:13px;margin:8px 0 0">Change the selling price in <a href="#admin-inventory">Inventory</a>.</p></div>`:""}
+   ${warn.length?`<div class="panel" style="border-color:#F3C4C0"><h3 style="margin:0 0 6px">Selling at or below the wholesale price</h3><div class="lowlist">${warn.map(x=>`<div class="lowrow"><span>${esc(fullName(x.p))}</span><span>wholesale <b>${fmt(x.iv.ws.price)}</b> · ours <b>${fmt(x.v.sale)}</b></span></div>`).join("")}</div><p class="muted" style="font-size:13px;margin:8px 0 0">Change the selling price in <a href="${INV_URL}" target="_blank" rel="noopener">Inventory ↗</a>.</p></div>`:""}
    <div class="panel stack"><div class="row between" style="flex-wrap:wrap;gap:10px"><h3 style="margin:0">Linked products (${linked.length})</h3><input class="in" id="wsQ" placeholder="Search linked products" value="${esc(S.wsQ||"")}" style="max-width:260px" aria-label="Search linked products"></div>
     <form id="wsLink" class="wslink"><input class="in" id="wsLP" list="wsPL" placeholder="Our product (type to search)" autocomplete="off" aria-label="Our product"><input class="in" id="wsLK" list="wsKL" placeholder="Wholesale product (type to search)" autocomplete="off" aria-label="Wholesale product"><button class="btn sm" type="submit">Link</button></form>
     <datalist id="wsPL">${S.products.map(p=>`<option value="${esc(fullName(p))} [${esc(p.id)}]">`).join("")}</datalist>
@@ -5851,24 +5785,13 @@ async function wsUnlink(pid){const p=P(pid);const iv={...((S.inv||{})[pid]||{})}
   try{await db.doc("inv/"+pid).set(iv);S.inv[pid]=iv;if(p&&p.wsOut)await db.doc("products/"+pid).update({stock:num(bak),wsOut:0});toast("Unlinked. It won't link automatically again.");refresh()}catch(e){toast(e.message||"Couldn't unlink")}}
 
 document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};
-  if(d.inv){const [id,k]=d.inv.split("|"),p=P(id);if(!p)return;const E=S.invEd||(S.invEd={}),e2=E[id]||(E[id]={});e2[k]=t.value===""?"":num(t.value);
-    if(String(e2[k])===String(invVals(p,true)[k]))delete e2[k];if(!Object.keys(e2).length)delete E[id];
-    invMark(id);if(!E[id]){const tr=$("ir_"+id);if(tr)tr.classList.remove("inv-ed")}return}
   if(d.wsf&&S.wsD){S.wsD[d.wsf]=t.value;if(!S.wsDirty){S.wsDirty=true}return}
   if(t.id==="wsQ"){S.wsQ=t.value;const pos=t.selectionStart;refresh();const n=$("wsQ");if(n){n.focus();n.selectionStart=n.selectionEnd=pos}}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
-  if(d.invf){S.invF[d.invf]=t.value;S.invF.page=1;refresh()}
-  else if(d.invcsv!==undefined&&t.files&&t.files[0]){invCsvUp(t.files[0]);t.value=""}
-  else if(d.wssw&&S.wsD){S.wsD[d.wssw]=t.checked;S.wsDirty=true;refresh()}
+  if(d.wssw&&S.wsD){S.wsD[d.wssw]=t.checked;S.wsDirty=true;refresh()}
   else if(d.wsf&&S.wsD){S.wsD[d.wsf]=t.value;S.wsDirty=true;if(t.tagName==="SELECT")refresh()}});
-document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-inva],[data-invview],[data-invpage],[data-wsa],[data-wsunlink],[data-wsmode],[data-wsok],[data-wsno]");if(!el)return;const d=el.dataset;
-  if(d.invview){S.invF.view=d.invview;S.invF.page=1;refresh()}
-  else if(d.invpage){S.invF.page=+d.invpage;render();window.scrollTo(0,0)}
-  else if(d.inva==="save")invSave();
-  else if(d.inva==="discard"){if(confirm("Throw away the changes you have not saved?")){S.invEd={};refresh()}}
-  else if(d.inva==="csv")invCsvDl();
-  else if(d.inva==="sub"){if(S.subBusy)return;S.subBusy=true;refresh();obApi("subsetup",{}).then(r=>{S.sub=r},e=>{S.sub={err:e.message||"Could not run the setup"}}).finally(()=>{S.subBusy=false;refresh()})}
-  else if(d.wsa==="save")wsSave();
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-wsa],[data-wsunlink],[data-wsmode],[data-wsok],[data-wsno]");if(!el)return;const d=el.dataset;
+  if(d.wsa==="save")wsSave();
   else if(d.wsa==="sync")wsSync();
   else if(d.wsa==="items")wsLoadItems();
   else if(d.wsa==="newhook"){if(confirm("Make a new webhook address? The old one stops working, so give the new one to wholesalemart.bd."))wsSave({newHook:1})}
@@ -5883,7 +5806,6 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
 document.addEventListener("submit",e=>{const f=e.target;
   if(f.id==="invSearch"){e.preventDefault();S.invF.q=$("invQ").value.trim();S.invF.page=1;refresh()}
   else if(f.id==="wsLink"){e.preventDefault();const m=/\[([^\]]+)\]\s*$/.exec($("wsLP").value),k=/\[([^\]]+)\]\s*$/.exec($("wsLK").value);wsLink(m?m[1]:"",k?k[1]:$("wsLK").value)}},true);
-window.addEventListener("beforeunload",e=>{if(S.invEd&&Object.keys(S.invEd).length&&route().name==="admin-inventory"){e.preventDefault();e.returnValue=""}});
 V["admin-products"]=()=>{
   const e=S.adminEdit,form=e?productForm(e):"",A=S.adm;
   const all=S.products,noPic=all.filter(p=>!hasPic(p)),low=all.filter(p=>num(p.stock)>0&&num(p.stock)<=10),out=all.filter(p=>num(p.stock)<=0);
