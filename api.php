@@ -159,10 +159,33 @@ try {
     // 2) the subdomain on that folder, and its certificate
     if (!$can || $uapi === '') $steps[] = ['cPanel subdomain', false, ($can ? 'This server does not let the website use cPanel\'s own tools (uapi not found).' : 'This server does not let the website run cPanel\'s own tools (shell_exec is switched off).') . " In cPanel → Domains, set the Document Root of $fqdn to $rel."];
     elseif ($inst) {
+      // cPanel versions differ in how the folder of an existing subdomain is changed: try each way, and check the result
+      $cpapi2 = ''; foreach (['/usr/bin/cpapi2', '/usr/local/cpanel/bin/cpapi2'] as $u) if (@is_executable($u)) { $cpapi2 = $u; break; }
+      $api2 = function (string $mod, string $fn, array $args) use ($cpapi2) {
+        if ($cpapi2 === '') return ['ok' => false, 'err' => 'cpapi2 not found'];
+        $cmd = escapeshellarg($cpapi2) . ' --output=json ' . escapeshellarg($mod) . ' ' . escapeshellarg($fn);
+        foreach ($args as $k => $v) $cmd .= ' ' . escapeshellarg("$k=$v");
+        $j = json_decode((string)@shell_exec($cmd . ' 2>&1'), true); $r = $j['cpanelresult'] ?? [];
+        $d = $r['data'][0] ?? []; $ok = empty($r['error']) && (!isset($d['result']) || (int)$d['result'] === 1);
+        return ['ok' => $ok, 'err' => (string)($r['error'] ?? $d['reason'] ?? ($j === null ? 'no answer' : ''))];
+      };
+      $docroot = function () use ($run, $fqdn) { $r = $run('DomainInfo', 'single_domain_data', ['domain' => $fqdn]); return $r['ok'] ? (string)($r['data']['documentroot'] ?? '') : null; };
+      $atDest = fn(bool $ifUnknown = false) => ($d = $docroot()) === null ? $ifUnknown : substr(rtrim($d, '/'), -strlen("/$rel")) === "/$rel";   // unknown when cPanel cannot say
       $r = $run('SubDomain', 'addsubdomain', ['domain' => $sub, 'rootdomain' => $root, 'dir' => $rel, 'disallowdot' => 0]);
       $exists = !$r['ok'] && preg_match('/already exist|exists/i', $r['err']);
-      if ($exists) { $r2 = $run('SubDomain', 'changedocroot', ['subdomain' => $sub, 'rootdomain' => $root, 'dir' => $rel]); $steps[] = ['cPanel subdomain', $r2['ok'], $r2['ok'] ? "Already there; its folder is now ~/$rel" : "It exists, but its folder could not be changed ({$r2['err']}). In cPanel → Domains, set the Document Root of $fqdn to $rel."]; }
-      else $steps[] = ['cPanel subdomain', $r['ok'], $r['ok'] ? "Made, on the folder ~/$rel" : ($r['raw'] ? 'cPanel did not answer.' : $r['err'])];
+      if (!$exists) $steps[] = ['cPanel subdomain', $r['ok'], $r['ok'] ? "Made, on the folder ~/$rel" : ($r['raw'] ? 'cPanel did not answer.' : $r['err'])];
+      elseif ($atDest()) $steps[] = ['cPanel subdomain', true, "Already on the folder ~/$rel"];
+      else {
+        $tries = [
+          fn() => $run('SubDomain', 'changedocroot', ['domain' => $fqdn, 'dir' => $rel]),
+          fn() => $run('SubDomain', 'changedocroot', ['domain' => $sub, 'rootdomain' => $root, 'dir' => $rel]),
+          fn() => $api2('SubDomain', 'changedocroot', ['subdomain' => $sub, 'rootdomain' => $root, 'dir' => $rel]),
+        ];
+        $done = false; $errs = [];
+        foreach ($tries as $t) { $x = $t(); if ($x['ok'] && $atDest(true)) { $done = true; break; } if ($x['err'] !== '') $errs[] = $x['err']; }
+        $now = $docroot();
+        $steps[] = ['cPanel subdomain', $done, $done ? "Its folder is now ~/$rel" : 'Its folder could not be changed (' . implode(' / ', array_unique(array_filter($errs))) . ')' . ($now ? ". It is still $now" : '') . ". In cPanel → Domains → $fqdn → Manage, set the Document Root to $rel."];
+      }
       $r = $run('SSL', 'start_autossl_check', []);
       $steps[] = ['SSL certificate (AutoSSL)', $r['ok'], $r['ok'] ? 'Asked cPanel for a free certificate. It can take a few minutes up to a few hours.' : ($r['err'] ?: 'Could not start AutoSSL.')];
     }
