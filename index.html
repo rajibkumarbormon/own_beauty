@@ -6140,6 +6140,7 @@ async function placeOrder(){
   const o={id,date:today(),status:"Pending",name:$("coName").value.trim(),phone:$("coPhone").value.trim(),email:$("coEmail").value.trim(),district,addr:$("coAddr").value.trim(),note:$("coNote").value.trim(),
     pay,payNo:$("coPayNo")?.value.trim()||"",trx:($("coTrx")?.value.trim()||"").toUpperCase(),
     items:tt.lines.map(l=>({id:l.p.id,n:fullName(l.p),p:num(l.p.p),q:l.q,shade:l.shade||""})),sub:tt.sub,ship:tt.ship,disc:tt.disc,coupon:tt.cp?.id||"",total:tt.total};
+  if(tt.cp&&tt.cp.phone){const n=x=>String(x||"").replace(/\D/g,"").slice(-11);if(n(tt.cp.phone)!==n(o.phone)){toast(`Coupon ${tt.cp.id} is a personal code for another mobile number. Remove it or use the number it was sent to.`);return}}
   S.profile={...S.profile,name:o.name,phone:o.phone,email:o.email,addr:o.addr,district,pay};store("profile",S.profile);
   busy=true;$("placeBtn").disabled=true;$("placeBtn").textContent="Placing order…";
   let saved=false;

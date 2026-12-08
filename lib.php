@@ -212,3 +212,17 @@ function ob_merge_visitor(string $visitor, array $u): void {
   $from = ob_get('reviews', $visitor);
   if ($from && !empty($from['items'])) { $cur = ob_get('reviews', $to) ?: []; $cur['items'] = ($cur['items'] ?? []) + $from['items']; ob_put('reviews', $to, $cur); ob_del('reviews', $visitor); }
 }
+
+// ---------------- review for a reward (link per order: /review.php?o=OB-2001&k=…) ----------------
+// Settings are shared with the inventory website (Review requests → Settings), kept in ob_meta 'inv_review_cfg'.
+const OB_REVIEW_DEFAULT = ['on' => true, 'delay' => 2, 'reward' => ['type' => 'flat', 'value' => 100, 'min' => 0, 'days' => 30],
+  'tpl' => 'Hi {name}, thanks for shopping with Own Beauty BD! How was your order? Review it and get {reward} off your next order: {link}'];
+function ob_review_cfg(): array { $v = json_decode((string)(ob_meta_get('inv_review_cfg') ?? ''), true); return is_array($v) ? array_replace_recursive(OB_REVIEW_DEFAULT, $v) : OB_REVIEW_DEFAULT; }
+function ob_review_key(): string {
+  $k = (string)(ob_meta_get('review_key') ?? '');
+  if (strlen($k) < 32) { $k = bin2hex(random_bytes(20)); ob_meta_set('review_key', $k); }
+  return $k;
+}
+function ob_review_sig(string $oid): string { return substr(hash_hmac('sha256', $oid, ob_review_key()), 0, 12); }
+function ob_review_link(string $oid): string { return rtrim(SITE_URL, '/') . '/review.php?o=' . rawurlencode($oid) . '&k=' . ob_review_sig($oid); }
+function ob_reward_text(array $r): string { $v = (float)($r['value'] ?? 0); return ($r['type'] ?? '') === 'percent' ? rtrim(rtrim(number_format($v, 1), '0'), '.') . '%' : (($r['type'] ?? '') === 'ship' ? 'free delivery' : 'Tk ' . number_format($v)); }
