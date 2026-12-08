@@ -111,11 +111,12 @@ try {
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
   // ---- admin: wholesale shop link (the API key stays on the server) ----
-  // Admin → Inventory → "Set up inventory.ownbeauty.com.bd": asks cPanel (its own uapi command on this server, no password
-  // needed) to make the subdomain on this same folder and to get it an SSL certificate, then checks DNS and https.
+  // Admin → Inventory → "Set up inventory.ownbeauty.com.bd": installs the separate inventory app (GitHub: ownbeauty_inventory)
+  // in its own folder next to the shop (~/inventory.ownbeauty.com.bd), connects it to this shop's database, and asks cPanel
+  // (its own uapi command on this server, no password needed) to point the subdomain at that folder and get an SSL certificate.
   if ($a === 'subsetup') {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
-    session_write_close(); @set_time_limit(120);
+    session_write_close(); @set_time_limit(180);
     $sub = 'inventory'; $root = 'ownbeauty.com.bd'; $fqdn = "$sub.$root"; $steps = [];
     $can = function_exists('shell_exec') && !in_array('shell_exec', array_map('trim', explode(',', (string)ini_get('disable_functions'))), true);
     $uapi = ''; foreach (['/usr/bin/uapi', '/usr/local/cpanel/bin/uapi'] as $u) if (@is_executable($u)) { $uapi = $u; break; }
@@ -127,21 +128,48 @@ try {
       return ['ok' => (int)($r['status'] ?? 0) === 1, 'err' => implode(' ', (array)($r['errors'] ?? [])), 'data' => $r['data'] ?? null, 'raw' => $j === null];
     };
     $home = function_exists('posix_getpwuid') && function_exists('posix_geteuid') ? (string)(posix_getpwuid(posix_geteuid())['dir'] ?? '') : (string)getenv('HOME');
-    $dir = __DIR__; $rel = ($home !== '' && strpos($dir, rtrim($home, '/') . '/') === 0) ? substr($dir, strlen(rtrim($home, '/')) + 1) : '';
-    if (!$can || $uapi === '') $steps[] = ['cPanel subdomain', false, $can ? 'This server does not let the website use cPanel\'s own tools (uapi not found).' : 'This server does not let the website run cPanel\'s own tools (shell_exec is switched off).'];
-    elseif ($rel === '') $steps[] = ['cPanel subdomain', false, 'Could not work out the website folder inside your cPanel account.'];
+    if ($home === '' && preg_match('#^(/home\d*/[^/]+)/#', __DIR__ . '/', $m)) $home = $m[1];
+    $home = rtrim($home, '/'); $rel = $fqdn; $dest = "$home/$rel";
+    // 1) the app's files, from its GitHub repository (public)
+    $inst = false;
+    if ($home === '') $steps[] = ['Inventory app', false, 'Could not work out your cPanel home folder.'];
+    elseif (!class_exists('ZipArchive')) $steps[] = ['Inventory app', false, 'This hosting is missing the PHP "zip" extension (cPanel → Select PHP Version → Extensions → zip).'];
     else {
+      $zf = tempnam(sys_get_temp_dir(), 'obinv'); $fh = fopen($zf, 'wb'); $ch = curl_init('https://codeload.github.com/rajibkumarbormon/ownbeauty_inventory/zip/refs/heads/main');
+      curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 90, CURLOPT_USERAGENT => 'own-beauty-shop', CURLOPT_FAILONERROR => true]);
+      $ok = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch); fclose($fh);
+      $z = new ZipArchive(); $n = 0;
+      if (!$ok || $z->open($zf) !== true) $steps[] = ['Inventory app', false, "Could not download it from GitHub ($code $e). Is the ownbeauty_inventory repository Public?"];
+      else {
+        if (!is_dir($dest)) @mkdir($dest, 0755, true);
+        for ($i = 0; $i < $z->numFiles; $i++) {
+          $r = preg_replace('#^[^/]+/#', '', $z->getNameIndex($i));
+          if ($r === '' || substr($r, -1) === '/' || strpos($r, '..') !== false || $r[0] === '/' || explode('/', $r)[0] === 'test' || basename($r) === 'config.php') continue;
+          if (!is_dir(dirname("$dest/$r"))) @mkdir(dirname("$dest/$r"), 0755, true);
+          $data = $z->getFromIndex($i); if ($data !== false && @file_put_contents("$dest/$r", $data) !== false) $n++;
+        }
+        $z->close();
+        // connect it to this shop: the same database settings (read from the shop's own config.php, never copied)
+        $cfg = "<?php\n// Made by the shop (Admin → Inventory → Set it up): use the shop's database and settings.\nrequire " . var_export(__DIR__ . '/config.php', true) . ";\nif (!defined('SHOP_DIR')) define('SHOP_DIR', " . var_export(__DIR__, true) . ");\nif (!defined('SHOP_URL')) define('SHOP_URL', 'https://$root');\n";
+        $inst = $n > 0 && @file_put_contents("$dest/config.php", $cfg) !== false;
+        $steps[] = ['Inventory app', $inst, $inst ? "Installed $n files in ~/$rel and connected to the shop's database" : "Could not write to ~/$rel (folder permissions)."];
+      }
+      @unlink($zf);
+    }
+    // 2) the subdomain on that folder, and its certificate
+    if (!$can || $uapi === '') $steps[] = ['cPanel subdomain', false, ($can ? 'This server does not let the website use cPanel\'s own tools (uapi not found).' : 'This server does not let the website run cPanel\'s own tools (shell_exec is switched off).') . " In cPanel → Domains, set the Document Root of $fqdn to $rel."];
+    elseif ($inst) {
       $r = $run('SubDomain', 'addsubdomain', ['domain' => $sub, 'rootdomain' => $root, 'dir' => $rel, 'disallowdot' => 0]);
       $exists = !$r['ok'] && preg_match('/already exist|exists/i', $r['err']);
-      if ($exists) { $r2 = $run('SubDomain', 'changedocroot', ['subdomain' => $sub, 'rootdomain' => $root, 'dir' => $rel]); $steps[] = ['cPanel subdomain', true, "Already there; its folder is set to $rel" . ($r2['ok'] ? '' : ' (could not confirm: ' . $r2['err'] . ')')]; }
-      else $steps[] = ['cPanel subdomain', $r['ok'], $r['ok'] ? "Made, using the shop's own folder ($rel)" : ($r['raw'] ? 'cPanel did not answer.' : $r['err'])];
+      if ($exists) { $r2 = $run('SubDomain', 'changedocroot', ['subdomain' => $sub, 'rootdomain' => $root, 'dir' => $rel]); $steps[] = ['cPanel subdomain', $r2['ok'], $r2['ok'] ? "Already there; its folder is now ~/$rel" : "It exists, but its folder could not be changed ({$r2['err']}). In cPanel → Domains, set the Document Root of $fqdn to $rel."]; }
+      else $steps[] = ['cPanel subdomain', $r['ok'], $r['ok'] ? "Made, on the folder ~/$rel" : ($r['raw'] ? 'cPanel did not answer.' : $r['err'])];
       $r = $run('SSL', 'start_autossl_check', []);
       $steps[] = ['SSL certificate (AutoSSL)', $r['ok'], $r['ok'] ? 'Asked cPanel for a free certificate. It can take a few minutes up to a few hours.' : ($r['err'] ?: 'Could not start AutoSSL.')];
     }
     $ip = @gethostbyname($fqdn); $dns = $ip !== $fqdn && filter_var($ip, FILTER_VALIDATE_IP);
     $steps[] = ['DNS', (bool)$dns, $dns ? "$fqdn points to $ip" : "$fqdn does not point anywhere yet. Add it in your DNS (Cloudflare): type CNAME, name inventory, target $root, proxied."];
     $code = 0;
-    if ($dns) { $ch = curl_init("https://$fqdn/admin/inventory"); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOBODY => true, CURLOPT_TIMEOUT => 20, CURLOPT_FOLLOWLOCATION => false]); curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $e = curl_error($ch); curl_close($ch);
+    if ($dns) { $ch = curl_init("https://$fqdn/login.php"); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOBODY => true, CURLOPT_TIMEOUT => 20, CURLOPT_FOLLOWLOCATION => false]); curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $e = curl_error($ch); curl_close($ch);
       $steps[] = ['Opens with https', $code === 200, $code === 200 ? "https://$fqdn works" : ($code ? "It answers with HTTP $code. Wait for the certificate, then check again." : "Not reachable yet ($e). Wait for the certificate, then check again.")]; }
     $all = !array_filter($steps, fn($x) => !$x[1]);
     if ($all) ob_meta_set('sub_ok', (string)time());
