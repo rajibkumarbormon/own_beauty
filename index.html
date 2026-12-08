@@ -5004,6 +5004,11 @@ document.addEventListener("input",e=>{if(!S.rvm)return;const id=e.target.id;
   else if(id==="rvmText"){S.rvm.t=e.target.value;const c=$("rvmCnt");if(c)c.textContent=e.target.value.length+"/600"}
   else if(id==="rvmName")S.rvm.name=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.rvm)closeRvm()});
+document.addEventListener("input",e=>{const t=e.target,E=S.oe;if(!E)return;
+  if(t.id==="oeQ"){E.q=t.value;const q=t.value.trim().toLowerCase(),box=document.querySelector(".oadd-list");if(box)box.innerHTML=(q.length>1?shopProducts().filter(p=>(p.n+" "+p.b).toLowerCase().includes(q)).slice(0,6):[]).map(p=>`<button type="button" data-oeadd="${esc(p.id)}"><span>${imgOf(p)}</span><em>${esc(p.n)}<small>${fmt(p.p)} · ${num(p.stock)} in stock</small></em>+</button>`).join("");return}
+  if(t.dataset.oef){E[t.dataset.oef]=t.value;if(["ship","disc"].includes(t.dataset.oef))oeRefreshTotals();return}
+  if(t.dataset.oeprice!==undefined){E.items[+t.dataset.oeprice].p=num(t.value);oeRefreshTotals();return}
+  if(t.dataset.oeqty!==undefined){E.items[+t.dataset.oeqty].q=Math.max(1,num(t.value));oeRefreshTotals();return}});
 function smsInsert(ta,txt){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+txt+ta.value.slice(b);ta.focus();ta.selectionStart=ta.selectionEnd=a+txt.length}
 function smsSendInfo(){const R=smsRecipients(),F=S.smsS,c=document.querySelector(".smscount"),l=document.querySelector(".smsrcp"),btn=document.querySelector('[data-act="smsSendAsk"]');
   if(c)c.innerHTML=`<b class="num">${R.length}</b> ${R.length===1?"number":"different numbers"} will get this SMS.`;
@@ -5020,6 +5025,14 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   if(d.smsf==="provider"&&S.smsD){S.smsD.provider=t.value;refresh();return}
   if(d.smsmode!==undefined&&S.smsS){S.smsS.mode=d.smsmode;S.smsAsk=false;refresh();return}
   if(d.smss==="status"&&S.smsS){S.smsS.status=t.value;refresh()}});
+function oeRefreshTotals(){const E=S.oe,box=document.querySelector(".ogrid .osum");if(E&&box)box.outerHTML=orderTotalsHtml({...E,...oeTotals(E)})}
+document.addEventListener("change",async e=>{const t=e.target;
+  if(t.matches&&t.matches("[data-oday]")){S.of.d=t.value;S.of.page=1;refresh();return}
+  if(t.dataset&&t.dataset.osel!==undefined){const F=S.of;F.sel=F.sel||{};if(t.dataset.osel==="__page"){const per=20,L=ordersFiltered().slice((F.page-1)*per,F.page*per);L.forEach(o=>{if(t.checked)F.sel[oKey(o)]=1;else delete F.sel[oKey(o)]})}else{if(t.checked)F.sel[t.dataset.osel]=1;else delete F.sel[t.dataset.osel]}refresh();return}
+  if(t.dataset&&t.dataset.obulkst!==undefined&&t.value){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),st=t.value;if(!confirm(`Set ${L.length} orders to ${st}? Customers get the ${st} SMS if it is turned on.`)){t.value="";return}
+    for(const o of L)await setOrderStatus(o._doc,o.id,st);S.of.sel={};toast(`${L.length} orders set to ${st}`);refresh();return}
+  if(t.dataset&&t.dataset.oef==="district"&&S.oe){const E=S.oe,sub=oeTotals(E).sub;E.ship=sub>=num(S.settings.freeOver)?0:num(S.settings[zoneOf(t.value)]);refresh();return}
+  if(t.matches&&t.matches("[data-opaid]")){const o=oFind(S.ov);if(o){try{await saveOrder(o,x=>{x.paid=t.checked},t.checked?"Payment received":"Payment marked unpaid");toast("Saved");refresh()}catch(err){toast("Couldn't save")}}}});
 document.addEventListener("input",e=>{if(e.target.id!=="fbQ")return;S.fbq=e.target.value;const q=S.fbq.toLowerCase();document.querySelectorAll(".fb-list label").forEach(l=>l.hidden=!!q&&!l.dataset.bn.includes(q))});
 /* ---------- product page review section ---------- */
 function pdReviews(x){const revs=(S.reviews[x.id]||[]).filter(v=>v&&v.t).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))),n=revs.length,avg=n?revs.reduce((a,v)=>a+num(v.r),0)/n:0;
@@ -5061,7 +5074,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders ↗"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory ↗"],["import","Import from link"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory ↗"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
@@ -5539,8 +5552,121 @@ V["admin-dashboard"]=()=>{
 };
 /* ---------- admin: orders (list with counts, search, detail, edit, invoice) ---------- */
 const OSTEP=["Pending","Confirmed","Shipped","Delivered"];
+const oKey=o=>o._doc+"|"+o.id;
+const oFind=k=>S.allOrders.find(o=>oKey(o)===k);
+const telOf=p=>String(p||"").replace(/[^\d+]/g,"");
+const wa88=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="88"+d;return d};
+const OCOUNT=s=>["Confirmed","Shipped","Delivered"].includes(s);
 const liveOrders=()=>S.allOrders.filter(o=>!o.deleted);
-V["admin-orders"]=()=>adminShell("orders",`<div class="panel stack"><h3 style="margin:0">Orders have moved to the inventory website</h3><p class="muted" style="margin:0">See, confirm, edit, print and trash orders at <b>inventory.ownbeauty.com.bd</b>. Stock is updated there and shows on the shop at once.</p><div><a class="btn primary" href="${INV_URL}#orders" target="_blank" rel="noopener">Open Orders ↗</a></div></div>`);
+function ordersFiltered(){const F=S.of||(S.of={s:"All",q:"",d:"all",page:1,sel:{}});const q=F.q.trim().toLowerCase(),now=Date.now();
+  const days={today:1,d7:7,d30:30}[F.d];
+  return S.allOrders.filter(o=>(F.s==="Trash"?!!o.deleted:!o.deleted)&&(F.s==="All"||F.s==="Trash"||(o.status||"Pending")===F.s)&&(!q||[o.id,o.name,o.phone,o.email,o.addr,o.district,o.trk].join(" ").toLowerCase().includes(q))
+    &&(!days||(F.d==="today"?String(o.date).slice(0,10)===new Date().toISOString().slice(0,10):now-new Date(o.date).getTime()<=days*864e5)))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+V["admin-orders"]=()=>{
+  if(S.oe&&S.oe._new)return adminShell("orders",orderEdit(null));
+  if(S.ov){const o=oFind(S.ov);if(o)return adminShell("orders",(S.oe?orderEdit(o):orderDetail(o))+orderModal(o));S.ov=null;S.oe=null}
+  const F=S.of||(S.of={s:"All",q:"",d:"all",page:1,sel:{}});F.sel=F.sel||{};const all=liveOrders(),trash=S.allOrders.filter(o=>o.deleted),cnt=s=>all.filter(o=>(o.status||"Pending")===s).length;
+  const list=ordersFiltered(),per=20,pages=Math.max(1,Math.ceil(list.length/per));if(F.page>pages)F.page=1;const pg=list.slice((F.page-1)*per,F.page*per);
+  const sel=list.filter(o=>F.sel[oKey(o)]),allOn=pg.length&&pg.every(o=>F.sel[oKey(o)]);
+  const td=new Date().toISOString().slice(0,10),mon=td.slice(0,7),live=all.filter(o=>o.status!=="Cancelled");
+  const todayN=all.filter(o=>String(o.date).slice(0,10)===td).length,monthRev=live.filter(o=>String(o.date).slice(0,7)===mon).reduce((a,o)=>a+num(o.total),0);
+  const aov=live.length?Math.round(live.reduce((a,o)=>a+num(o.total),0)/live.length):0;
+  const tab=(s,n,cls="")=>`<button type="button" class="otab st-${s} ${cls} ${F.s===s?"on":""}" data-otab="${s}"><span>${s}</span><b class="num">${n}</b></button>`;
+  const inTrash=F.s==="Trash";
+  return adminShell("orders",`<div class="ohead2"><div class="okpis"><div><small>Orders today</small><b class="num">${todayN}</b></div><div class="warn"><small>Waiting to confirm</small><b class="num">${cnt("Pending")}</b></div><div><small>On the way</small><b class="num">${cnt("Shipped")}</b></div><div><small>Sales this month</small><b class="num">${fmt(monthRev)}</b></div><div><small>Average order</small><b class="num">${fmt(aov)}</b></div></div></div>
+   <div class="row between" style="gap:10px;flex-wrap:wrap"><div class="otabs">${tab("All",all.length)}${STATUSES.map(s=>tab(s,cnt(s))).join("")}${trash.length||inTrash?tab("Trash",trash.length,"trash"):""}</div><button class="btn sm" type="button" data-act="oNew">+ New order</button></div>
+   <div class="admbar obar"><form id="oSearch" class="row" style="flex:1;flex-wrap:nowrap;gap:8px"><input class="in" id="oQ" placeholder="Search order no, name, phone, tracking" value="${esc(F.q)}" style="flex:1;min-width:0"><button class="btn soft sm" type="submit">Search</button></form>
+    <select class="in" data-oday aria-label="Date">${[["all","All dates"],["today","Today"],["d7","Last 7 days"],["d30","Last 30 days"]].map(([k,l])=>`<option value="${k}" ${F.d===k?"selected":""}>${l}</option>`).join("")}</select>
+    <button class="btn ghost sm" type="button" data-act="oCsv">Export CSV</button></div>
+   ${sel.length?`<div class="obulk"><b>${sel.length} selected</b>${inTrash?`<button class="btn sm" type="button" data-act="oBulkRestore">Restore</button><button class="btn sm danger" type="button" data-act="oBulkPurge">Delete for ever</button>`
+     :`<label class="row" style="gap:6px">Set status <select class="in" data-obulkst><option value="">Choose…</option>${STATUSES.map(s=>`<option>${s}</option>`).join("")}</select></label><button class="btn ghost sm" type="button" data-act="oBulkPrint">Print invoices</button><button class="btn ghost sm" type="button" data-act="oBulkCsv">Export</button><button class="btn ghost sm danger" type="button" data-act="oBulkTrash">Move to trash</button>`}<button class="link" type="button" data-act="oSelNone">Clear</button></div>`:""}
+   ${inTrash?`<p class="otrashnote">${IC.ret||""}Orders in the trash are hidden from the shop, reports and tracking. Restore them, or delete them for ever.</p>`:""}
+   <p class="muted" style="font-size:13px;margin:0">${list.length} order${list.length===1?"":"s"}${F.q?` matching “${esc(F.q)}”`:""} · page ${F.page} of ${pages}</p>
+   <div class="tablewrap otable"><table><thead><tr><th class="ock"><input type="checkbox" data-osel="__page" ${allOn?"checked":""} aria-label="Select all on this page"></th><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+   ${pg.length?pg.map(o=>`<tr class="${F.sel[oKey(o)]?"sel":""}"><td class="ock"><input type="checkbox" data-osel="${esc(oKey(o))}" ${F.sel[oKey(o)]?"checked":""} aria-label="Select ${esc(o.id)}"></td><td><button type="button" class="link oid" data-oview="${esc(oKey(o))}">${esc(o.id)}</button><br><small class="muted">${dateStr(o.date)}</small>${o.source==="admin"?`<br><small class="osrc">By phone</small>`:""}${o.edited?`<br><small class="oedited">Edited</small>`:""}</td>
+    <td><b>${esc(o.name||"—")}</b><br><a class="link" href="tel:${esc(telOf(o.phone))}"><small>${esc(o.phone||"")}</small></a><br><small class="muted">${esc(o.district||"")}</small></td>
+    <td><small>${(o.items||[]).slice(0,3).map(i=>`${esc(i.n)} × ${esc(i.q)}`).join("<br>")}${(o.items||[]).length>3?`<br>+ ${(o.items||[]).length-3} more`:""}</small></td>
+    <td class="n"><b>${fmt(o.total)}</b></td>
+    <td>${o.pay?esc(String(o.pay).toUpperCase()):"—"}${o.paid?` <small class="opaid">Paid</small>`:""}${o.trx?`<br><small class="muted">${esc(o.trx)}</small>`:""}</td>
+    <td>${inTrash?`<span class="pill st-${esc(o.status||"Pending")}">${esc(o.status||"Pending")}</span>`:`<select class="in osel st-${esc(o.status||"Pending")}" data-ostatus="${esc(o.id)}" data-odoc="${esc(o._doc)}" aria-label="Status of ${esc(o.id)}">${STATUSES.map(s=>`<option ${(o.status||"Pending")===s?"selected":""}>${s}</option>`).join("")}</select>`}</td>
+    <td class="oacts">${inTrash?`<button type="button" class="btn ghost sm" data-orestore="${esc(oKey(o))}">Restore</button>`:`<button type="button" class="ico" data-oview="${esc(oKey(o))}" title="Open">${IC.arrow}</button><button type="button" class="ico" data-oeditk="${esc(oKey(o))}" title="Edit">✎</button><button type="button" class="ico del" data-otrash="${esc(oKey(o))}" title="Delete">🗑</button>`}</td></tr>`).join("")
+    :`<tr><td colspan="8" class="muted">${inTrash?"The trash is empty.":`No orders${F.s!=="All"?` with status ${F.s}`:""}${F.q?" for this search":""}.`}</td></tr>`}</tbody></table></div>
+   ${pagerHtml(F.page,pages,"data-opage")}${S.om&&!S.ov?orderModal(oFind(S.om.k)):""}`)};
+function orderModal(o){const M=S.om;if(!M||!o||M.k!==oKey(o))return "";const counted=OCOUNT(o.status||"Pending");
+  if(M.kind==="trash")return `<div class="omodal"><div class="omodal-card"><h3>Delete order ${esc(o.id)}?</h3><p class="muted">It moves to the trash. You can restore it any time, or delete it for ever from there.</p>
+    ${counted?`<label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="oRestock" checked> Put the ${(o.items||[]).reduce((a,i)=>a+num(i.q),0)} item(s) back in stock</label>`:""}
+    <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-act="oModalNo">Cancel</button><button class="btn danger" type="button" data-act="oTrashYes">Move to trash</button></div></div></div>`;
+  if(M.kind==="purge")return `<div class="omodal"><div class="omodal-card"><h3>Delete ${esc(o.id)} for ever?</h3><p class="muted">This cannot be undone. The order disappears from your records.</p>
+    <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-act="oModalNo">Cancel</button><button class="btn danger" type="button" data-act="oPurgeYes">Delete for ever</button></div></div></div>`;
+  return ""}
+function orderTotalsHtml(o){return `<div class="osum"><div><span>Items</span><b>${fmt(o.sub)}</b></div><div><span>Delivery</span><b>${fmt(o.ship)}</b></div>${num(o.disc)?`<div><span>Discount ${esc(o.coupon||"")}</span><b>−${fmt(o.disc)}</b></div>`:""}<div class="tot"><span>Total</span><b>${fmt(o.total)}</b></div></div>`}
+function orderDetail(o){o={...o,status:o.status||"Pending"};const idx=OSTEP.indexOf(o.status),H=o.history||[];const at=s=>{const h=[...H].reverse().find(x=>x.s===s);return h?dateStr(h.at):s==="Pending"?dateStr(o.date):""};
+  const k=oKey(o);
+  return `<div class="row between ohead"><div><button type="button" class="link" data-act="oBack">← All orders</button><h2>Order ${esc(o.id)} <span class="pill st-${esc(o.status)}">${esc(o.status)}</span>${o.deleted?`<span class="pill otrashpill">In trash</span>`:""}</h2><p class="muted" style="margin:0">Placed ${dateStr(o.date)}${o.source==="admin"?" · entered by admin":""}${o.edited?` · edited ${dateStr(o.edited)}`:""}</p></div>
+    <div class="row oactbar">${o.deleted?`<button class="btn sm" type="button" data-orestore="${esc(k)}">Restore order</button><button class="btn sm danger" type="button" data-opurge="${esc(k)}">Delete for ever</button>`
+     :`<a class="btn ghost sm" href="tel:${esc(telOf(o.phone))}">Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa88(o.phone))}?text=${encodeURIComponent(`Hi ${o.name}, about your Own Beauty BD order ${o.id}:`)}">WhatsApp</a><button class="btn ghost sm" type="button" data-act="oSms">Send SMS</button><button class="btn ghost sm" type="button" data-act="oPrint">Print invoice</button><button class="btn sm" type="button" data-act="oEdit">Edit order</button><button class="btn ghost sm danger" type="button" data-otrash="${esc(k)}">Delete</button>`}</div></div>
+   ${o.deleted?`<div class="panel ocancel">This order is in the trash since ${dateStr(o.deleted)}${o.restocked?" · its items were put back in stock":""}. It is hidden from the shop, reports and tracking.</div>`:o.status==="Cancelled"?`<div class="panel ocancel">This order was cancelled${at("Cancelled")?` on ${at("Cancelled")}`:""}.</div>`:`<div class="otime">${OSTEP.map((s,i)=>`<div class="${i<=idx?"on":""} ${i===idx?"cur":""}"><i>${i<idx?IC.check:i+1}</i><b>${s==="Pending"?"Placed":s}</b><small>${i<=idx?at(s):""}</small></div>`).join("")}</div>`}
+   <div class="ogrid"><div class="stack">
+     <div class="panel stack"><h3>Items</h3><div class="oitems">${(o.items||[]).map(i=>{const p=P(i.id);return `<div class="oit"><span class="oit-img">${p?imgOf(p):""}</span><div><b>${esc(i.n)}</b>${i.shade?`<small>${esc(i.shade)}</small>`:""}<small class="muted">${fmt(i.p)} × ${esc(i.q)}</small></div><b class="num">${fmt(num(i.p)*num(i.q))}</b></div>`}).join("")}</div>${orderTotalsHtml(o)}</div>
+     ${o.deleted?"":`<div class="panel stack"><h3>Status</h3><div class="row" style="gap:8px;flex-wrap:wrap">${STATUSES.map(s=>`<button type="button" class="btn sm ${o.status===s?"":"ghost"}" data-oset="${s}" ${o.status===s?"disabled":""}>${s}</button>`).join("")}</div>`}
+      ${H.length?`<ul class="ohist">${[...H].reverse().map(h=>`<li><b>${esc(h.s)}</b> <span class="muted">${new Date(h.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${h.by?` · ${esc(h.by)}`:""}</span></li>`).join("")}</ul>`:""}${o.deleted?"":"</div>"}</div>
+    <div class="stack">
+     <div class="panel stack"><h3>Customer</h3><p style="margin:0"><b>${esc(o.name)}</b><br><a class="link" href="tel:${esc(telOf(o.phone))}">${esc(o.phone)}</a>${o.email?`<br>${esc(o.email)}`:""}</p><p style="margin:0"><small class="muted">Delivery address</small><br>${esc(o.addr)}<br>${esc(o.district)}</p>${o.note?`<p class="onote"><small class="muted">Customer note</small><br>${esc(o.note)}</p>`:""}</div>
+     <div class="panel stack"><h3>Payment</h3><p style="margin:0"><b>${esc(String(o.pay||"").toUpperCase())}</b>${o.trx?`<br>Transaction ID <b>${esc(o.trx)}</b>${o.payNo?`<br><small class="muted">from ${esc(o.payNo)}</small>`:""}`:""}</p><label class="row" style="font-weight:600"><input type="checkbox" data-opaid ${o.paid?"checked":""}> Payment received</label></div>
+     <form class="panel stack" id="oShipForm"><h3>Delivery &amp; notes</h3><div class="grid2"><label class="f">Courier<input class="in" id="oCourier" list="courierList" value="${esc(o.courier||"")}" placeholder="Pathao, Steadfast, RedX…"><datalist id="courierList">${["Pathao","Steadfast","RedX","Paperfly","eCourier","Sundarban","Own delivery"].map(c=>`<option value="${c}">`).join("")}</datalist></label><label class="f">Tracking / consignment no.<input class="in" id="oTrk" value="${esc(o.trk||"")}"></label></div>
+      <label class="f">Private note <span class="h">only admins see this</span><textarea class="in" id="oAdmNote" rows="2">${esc(o.adminNote||"")}</textarea></label><button class="btn sm" type="submit" style="justify-self:start">Save</button></form>
+    </div></div>`}
+function orderEdit(o){const E=S.oe;const tt=oeTotals(E),isNew=!!E._new;
+  const q=String(E.q||"").trim().toLowerCase(),hits=q.length>1?shopProducts().filter(p=>(p.n+" "+p.b).toLowerCase().includes(q)).slice(0,6):[];
+  return `<div class="row between ohead"><div><button type="button" class="link" data-act="oEditCancel">← ${isNew?"All orders":"Back to order"}</button><h2>${isNew?"New order":`Edit order ${esc(o.id)}`}</h2><p class="muted" style="margin:0">${isNew?"For orders you take by phone, WhatsApp or in person. It gets the next order number.":`Change items, quantities, delivery or customer details. Totals update by themselves.${OCOUNT(o.status)?" Stock is adjusted for the changes.":""}`}</p></div></div>
+   ${!isNew&&["Delivered","Cancelled"].includes(o.status)?`<div class="panel otrashnote">This order is ${o.status.toLowerCase()}. Edit it only to correct a mistake.</div>`:""}
+   <div class="ogrid"><div class="stack"><div class="panel stack"><h3>Items</h3>
+     <div class="oitems">${E.items.map((i,k)=>{const p=P(i.id);return `<div class="oit edit"><span class="oit-img">${p?imgOf(p):""}</span><div><b>${esc(i.n)}</b>${p?`<small class="muted">${num(p.stock)} in stock</small>`:""}</div>
+       <label class="oprice">৳<input class="in" type="number" min="0" data-oeprice="${k}" value="${num(i.p)}" aria-label="Price"></label>
+       <div class="qtybox"><button type="button" data-oeq="${k}:-1" aria-label="Less">−</button><input class="in" type="number" min="1" data-oeqty="${k}" value="${num(i.q)}" aria-label="Quantity"><button type="button" data-oeq="${k}:1" aria-label="More">+</button></div>
+       <b class="num">${fmt(num(i.p)*num(i.q))}</b><button type="button" class="rm" data-oerm="${k}" aria-label="Remove">✕</button></div>`}).join("")||`<p class="muted">No items yet. Add a product below.</p>`}</div>
+     <div class="oadd"><input class="in" id="oeQ" value="${esc(E.q||"")}" placeholder="Add a product: type its name" autocomplete="off"><div class="oadd-list">${hits.map(p=>`<button type="button" data-oeadd="${esc(p.id)}"><span>${imgOf(p)}</span><em>${esc(p.n)}<small>${fmt(p.p)} · ${num(p.stock)} in stock</small></em>+</button>`).join("")}</div></div></div>
+    <div class="panel stack"><h3>Totals</h3><div class="grid2"><label class="f">Delivery charge (৳)<input class="in" type="number" min="0" data-oef="ship" value="${num(E.ship)}"></label><label class="f">Discount (৳)<input class="in" type="number" min="0" data-oef="disc" value="${num(E.disc)}"></label></div>${orderTotalsHtml({...E,...tt})}</div></div>
+   <div class="stack"><div class="panel stack"><h3>Customer</h3>
+     <label class="f">Name<input class="in" data-oef="name" value="${esc(E.name)}"></label><label class="f">Mobile<input class="in" data-oef="phone" value="${esc(E.phone)}" inputmode="tel"></label><label class="f">Email<input class="in" data-oef="email" value="${esc(E.email||"")}"></label>
+     <label class="f">District<select class="in" data-oef="district">${Object.values(DISTRICTS).flat().map(d=>`<option ${E.district===d?"selected":""}>${d}</option>`).join("")}</select></label>
+     <label class="f">Address<textarea class="in" rows="2" data-oef="addr">${esc(E.addr)}</textarea></label><label class="f">Customer note<input class="in" data-oef="note" value="${esc(E.note||"")}"></label></div>
+    <div class="panel stack"><h3>Payment${isNew?" &amp; status":""}</h3><label class="f">Method<select class="in" data-oef="pay">${["cod","bkash","nagad"].map(k=>`<option value="${k}" ${E.pay===k?"selected":""}>${k.toUpperCase()}</option>`).join("")}</select></label><label class="f">Transaction ID<input class="in" data-oef="trx" value="${esc(E.trx||"")}"></label>
+     ${isNew?`<label class="f">Status<select class="in" data-oef="status">${STATUSES.slice(0,2).map(s=>`<option ${E.status===s?"selected":""}>${s}</option>`).join("")}</select></label>`:""}</div>
+    <div class="row" style="gap:8px"><button class="btn" type="button" data-act="oEditSave" ${E.items.length?"":"disabled"}>${isNew?"Create order":"Save changes"}</button><button class="btn ghost" type="button" data-act="oEditCancel">Cancel</button></div></div></div>`}
+function oeTotals(E){const sub=E.items.reduce((a,i)=>a+num(i.p)*num(i.q),0);const ship=num(E.ship),disc=Math.min(num(E.disc),sub+ship);return {sub,ship,disc,total:sub+ship-disc}}
+async function saveOrder(o,mut,histText){
+  const ref=db.doc("orders/"+o._doc);const cur=await ref.get();if(!cur.exists)throw new Error("Order not found");
+  const list=((cur.data()||{}).list||[]).map(x=>({...x}));const x=list.find(y=>y.id===o.id);if(!x)throw new Error("Order not found");
+  const before=JSON.parse(JSON.stringify(x));mut(x);if(histText)x.history=[...(x.history||[]),{s:histText,at:new Date().toISOString(),by:S.user?.name||"admin"}];
+  await ref.update({list});const loc=S.allOrders.find(y=>y._doc===o._doc&&y.id===o.id);if(loc){Object.keys(loc).forEach(k=>{if(!(k in x)&&k!=="_doc")delete loc[k]});Object.assign(loc,x)}return {before,after:x}}
+async function stockDiff(oldItems,newItems,sign){const m={};for(const i of oldItems||[])m[i.id]=(m[i.id]||0)-num(i.q);for(const i of newItems||[])m[i.id]=(m[i.id]||0)+num(i.q);
+  for(const id in m){const d=m[id];if(!d)continue;const p=P(id);if(p)await db.doc("products/"+id).update({stock:Math.max(0,num(p.stock)-sign*d),sold:Math.max(0,num(p.sold)+sign*d)})}}
+async function oTrash(o,restock){const back=restock&&OCOUNT(o.status||"Pending");
+  await saveOrder(o,x=>{x.deleted=new Date().toISOString();x.restocked=back},"Moved to trash"+(back?" (items back in stock)":""));if(back)await stockDiff(o.items,[],1)}
+async function oRestore(o){const take=o.restocked&&OCOUNT(o.status||"Pending");
+  await saveOrder(o,x=>{delete x.deleted;delete x.restocked},"Restored from trash");if(take)await stockDiff([],o.items,1)}
+async function oPurge(o){const ref=db.doc("orders/"+o._doc);const cur=await ref.get();if(!cur.exists)return;const list=((cur.data()||{}).list||[]).filter(y=>y.id!==o.id);
+  await ref.update({list});S.allOrders=S.allOrders.filter(y=>!(y._doc===o._doc&&y.id===o.id))}
+async function oCreate(E){const tt=oeTotals(E);let id="";try{id=(await obApi("orderno",{})).id}catch(e){}if(!id)id="OB-"+Date.now().toString(36).toUpperCase();
+  const now=new Date().toISOString(),st=E.status||"Pending";
+  const o={id,date:now,status:st,source:"admin",name:E.name.trim(),phone:E.phone.trim(),email:(E.email||"").trim(),district:E.district,addr:E.addr.trim(),note:(E.note||"").trim(),pay:E.pay,payNo:"",trx:(E.trx||"").trim().toUpperCase(),
+    items:E.items.map(i=>({id:i.id,n:i.n,p:num(i.p),q:Math.max(1,num(i.q)),shade:i.shade||""})),...tt,coupon:"",history:[{s:"Pending",at:now,by:S.user?.name||"admin"}].concat(st!=="Pending"?[{s:st,at:now,by:S.user?.name||"admin"}]:[])};
+  const ref=db.doc("orders/admin-orders");const cur=await ref.get();const list=cur.exists?((cur.data()||{}).list||[]):[];await ref.set({list:[...list,o]});
+  if(OCOUNT(st))await stockDiff([],o.items,1);S.allOrders.push({...o,_doc:"admin-orders"});return o}
+function oCsv(rows){const L=rows||ordersFiltered(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const out=[["Order","Date","Status","Name","Phone","District","Address","Items","Subtotal","Delivery","Discount","Total","Payment","Paid","Transaction","Courier","Tracking"].join(",")]
+    .concat(L.map(o=>[o.id,String(o.date).slice(0,10),o.status||"Pending",o.name,o.phone,o.district,o.addr,(o.items||[]).map(i=>`${i.n} x${i.q}`).join("; "),o.sub,o.ship,o.disc,o.total,o.pay,o.paid?"yes":"",o.trx,o.courier,o.trk].map(q).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv"}));a.download=`orders-${new Date().toISOString().slice(0,10)}.csv`;a.click()}
+function invoiceHtml(o,st){return `<div class="inv"><div class="top"><div><img src="${location.origin}/logo.png" alt="" style="height:54px"><div class="muted">${esc(st.address||"")}<br>${esc(st.hotline||"")} · ${esc(st.email||"")}</div></div><div style="text-align:right"><h1>INVOICE</h1><b>${esc(o.id)}</b><br>${dateStr(o.date)}<br>Status: ${esc(o.status||"Pending")}</div></div>
+   <div class="box"><div><b>Bill to</b><br>${esc(o.name)}<br>${esc(o.phone)}<br>${esc(o.addr)}<br>${esc(o.district)}</div><div><b>Payment</b><br>${esc(String(o.pay||"").toUpperCase())}${o.trx?`<br>TrxID ${esc(o.trx)}`:""}${o.courier?`<br><br><b>Courier</b><br>${esc(o.courier)} ${esc(o.trk||"")}`:""}</div></div>
+   <table><thead><tr><th>Item</th><th class="n">Price</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.n)}${i.shade?` (${esc(i.shade)})`:""}</td><td class="n">${fmt(i.p)}</td><td class="n">${esc(i.q)}</td><td class="n">${fmt(num(i.p)*num(i.q))}</td></tr>`).join("")}
+   <tr><td colspan="3" class="n">Subtotal</td><td class="n">${fmt(o.sub)}</td></tr><tr><td colspan="3" class="n">Delivery</td><td class="n">${fmt(o.ship)}</td></tr>${num(o.disc)?`<tr><td colspan="3" class="n">Discount</td><td class="n">−${fmt(o.disc)}</td></tr>`:""}<tr class="tot"><td colspan="3" class="n">Total${o.pay==="cod"&&!o.paid?" (cash on delivery)":""}</td><td class="n">${fmt(o.total)}</td></tr></tbody></table>
+   <p class="muted">Thank you for shopping with Own Beauty BD. 100% authentic products.</p></div>`}
+function oPrint(o){oPrintMany([o])}
+function oPrintMany(L){const st=S.settings,w=window.open("","_blank");if(!w){toast("Allow pop-ups to print");return}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${L.length===1?esc(L[0].id):`(${L.length} orders)`}</title><style>body{font:14px/1.5 Poppins,system-ui,sans-serif;color:#2B1824;margin:32px}h1{margin:0;color:#A8235A;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #E5436A;padding-bottom:14px;margin-bottom:18px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}td.n,th.n{text-align:right}.tot td{font-weight:700;font-size:16px}.muted{color:#7A6571}.box{display:flex;gap:40px}.inv{page-break-after:always}.inv:last-child{page-break-after:auto}@media print{body{margin:12mm}}</style></head><body>${L.map(o=>invoiceHtml(o,st)).join("")}<script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 /* ---------- Inventory and wholesale sync live at inventory.ownbeauty.com.bd ---------- */
 V["admin-inventory"]=()=>adminShell("inventory",`<div class="panel stack"><h3 style="margin:0">Inventory has its own website now</h3><p class="muted" style="margin:0">Stock, prices, purchases, suppliers, barcode scanning and reports are at <b>inventory.ownbeauty.com.bd</b>. Log in there with this same admin account. Prices and quantities saved there show on the shop at once.</p><a class="btn" href="${INV_URL}" target="_blank" rel="noopener" style="align-self:flex-start">Open inventory.ownbeauty.com.bd ↗</a></div>`);
 V["admin-wholesale"]=()=>adminShell("inventory",`<div class="panel stack"><h3 style="margin:0">Wholesale sync moved to the inventory website</h3><p class="muted" style="margin:0">The link to wholesalemart.bd (settings, Sync now, matches and linked products) is now at <b>inventory.ownbeauty.com.bd → Wholesale sync</b>. Your saved settings and links are the same. Automatic syncing keeps working while people visit the shop.</p><a class="btn" href="${INV_URL}#wholesale" target="_blank" rel="noopener" style="align-self:flex-start">Open Wholesale sync ↗</a></div>`);
@@ -5704,7 +5830,37 @@ document.addEventListener("click",async e=>{
   else if(d.act==="clearFilters"){S.filter={...S.filter,cats:[],brands:[],concern:"",min:"",max:"",q:"",inStock:false,page:1};$("q").value="";refresh()}
   else if(d.act==="seed")seed(el);
   else if(d.act==="perms"){try{const pm=await window.claude?.use?.("permissions");if(!pm)throw 0;await pm.manage();toast("Reopen the page to load the store")}catch(err){toast("Open the page's menu and choose Permissions, then allow the database")}}
+  else if(d.ofilter){S.adminOrderFilter=d.ofilter;refresh()}
+  else if(d.otab){S.of.s=d.otab;S.of.page=1;S.of.sel={};refresh()}
+  else if(d.opage){S.of.page=+d.opage;refresh();window.scrollTo({top:0})}
+  else if(d.oview){S.ov=d.oview;S.oe=null;refresh();window.scrollTo({top:0})}
+  else if(d.act==="oBack"){S.ov=null;S.oe=null;refresh()}
+  else if(d.act==="oCsv"){oCsv()}
   else if(d.trkq){trackRun(d.trkq);window.scrollTo({top:0,behavior:"smooth"})}
+  else if(d.act==="oPrint"){const o=oFind(S.ov);if(o)oPrint(o)}
+  else if(d.act==="oNew"){S.ov=null;S.om=null;S.oe={_new:true,name:"",phone:"",email:"",district:"Dhaka City",addr:"",note:"",pay:"cod",trx:"",items:[],ship:num(S.settings.inside),disc:0,coupon:"",q:"",status:"Pending"};refresh();window.scrollTo({top:0})}
+  else if(d.oeditk){S.ov=d.oeditk;const o=oFind(S.ov);if(o){S.oe=JSON.parse(JSON.stringify({name:o.name||"",phone:o.phone||"",email:o.email||"",district:o.district||"Dhaka City",addr:o.addr||"",note:o.note||"",pay:o.pay||"cod",trx:o.trx||"",items:o.items||[],ship:num(o.ship),disc:num(o.disc),coupon:o.coupon||"",q:""}));refresh();window.scrollTo({top:0})}}
+  else if(d.otrash){S.om={kind:"trash",k:d.otrash};refresh()}
+  else if(d.opurge){S.om={kind:"purge",k:d.opurge};refresh()}
+  else if(d.act==="oModalNo"){S.om=null;refresh()}
+  else if(d.act==="oTrashYes"){const o=oFind(S.om?.k);const rs=$("oRestock")?$("oRestock").checked:false;S.om=null;if(o){try{await oTrash(o,rs);toast(`${o.id} moved to trash`);if(S.ov===oKey(o)){S.ov=null;S.oe=null}}catch(e){toast("Couldn't delete: "+(e.message||""))}}refresh()}
+  else if(d.act==="oPurgeYes"){const o=oFind(S.om?.k);S.om=null;if(o){try{await oPurge(o);toast(`${o.id} deleted for ever`);S.ov=null}catch(e){toast("Couldn't delete: "+(e.message||""))}}refresh()}
+  else if(d.orestore){const o=oFind(d.orestore);if(o){try{await oRestore(o);toast(`${o.id} restored`)}catch(e){toast("Couldn't restore")}}refresh()}
+  else if(d.act==="oSelNone"){S.of.sel={};refresh()}
+  else if(d.act==="oBulkPrint"){oPrintMany(ordersFiltered().filter(o=>S.of.sel[oKey(o)]))}
+  else if(d.act==="oBulkCsv"){oCsv(ordersFiltered().filter(o=>S.of.sel[oKey(o)]))}
+  else if(d.act==="oBulkTrash"||d.act==="oBulkRestore"||d.act==="oBulkPurge"){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]);
+    if(d.act==="oBulkPurge"&&!confirm(`Delete ${L.length} orders for ever? This cannot be undone.`))return;
+    if(d.act==="oBulkTrash"&&!confirm(`Move ${L.length} orders to the trash? Items of confirmed, shipped or delivered orders go back in stock.`))return;
+    let n=0;for(const o of L){try{if(d.act==="oBulkTrash")await oTrash(o,true);else if(d.act==="oBulkRestore")await oRestore(o);else await oPurge(o);n++}catch(e){}}
+    S.of.sel={};toast(`${n} order${n===1?"":"s"} ${d.act==="oBulkTrash"?"moved to trash":d.act==="oBulkRestore"?"restored":"deleted for ever"}`);refresh()}
+  else if(d.act==="oEdit"){const o=oFind(S.ov);if(o){S.oe=JSON.parse(JSON.stringify({name:o.name||"",phone:o.phone||"",email:o.email||"",district:o.district||"Dhaka City",addr:o.addr||"",note:o.note||"",pay:o.pay||"cod",trx:o.trx||"",items:o.items||[],ship:num(o.ship),disc:num(o.disc),coupon:o.coupon||"",q:""}));refresh();window.scrollTo({top:0})}}
+  else if(d.act==="oEditCancel"){S.oe=null;refresh()}
+  else if(d.act==="oEditSave"){oEditSave()}
+  else if(d.oset){const o=oFind(S.ov);if(o)setOrderStatus(o._doc,o.id,d.oset)}
+  else if(d.oeq&&S.oe){const [k,dl]=d.oeq.split(":").map(Number);const it=S.oe.items[k];if(it){it.q=Math.max(1,num(it.q)+dl);refresh()}}
+  else if(d.oerm!==undefined&&S.oe){S.oe.items.splice(+d.oerm,1);refresh()}
+  else if(d.oeadd&&S.oe){const p=P(d.oeadd);if(p){const ex=S.oe.items.find(i=>i.id===p.id);if(ex)ex.q=num(ex.q)+1;else S.oe.items.push({id:p.id,n:fullName(p),p:num(p.p),q:1,shade:""});S.oe.q="";refresh()}}
   else if(d.act==="addVariant"){const cur=S.adminEdit;if(!cur)return;buildGroups();
     const grp=cur.group||GKEY[cur.id]||variantInfo({n:$("pf_n").value,b:$("pf_b").value}).key;
     const vt=$("pf_vtype").value||"size";
@@ -5735,6 +5891,7 @@ document.addEventListener("click",async e=>{
   else if(d.smshf){S.smsH.f=d.smshf;refresh()}
   else if(d.act==="smsReload"){S.sms=null;loadSms()}
   else if(d.act==="smsClear"){if(confirm("Clear the whole SMS history?")){try{await obApi("smslogclear",{});S.sms=null;loadSms()}catch(e){toast(e.message)}}}
+  else if(d.act==="oSms"){const o=oFind(S.ov);if(o){S.smsS={mode:"one",num:o.phone||"",name:o.name||"",order:o.id,status:"Pending",paste:"",msg:""};S.smsTab="send";S.smsDone=null;go("admin-sms")}}
   else if(d.act==="trkSave")trkSave();
   else if(d.act==="capiTest"){try{const r=await obApi("capitest",{});toast(r.ok?"Test event received by Meta":"Not received: "+String(r.info).slice(0,120))}catch(e){toast(e.message)}S.trk=null;loadTrack()}
   else if(d.act==="otpReg"){const ph=$("rgPhone").value.trim(),keep={n:$("rgName").value,e:$("rgEmail").value};try{await obApi("otpsend",{phone:ph,purpose:"register"});S.otpSent=ph;toast("Code sent by SMS");refresh();$("rgPhone").value=ph;$("rgName").value=keep.n;$("rgEmail").value=keep.e}catch(e){toast(e.message)}}
@@ -5905,6 +6062,7 @@ document.addEventListener("change",async e=>{
     S.profile={...S.profile,district,pay};const tt=totals(district);
     $("coSum").innerHTML=checkoutSum(tt);if(el.name==="pay")$("payHelp").innerHTML=payHelp(pay,tt.total);
   }
+  else if(d.ostatus)setOrderStatus(d.odoc,d.ostatus,el.value);
 });
 
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("g.hs");if(g){S.csel=g.dataset.csel;const y=window.scrollY;render();window.scrollTo(0,y)}});
@@ -5932,6 +6090,9 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="profileForm"){S.profile={...S.profile,name:$("pfName").value.trim(),phone:$("pfPhone").value.trim(),email:$("pfEmail").value.trim(),addr:$("pfAddr").value.trim()};store("profile",S.profile);toast("Details saved")}
   else if(f.id==="reviewForm")postReview();
   else if(f.id==="rvmForm")submitRvm();
+  else if(f.id==="oSearch"){S.of.q=$("oQ").value;S.of.page=1;refresh()}
+  else if(f.id==="oShipForm"){const o=oFind(S.ov);if(o){const c=$("oCourier").value.trim(),k=$("oTrk").value.trim(),n=$("oAdmNote").value.trim();
+    try{await saveOrder(o,x=>{x.courier=c;x.trk=k;x.adminNote=n},(c||k)&&(c!==(o.courier||"")||k!==(o.trk||""))?`Courier: ${c} ${k}`.trim():"");toast("Saved");refresh()}catch(err){toast("Couldn't save")}}}
   else if(f.id==="loginForm")authCall("login",{id:$("lgId").value.trim(),password:$("lgPw").value});
   else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value,code:$("rgCode")?.value.trim()||""});
   else if(f.id==="resetForm")authCall("otpreset",{phone:$("rsPhone").value.trim(),code:$("rsCode").value.trim(),password:$("rsPw").value});
@@ -5970,6 +6131,25 @@ async function placeOrder(){
   if(!saved){S.localOrders.push(o);store("orders",S.localOrders)}
   if(saved)obTrack("Purchase",{value:o.total,order:o.id,items:o.items.map(i=>({id:i.id,n:i.n,p:i.p,q:i.q}))},"order_"+o.id);
   busy=false;S.cart=[];S.coupon=null;saveCart();go("done-"+id);toast(saved?"Order placed":"Order saved on this device");
+}
+async function oEditSave(){const E=S.oe;if(!E)return;if(!E.items.length){toast("An order needs at least one item");return}
+  if(E._new){if(!E.name.trim()||!/^01[3-9]\d{8}$/.test(String(E.phone).replace(/\D/g,"").replace(/^88/,""))){toast("Add the customer's name and a valid mobile number");return}
+    try{const o=await oCreate(E);S.oe=null;S.ov=oKey({...o,_doc:"admin-orders"});toast(`Order ${o.id} created`);refresh();window.scrollTo({top:0})}catch(e){toast("Couldn't create: "+(e.message||""))}return}
+  const o=oFind(S.ov);if(!o)return;
+  const tt=oeTotals(E),counted=["Confirmed","Shipped","Delivered"].includes(o.status),oldItems=JSON.parse(JSON.stringify(o.items||[]));
+  const items=E.items.map(i=>({id:i.id,n:i.n,p:num(i.p),q:Math.max(1,num(i.q)),shade:i.shade||""}));
+  try{await saveOrder(o,x=>{Object.assign(x,{name:E.name.trim(),phone:E.phone.trim(),email:(E.email||"").trim(),district:E.district,addr:E.addr.trim(),note:(E.note||"").trim(),pay:E.pay,trx:(E.trx||"").trim().toUpperCase(),items,...tt,edited:new Date().toISOString()})},"Order edited");
+    if(counted)await stockDiff(oldItems,items,1);S.oe=null;toast("Order updated");refresh()}catch(e){toast("Couldn't save: "+(e.message||""))}}
+async function setOrderStatus(docId,orderId,status){
+  try{const ref=db.doc("orders/"+docId);const cur=await ref.get();if(!cur.exists)return;
+    const list=((cur.data()||{}).list||[]).map(o=>({...o}));const o=list.find(o=>o.id===orderId);if(!o)return;
+    const was=o.status;if(was===status)return;o.status=status;o.history=[...(o.history||[]),{s:status,at:new Date().toISOString(),by:S.user?.name||"admin"}];await ref.update({list});
+    const loc=S.allOrders.find(y=>y._doc===docId&&y.id===orderId);if(loc){loc.status=status;loc.history=o.history}if(route().name==="admin-orders")refresh();
+    // stock: take out when confirmed, put back if a confirmed order is cancelled
+    const counted=s=>["Confirmed","Shipped","Delivered"].includes(s);
+    if(counted(status)!==counted(was)){const sign=counted(status)?-1:1;
+      for(const i of o.items||[]){const p=P(i.id);if(p)await db.doc("products/"+p.id).update({stock:Math.max(0,num(p.stock)+sign*num(i.q)),sold:Math.max(0,num(p.sold)-sign*num(i.q))})}}
+    toast(`${orderId} → ${status}`)}catch(err){toast("Couldn't update order: "+(err.code||""))}
 }
 async function postReview(){
   const x=P(route().arg);if(!x||!S.uid)return;
