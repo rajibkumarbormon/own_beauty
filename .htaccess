@@ -16,6 +16,8 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
 RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
+# Wholesale sync moved to the inventory website: old webhook addresses keep working
+RewriteRule ^wholesale\.php$ https://inventory.ownbeauty.com.bd/wholesale.php [R=307,L,QSA]
 # Never serve hidden files (.env, .git ...) except the SSL check folder
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # Search engines: sitemap and robots

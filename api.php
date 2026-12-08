@@ -81,9 +81,10 @@ try {
     ob_json(['ok' => true, 'byPhone' => $byPhone, 'orders' => array_map($mask, array_slice($hits, 0, 5))]);
   }
   if ($a === 'me') { $sc = ob_sms_cfg();
-    // after answering, keep wholesale prices and stock fresh when a sync is due (the visitor does not wait for it)
+    // after answering, keep wholesale prices and stock fresh when a sync is due (the visitor does not wait for it).
+    // Wholesale sync lives in the inventory app (inventory.ownbeauty.com.bd); it saves its folder in ob_meta 'inv_dir'.
     ob_json_then(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]],
-      function () { session_write_close(); require_once __DIR__ . '/wholesale.php'; ws_maybe_sync(); }); }
+      function () { session_write_close(); $d = (string)(ob_meta_get('inv_dir') ?? ''); if ($d !== '' && is_file($d . '/wholesale.php')) { require_once $d . '/wholesale.php'; ws_maybe_sync(); } }); }
 
   // ---- one-time codes by SMS ----
   if ($a === 'otpsend' || $a === 'otpreset') {
@@ -110,43 +111,6 @@ try {
   }
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
-  // ---- admin: wholesale shop link (the API key stays on the server) ----
-  if (in_array($a, ['wscfg', 'wssync', 'wsitems', 'wssugg'], true)) {
-    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
-    session_write_close(); require_once __DIR__ . '/wholesale.php';
-    if ($a === 'wssync') {   // reading the whole wholesale shop takes about a minute: answer now, sync after
-      $lock = (int)(ob_meta_get('ws_lock') ?? 0);
-      if ($lock > time() - 300) ob_json(['started' => false, 'running' => true]);
-      if (!ws_ready(ws_cfg())) ob_json(['started' => false, 'error' => 'Add the wholesale shop address first.']);
-      ob_json_then(['started' => true], function () { @set_time_limit(300); ws_sync('manual'); });
-    }
-    if ($a === 'wsitems') ob_json(['items' => json_decode((string)(ob_meta_get('ws_items') ?? ''), true) ?: []]);
-    if ($a === 'wssugg') ob_json(['sugg' => json_decode((string)(ob_meta_get('ws_sugg') ?? ''), true) ?: []]);
-    $c = ws_cfg();
-    if (!empty($in['save'])) {
-      $n = (array)($in['cfg'] ?? []);
-      foreach (['on', 'cost', 'out', 'qty', 'autoSku', 'autoName'] as $k) $c[$k] = !empty($n[$k]);
-      $c['mode'] = ($n['mode'] ?? '') === 'feed' ? 'feed' : 'site';
-      $c['site'] = rtrim(mb_substr(trim((string)($n['site'] ?? 'https://wholesalemart.bd')), 0, 200), '/');
-      if (!preg_match('#^https://[a-z0-9.-]+$#i', $c['site'])) ob_json(['error' => 'The wholesale shop address must look like https://wholesalemart.bd'], 422);
-      $c['user'] = mb_substr(trim((string)($n['user'] ?? '')), 0, 160);
-      if ((string)($n['pass'] ?? '') !== '') $c['pass'] = (string)$n['pass'];
-      if (!empty($n['clearPass'])) $c['pass'] = '';
-      $c['url'] = mb_substr(trim((string)($n['url'] ?? '')), 0, 600);
-      if ($c['url'] !== '' && !preg_match('#^https://#i', $c['url'])) ob_json(['error' => 'The feed address must start with https://'], 422);
-      $c['every'] = max(5, min(1440, (int)($n['every'] ?? 30)));
-      if (trim((string)($n['key'] ?? '')) !== '') $c['key'] = trim((string)$n['key']);
-      if (!empty($n['clearKey'])) $c['key'] = '';
-      if (!empty($n['newHook'])) $c['hook'] = bin2hex(random_bytes(16));
-      ob_meta_set('ws_cfg', json_encode($c));
-    }
-    $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
-    $pub['hasPass'] = $c['pass'] !== ''; $pub['pass'] = '';
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    $pub['hookUrl'] = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'ownbeauty.com.bd') . '/wholesale.php?key=' . $c['hook']; unset($pub['hook']);
-    ob_json(['cfg' => $pub, 'running' => (int)(ob_meta_get('ws_lock') ?? 0) > time() - 300, 'last' => json_decode((string)(ob_meta_get('ws_last') ?? ''), true), 'log' => json_decode((string)(ob_meta_get('ws_log') ?? ''), true) ?: []]);
-  }
-
   if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($a === 'smscfg') {
