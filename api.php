@@ -4,8 +4,8 @@ define('OB', 1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/notify.php';
 
-const OB_COLS = ['products', 'config', 'coupons', 'pages', 'orders', 'messages', 'reviews', 'pdesc'];
-const OB_PRIVATE = ['orders', 'messages'];          // only the admin (or the owner of the document) can read these
+const OB_COLS = ['products', 'config', 'coupons', 'pages', 'orders', 'messages', 'reviews', 'pdesc', 'inv'];
+const OB_PRIVATE = ['orders', 'messages', 'inv'];   // only the admin (or the owner of the document) can read these (inv: purchase and wholesale prices)
 const OB_SELF_WRITE = ['orders', 'messages', 'reviews']; // a visitor may write only the document named after them
 
 function ob_path(string $p): array {
@@ -80,7 +80,10 @@ try {
     };
     ob_json(['ok' => true, 'byPhone' => $byPhone, 'orders' => array_map($mask, array_slice($hits, 0, 5))]);
   }
-  if ($a === 'me') { $sc = ob_sms_cfg(); ob_json(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]]); }
+  if ($a === 'me') { $sc = ob_sms_cfg();
+    // after answering, keep wholesale prices and stock fresh when a sync is due (the visitor does not wait for it)
+    ob_json_then(['uid' => $uid, 'admin' => $admin, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]],
+      function () { session_write_close(); require_once __DIR__ . '/wholesale.php'; ws_maybe_sync(); }); }
 
   // ---- one-time codes by SMS ----
   if ($a === 'otpsend' || $a === 'otpreset') {
@@ -107,6 +110,30 @@ try {
   }
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
+  // ---- admin: wholesale shop link (the API key stays on the server) ----
+  if (in_array($a, ['wscfg', 'wssync', 'wsitems'], true)) {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    session_write_close(); require_once __DIR__ . '/wholesale.php';
+    if ($a === 'wssync') { @set_time_limit(180); ob_json(ws_sync('manual')); }
+    if ($a === 'wsitems') ob_json(['items' => json_decode((string)(ob_meta_get('ws_items') ?? ''), true) ?: []]);
+    $c = ws_cfg();
+    if (!empty($in['save'])) {
+      $n = (array)($in['cfg'] ?? []);
+      foreach (['on', 'cost', 'out', 'qty', 'autoSku', 'autoName'] as $k) $c[$k] = !empty($n[$k]);
+      $c['url'] = mb_substr(trim((string)($n['url'] ?? '')), 0, 600);
+      if ($c['url'] !== '' && !preg_match('#^https://#i', $c['url'])) ob_json(['error' => 'The feed address must start with https://'], 422);
+      $c['every'] = max(5, min(1440, (int)($n['every'] ?? 30)));
+      if (trim((string)($n['key'] ?? '')) !== '') $c['key'] = trim((string)$n['key']);
+      if (!empty($n['clearKey'])) $c['key'] = '';
+      if (!empty($n['newHook'])) $c['hook'] = bin2hex(random_bytes(16));
+      ob_meta_set('ws_cfg', json_encode($c));
+    }
+    $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $pub['hookUrl'] = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'ownbeauty.com.bd') . '/wholesale.php?key=' . $c['hook']; unset($pub['hook']);
+    ob_json(['cfg' => $pub, 'last' => json_decode((string)(ob_meta_get('ws_last') ?? ''), true), 'log' => json_decode((string)(ob_meta_get('ws_log') ?? ''), true) ?: []]);
+  }
+
   if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if ($a === 'smscfg') {
@@ -277,8 +304,16 @@ try {
     $data = json_decode($raw, true);
     if (!is_array($data)) ob_json(['error' => 'bad json'], 400);
     if ($a === 'update') { $cur = ob_get($c, $id); if ($cur === null) ob_json(['error' => 'not-found'], 404); $data = array_merge($cur, $data); }
-    $before = $c === 'orders' ? ob_get($c, $id) : null;
+    $before = $c === 'orders' || $c === 'products' ? ob_get($c, $id) : null;
     ob_put($c, $id, $data);
+    // remember which product fields the shop changed here, so "Update website" never puts the old values back (data-import.php)
+    if ($c === 'products' && $admin && strlen($id) <= 61) {
+      $ed = json_decode((string)(ob_meta_get('pe_' . $id) ?? ''), true) ?: [];
+      foreach ($data as $k => $v) if ($before === null || !array_key_exists($k, $before) || $before[$k] !== $v) $ed[$k] = 1;
+      if ($before !== null) foreach ($before as $k => $v) if (!array_key_exists($k, $data)) $ed[$k] = 1;
+      unset($ed['sold'], $ed['stock']);   // stock and sales counts are always kept anyway
+      if ($ed) ob_meta_set('pe_' . $id, json_encode($ed));
+    }
     if ($c === 'orders') ob_json_then(['ok' => true], fn() => ob_after_orders($before, $data, $admin));
     if ($c === 'products' && $admin) ob_json_then(['ok' => true], fn() => $ping($id));
     ob_json(['ok' => true]);

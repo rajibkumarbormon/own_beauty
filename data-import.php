@@ -29,6 +29,9 @@ for ($i = 0; $i < $z->numFiles; $i++) {
     if ($cur !== null) {
       if (!$force && array_key_exists('stock', $cur)) $doc['stock'] = $cur['stock'];
       if (array_key_exists('sold', $cur)) $doc['sold'] = $cur['sold'];
+      // fields the shop changed in the admin (prices, name, category …) keep the shop's value
+      foreach (json_decode((string)(ob_meta_get('pe_' . $m[1]) ?? ''), true) ?: [] as $k => $_) { if (array_key_exists($k, $cur)) $doc[$k] = $cur[$k]; else unset($doc[$k]); }
+      if (!empty($cur['wsOut'])) $doc['wsOut'] = $cur['wsOut'];
       // photos already copied to this server stay copied
       foreach (['img', 'imgs'] as $k) if (isset($cur[$k . '_src'], $doc[$k]) && $cur[$k . '_src'] == $doc[$k]) { $doc[$k] = $cur[$k]; $doc[$k . '_src'] = $cur[$k . '_src']; }
       $changed++;
