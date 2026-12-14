@@ -275,6 +275,22 @@ section.s{padding-block:24px}
 .toolbar select{width:auto;border-radius:999px;padding:7px 12px}
 .filter-toggle{display:none}
 .pager{display:flex;gap:6px;justify-content:center;margin-top:20px}
+.spg{display:grid;justify-items:center;gap:14px;margin:34px 0 8px;font-family:Poppins,sans-serif}
+.spg-show{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;color:var(--ink)}
+.spg-show select{width:96px;height:44px;padding:0 14px;border-radius:12px;font-size:15px;cursor:pointer}
+.spg-info{margin:0;font-size:14.5px;color:var(--muted)}.spg-info b{color:var(--ink);font-weight:600}
+.spg-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.spg-n,.spg-pn{border:0;background:none;color:var(--ink);font:500 15px Poppins,sans-serif;cursor:pointer;border-radius:10px;transition:background .15s,color .15s}
+.spg-n{min-width:42px;height:42px;padding:0 8px}
+.spg-n:hover{background:#FFF0F4;color:#E5436A}
+.spg-n[aria-current="page"]{background:#E5436A;color:#fff;box-shadow:0 0 0 2px #F6C9D6;cursor:default}
+.spg-pn{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 10px}
+.spg-pn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spg-pn:hover:not(:disabled){color:#E5436A}.spg-pn:disabled{color:var(--muted);opacity:.55;cursor:default}
+.spg-gap{min-width:28px;text-align:center;color:var(--ink);font-weight:500}
+:root[data-theme="dark"] .spg-n:hover{background:#2E1C27}
+@media (max-width:480px){.spg-row{gap:2px;flex-wrap:nowrap}.spg-n{min-width:38px;height:38px;font-size:14.5px}.spg-pn{padding:0 6px;font-size:14.5px}.spg-gap{min-width:20px}}
+@media (max-width:380px){.spg-pn span{display:none}}
 .pager button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface)}
 .pager button[aria-current="true"]{background:var(--berry);color:var(--berry-ink);border-color:var(--berry)}
 
@@ -3666,7 +3682,7 @@ const S={
   products:[],coupons:[],settings:{...DEFAULT_SETTINGS},reviews:{},myOrders:[],allOrders:[],messages:[],
   mode:"loading",admin:false,uid:null,canWrite:true,loaded:{products:false},
   cart:store("cart")||[],wish:store("wish")||[],profile:store("profile")||{},localOrders:store("orders")||[],
-  filter:{cats:[],brands:[],concern:"",min:"",max:"",q:"",sort:"pop",page:1,inStock:false},
+  filter:{cats:[],brands:[],concern:"",min:"",max:"",q:"",sort:"pop",page:1,inStock:false,per:(()=>{try{return +localStorage.getItem("ob_per")||24}catch(e){return 24}})()},
   pdp:{shade:0,qty:1,tab:"desc",rating:5},sel:{},quizTab:"quiz",offf:{tier:"all",cat:"All",sort:"off"},ing:0,ai:{turns:[],busy:false,err:""},imgOK:false,imgTypes:[],selfie:{blob:null,url:"",busy:false,res:null,err:""},aiExplain:"",quiz:(store("quiz")||{step:0,a:{}}),adm:{q:"",cat:"",brand:"",view:"all",sort:"brand",page:1},home:{},pages:[],hd:null,pd:null,pq:{},rep:{period:"7d",from:"",to:""},coupon:null,adminEdit:null,flashEnd:null
 };
 const saveCart=()=>{store("cart",S.cart);updateCounts()};
@@ -4592,7 +4608,7 @@ function brandFilter(base){const f=S.filter,bc={};(base||S.products).forEach(p=>
    <div class="fb-list">${bl.map(b=>`<label data-bn="${esc(b.toLowerCase())}" ${q&&!b.toLowerCase().includes(q)?"hidden":""}><input class="chk" type="checkbox" data-f="brands" value="${esc(b)}" ${f.brands.includes(b)?"checked":""}><span>${esc(b)}</span><em>${bc[b]}</em></label>`).join("")}</div>
    ${f.brands.length?`<button type="button" class="link fb-clear" data-act="fbClear">Clear ${f.brands.length} selected</button>`:""}</div>`}
 function shopView(title,base,crumb,intro,opt){opt=opt||{};
-  const f=S.filter,list=filtered(base),per=12,pages=Math.max(1,Math.ceil(list.length/per));
+  const f=S.filter,list=filtered(base),per=SHOP_PER.includes(+f.per)?+f.per:24,pages=Math.max(1,Math.ceil(list.length/per));
   if(f.page>pages)f.page=1;
   const pageList=list.slice((f.page-1)*per,f.page*per);
   const chk=(group,val,label)=>`<label><input class="chk" type="checkbox" data-f="${group}" value="${esc(val)}" ${f[group].includes(val)?"checked":""}> ${esc(label)}</label>`;
@@ -4610,7 +4626,7 @@ function shopView(title,base,crumb,intro,opt){opt=opt||{};
     <div class="row"><button class="btn ghost sm filter-toggle" type="button" data-act="toggleFilters">Filters</button>
     <select class="in" data-fsel="sort" aria-label="Sort"><option value="pop" ${f.sort==="pop"?"selected":""}>Most popular</option><option value="low" ${f.sort==="low"?"selected":""}>Price: low to high</option><option value="high" ${f.sort==="high"?"selected":""}>Price: high to low</option><option value="off" ${f.sort==="off"?"selected":""}>Biggest discount</option><option value="new" ${f.sort==="new"?"selected":""}>New arrivals</option></select></div></div>
     ${gridHtml(pageList,"No products match these filters.")}
-    ${pagerHtml(f.page,pages,"data-page")}
+    ${shopPager(f.page,pages,list.length,per)}
   </div></div></div>`;
 }
 V.shop=()=>shopView(S.filter.q?`Search results`:S.filter.concern?`For ${S.filter.concern.toLowerCase()}`:t("all"));
@@ -5793,6 +5809,19 @@ async function obApi(a,body){if(typeof window.obCall==="function")return window.
 function pagerHtml(cur,pages,attr){if(pages<2)return "";const set=new Set([1,pages,cur-1,cur,cur+1].filter(n=>n>=1&&n<=pages));const ns=[...set].sort((a,b)=>a-b);let out=[],prev=0;
   ns.forEach(n=>{if(n-prev>1)out.push(`<span class="pg-gap">…</span>`);out.push(`<button type="button" ${attr}="${n}" aria-current="${cur===n}">${n}</button>`);prev=n});
   return `<div class="pager"><button type="button" class="pg-nav" ${attr}="${Math.max(1,cur-1)}" ${cur<=1?"disabled":""} aria-label="Previous page">‹</button>${out.join("")}<button type="button" class="pg-nav" ${attr}="${Math.min(pages,cur+1)}" ${cur>=pages?"disabled":""} aria-label="Next page">›</button></div>`}
+/* shop pages: "Show 24", "Showing 1 to 24 of 199", Previous 1 2 3 … 9 Next */
+const SHOP_PER=[12,24,48,96];
+function shopPager(cur,pages,total,per){if(!total)return "";
+  const a=(cur-1)*per+1,b=Math.min(total,cur*per);
+  const set=new Set([1,pages,cur-1,cur,cur+1]);if(cur<=3)[2,3].forEach(n=>set.add(n));if(cur>=pages-2)[pages-1,pages-2].forEach(n=>set.add(n));
+  const ns=[...set].filter(n=>n>=1&&n<=pages).sort((x,y)=>x-y);let nums=[],prev=0;
+  ns.forEach(n=>{if(n-prev>1)nums.push(`<span class="spg-gap" aria-hidden="true">…</span>`);nums.push(`<button type="button" class="spg-n" data-page="${n}" aria-current="${cur===n?"page":"false"}" aria-label="Page ${n}">${n}</button>`);prev=n});
+  return `<nav class="spg" aria-label="Product pages">
+   <label class="spg-show">Show:<select class="in" data-fsel="per" aria-label="Products per page">${SHOP_PER.map(n=>`<option value="${n}" ${n===per?"selected":""}>${n}</option>`).join("")}</select></label>
+   <p class="spg-info">Showing <b>${a.toLocaleString("en-IN")}</b> to <b>${b.toLocaleString("en-IN")}</b> of <b>${total.toLocaleString("en-IN")}</b></p>
+   ${pages>1?`<div class="spg-row"><button type="button" class="spg-pn" data-page="${cur-1}" ${cur<=1?"disabled":""} aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Previous</span></button>
+    ${nums.join("")}
+    <button type="button" class="spg-pn" data-page="${cur+1}" ${cur>=pages?"disabled":""} aria-label="Next page"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`:""}</nav>`}
 /* ---------- mobile menu ---------- */
 function navOpen(v){const d=$("navDrawer");if(v){d.hidden=false;requestAnimationFrame(()=>d.classList.add("open"));document.body.classList.add("noscroll")}else{d.classList.remove("open");document.body.classList.remove("noscroll");setTimeout(()=>{if(!d.classList.contains("open"))d.hidden=true},300)}$("menuBtn").setAttribute("aria-expanded",v);$("scrim").hidden=!v&&!$("drawer").classList.contains("open")}
 function cfabOpen(v){const c=$("cfab");c.classList.toggle("open",v);$("cfabBtn").setAttribute("aria-expanded",v)}
@@ -6060,7 +6089,7 @@ $("searchForm").onsubmit=e=>{e.preventDefault();$("suggest").hidden=true;S.filte
 document.addEventListener("change",async e=>{
   const el=e.target,d=el.dataset;
   if(d.f){const arr=S.filter[d.f];el.checked?arr.push(el.value):arr.splice(arr.indexOf(el.value),1);S.filter.page=1;refresh()}
-  else if(d.fsel){S.filter[d.fsel]=el.value;S.filter.page=1;refresh()}
+  else if(d.fsel){S.filter[d.fsel]=el.value;S.filter.page=1;if(d.fsel==="per"){try{localStorage.setItem("ob_per",el.value)}catch(e){}render();window.scrollTo({top:0})}else refresh()}
   else if(d.fnum){S.filter[d.fnum]=el.value;S.filter.page=1;refresh()}
   else if(d.fbool){S.filter[d.fbool]=el.checked;refresh()}
   else if(d.adm){S.adm[d.adm]=el.value;S.adm.page=1;refresh()}
