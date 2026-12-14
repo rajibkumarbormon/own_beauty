@@ -14,6 +14,15 @@ try {
   require_once __DIR__ . '/notify.php';
   ob_pdo()->query('SELECT 1')->fetchColumn();
 } catch (Throwable $e) { http_response_code(503); echo json_encode(['ok' => false, 'error' => 'database']); exit; }
+if (!empty($_GET['test'])) {   // test SMS to the alert numbers (at most once every 5 minutes)
+  if ((int)(ob_meta_get('up_test') ?? 0) > time() - 300) { echo json_encode(['ok' => true, 'test' => 'wait 5 minutes between tests']); exit; }
+  ob_meta_set('up_test', (string)time());
+  $sms = ob_sms_cfg(); $to = array_filter(array_map('trim', preg_split('/[\s,]+/', (string)$sms['adminNumbers'])));
+  if (!$to) $to = [(string)((ob_store())['hotline'] ?? '01934237130')];
+  $res = [];
+  foreach ($to as $n) { [$ok, $info] = ob_sms_send($n, 'Own Beauty BD: test of the website-down SMS alert. If you got this, alerts will reach you.', $sms, true, 'admin', 'uptime-test'); $res[] = ['to' => substr($n, 0, 3) . '****' . substr($n, -3), 'sent' => $ok, 'info' => $ok ? '' : $info]; }
+  echo json_encode(['ok' => true, 'test' => $res, 'provider' => $sms['provider'], 'hasKey' => ($sms['key'] ?? '') !== '']); exit;
+}
 $now = time(); $every = max(10, min(1440, (int)($_GET['every'] ?? 60)));
 $last = (int)(ob_meta_get('up_last') ?? 0);
 ob_meta_set('up_last', (string)$now);
