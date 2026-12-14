@@ -192,3 +192,20 @@ function ob_json_then(array $x, callable $after): void {
   try { $after(); } catch (Throwable $e) { error_log('Own Beauty BD notify: ' . $e->getMessage()); }
   exit;
 }
+
+// ---- Website-down alert (Admin → SMS management → Website down alert). uptime.php is checked from outside every hour.
+function ob_up_cfg(): array { $c = json_decode((string)(ob_meta_get('up_cfg') ?? ''), true); return (is_array($c) ? $c : []) + ['on' => true, 'numbers' => '']; }
+/** Who gets the alert: the numbers set for it, else the new-order alert numbers, else the store hotline */
+function ob_up_numbers(?array $c = null): array {
+  $c = $c ?: ob_up_cfg(); $sms = ob_sms_cfg();
+  foreach ([(string)$c['numbers'], (string)$sms['adminNumbers'], (string)((ob_store())['hotline'] ?? '01934237130')] as $src) {
+    $to = array_values(array_filter(array_map('trim', preg_split('/[\s,]+/', $src))));
+    if ($to) return $to;
+  }
+  return [];
+}
+function ob_up_send(string $msg, string $ref): array {
+  $sms = ob_sms_cfg(); $res = [];
+  foreach (ob_up_numbers() as $n) { [$ok, $info] = ob_sms_send($n, $msg, $sms, true, 'admin', $ref); $res[] = ['to' => $n, 'sent' => (bool)$ok, 'info' => $ok ? '' : (string)$info]; }
+  return $res;
+}

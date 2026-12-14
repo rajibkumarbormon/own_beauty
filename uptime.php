@@ -17,11 +17,9 @@ try {
 if (!empty($_GET['test'])) {   // test SMS to the alert numbers (at most once every 5 minutes)
   if ((int)(ob_meta_get('up_test') ?? 0) > time() - 300) { echo json_encode(['ok' => true, 'test' => 'wait 5 minutes between tests']); exit; }
   ob_meta_set('up_test', (string)time());
-  $sms = ob_sms_cfg(); $to = array_filter(array_map('trim', preg_split('/[\s,]+/', (string)$sms['adminNumbers'])));
-  if (!$to) $to = [(string)((ob_store())['hotline'] ?? '01934237130')];
-  $res = [];
-  foreach ($to as $n) { [$ok, $info] = ob_sms_send($n, 'Own Beauty BD: test of the website-down SMS alert. If you got this, alerts will reach you.', $sms, true, 'admin', 'uptime-test'); $res[] = ['to' => substr($n, 0, 3) . '****' . substr($n, -3), 'sent' => $ok, 'info' => $ok ? '' : $info]; }
-  echo json_encode(['ok' => true, 'test' => $res, 'provider' => $sms['provider'], 'hasKey' => ($sms['key'] ?? '') !== '']); exit;
+  $res = ob_up_send('Own Beauty BD: test of the website-down SMS alert. If you got this, alerts will reach you.', 'uptime-test');
+  foreach ($res as &$r) $r['to'] = substr($r['to'], 0, 3) . '****' . substr($r['to'], -3);
+  echo json_encode(['ok' => true, 'test' => $res]); exit;
 }
 $now = time(); $every = max(10, min(1440, (int)($_GET['every'] ?? 60)));
 $last = (int)(ob_meta_get('up_last') ?? 0);
@@ -31,13 +29,12 @@ if ($last && $gap > $every * 60 * 1.6) {   // at least one check could not reach
   $log = json_decode((string)(ob_meta_get('up_log') ?? ''), true) ?: [];
   array_unshift($log, ['from' => $last, 'to' => $now, 'min' => (int)round($gap / 60)]);
   ob_meta_set('up_log', json_encode(array_slice($log, 0, 50)));
-  if ((int)(ob_meta_get('up_sms') ?? 0) < $now - 1800) {
+  if (ob_up_cfg()['on'] && (int)(ob_meta_get('up_sms') ?? 0) < $now - 1800) {
     ob_meta_set('up_sms', (string)$now);
     $dt = fn($t, $f) => (new DateTime('@' . $t))->setTimezone(new DateTimeZone('Asia/Dhaka'))->format($f);
-    $msg = 'Own Beauty BD: website was down after ' . $dt($last, 'g:i A') . ', back at ' . $dt($now, 'g:i A (j M)') . '. Check cPanel Resource Usage or ask your hosting company.';
-    $sms = ob_sms_cfg(); $to = array_filter(array_map('trim', preg_split('/[\s,]+/', (string)$sms['adminNumbers'])));
-    if (!$to) $to = [(string)((ob_store())['hotline'] ?? '01934237130')];
-    foreach ($to as $n) { [$ok] = ob_sms_send($n, $msg, $sms, true, 'admin', 'uptime'); $sent = $sent || $ok; }
+    $res = ob_up_send('Own Beauty BD: website was down after ' . $dt($last, 'g:i A') . ', back at ' . $dt($now, 'g:i A (j M)') . '. Check cPanel Resource Usage or ask your hosting company.', 'uptime');
+    foreach ($res as $r) $sent = $sent || $r['sent'];
+    $log[0]['sms'] = $sent; ob_meta_set('up_log', json_encode(array_slice($log, 0, 50)));
   }
 }
 echo json_encode(['ok' => true, 'gap_min' => (int)round($gap / 60), 'alerted' => $sent]);

@@ -5350,13 +5350,13 @@ V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="pa
   const D=S.smsD||(S.smsD=JSON.parse(JSON.stringify(S.sms.cfg))),log=S.sms.log||[],tab=S.smsTab||"send";
   const on=D.on&&(S.sms.cfg.hasKey||D.provider==="custom"),fails=log.slice(0,50).filter(l=>!l.ok&&!l.skip).length;
   const tb=(k,l)=>`<button type="button" class="smstab ${tab===k?"on":""}" data-smstab="${k}">${l}</button>`;
-  const body={auto:smsAutoTab,send:smsSendTab,history:smsHistTab,gateway:smsGatewayTab}[tab]||smsAutoTab;
+  const body={auto:smsAutoTab,send:smsSendTab,history:smsHistTab,gateway:smsGatewayTab,down:smsDownTab}[tab]||smsAutoTab;
   return adminShell("sms",`<div class="smskpi"><div class="${on?"ok":"no"}"><small>Automatic SMS</small><b>${on?"On":"Off"}</b><span>${esc((SMS_PROV[D.provider]||["Custom"])[0])}</span></div>
     <div><small>Sent this month</small><b class="num">${S.sms.month||0}</b><span>last month ${S.sms.lastMonth||0}</span></div>
     <div class="${fails?"warn":""}"><small>Failed (last 50)</small><b class="num">${fails}</b><span><button type="button" class="link" data-smstab="history">See history</button></span></div>
     <div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div></div>
    ${!on?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Customers are not getting automatic SMS</b><p class="muted" style="margin:4px 0 0;font-size:13px">${!D.on?"The master switch is off.":"The API key is missing."} Open Gateway &amp; API, add your SMS company details and turn it on.</p></div><button class="btn" type="button" data-smstab="gateway">Open Gateway &amp; API</button></div>`:""}
-   <div class="smstabs">${tb("send","Send SMS")}${tb("history",`History (${log.length})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}</div>${body(D,log)}`)};
+   <div class="smstabs">${tb("send","Send SMS")}${tb("down","Website down alert")}${tb("history",`History (${log.length})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}</div>${body(D,log)}`)};
 const SMS_VARS={order:["name","order","total","due","status","courier","tracking","items","district","hotline","website"],otp:["code"],custom:["name","order","hotline","website"]};
 const SMS_SAMPLE={reviewlink:"ownbeauty.com.bd/account",name:"Rajib",order:"OB-261202-AB12",total:"2,950",due:"2,950",status:"Confirmed",courier:"Pathao",tracking:"PTH123456",items:"3",district:"Dhaka City",hotline:"01934-237130",website:"ownbeauty.com.bd",code:"482913",phone:"01712345678",shop:"Own Beauty BD"};
 const smsFill=(t,v)=>String(t||"").replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
@@ -5409,6 +5409,22 @@ function smsHistTab(D,log){const H=S.smsH||(S.smsH={f:"all",q:""}),q=H.q.trim().
    <div class="tablewrap"><table class="smshist"><thead><tr><th>Time</th><th>To</th><th>Type</th><th>Message</th><th>Result</th></tr></thead><tbody>
    ${L.slice(0,200).map(l=>`<tr class="${l.ok?"ok":l.skip?"skip":"no"}"><td><small>${new Date(l.t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></td><td><b>${esc(l.to||"—")}</b>${l.ref?`<br><small class="muted">${esc(l.ref)}</small>`:""}</td><td><small>${esc(TL[l.type]||"SMS")}</small></td><td><small>${esc(l.msg)}</small></td>
     <td>${l.ok?`<span class="sres ok">✓ Sent</span>`:l.skip?`<span class="sres skip">Not sent</span><br><small>${esc(l.info)}</small>`:`<span class="sres no">✕ Failed</span><br><small>${esc(l.info)}</small>`}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">No SMS here yet.</td></tr>`}</tbody></table></div></div>`}
+/* Website down alert: an outside check opens uptime.php every hour; when the site was unreachable and comes back, an SMS goes out */
+async function loadUp(x){try{const r=await obApi("upinfo",x||{});if(r&&r.error)throw new Error(r.error);S.up=r;if(x&&x.test)S.upTest=r.test;if(x&&x.save)toast("Saved")}catch(e){if(x)toast(e.message);else S.up={err:e.message}}S.upBusy="";if(route().name==="admin-sms")refresh()}
+function smsDownTab(){const U=S.up;if(!U){loadUp();return `<div class="panel"><p class="muted">Loading…</p></div>`}
+  if(U.err)return `<div class="panel"><p class="aierr">${esc(U.err)}</p></div>`;
+  const dt=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
+  const ago=U.last?Math.round((Date.now()/1000-U.last)/60):null,live=ago!==null&&ago<=130;
+  return `<div class="smskpi"><div class="${U.on?"ok":"no"}"><small>Down alert SMS</small><b>${U.on?"On":"Off"}</b><span>${U.on?"SMS when the site comes back":"no SMS"}</span></div>
+    <div class="${live?"ok":"no"}"><small>Outside check</small><b style="font-size:16px">${live?"Working":"Not seen"}</b><span>${U.last?"last check "+(ago<60?ago+" min ago":dt(U.last)):"waiting for the first check"}</span></div>
+    <div class="${U.log.length?"warn":""}"><small>Times down</small><b class="num">${U.log.length}</b><span>${U.log[0]?"last "+dt(U.log[0].to):"none recorded"}</span></div>
+    <div class="${U.gateway.hasKey||U.gateway.provider==="custom"?"":"no"}"><small>SMS gateway</small><b style="font-size:16px">${U.gateway.hasKey||U.gateway.provider==="custom"?"Ready":"No API key"}</b><span>${U.gateway.hasKey||U.gateway.provider==="custom"?esc((SMS_PROV[U.gateway.provider]||["Custom"])[0]):"add it in Gateway &amp; API"}</span></div></div>
+   <div class="panel stack"><div class="smscard-h"><div><b>Send an SMS when the website was down</b><small>Every hour the website is checked from outside. A website that is down cannot send SMS, so the SMS goes out as soon as it is working again, with the time it went down and came back.</small></div><input type="checkbox" class="sw" id="upOn" ${U.on?"checked":""} aria-label="Down alert on or off"></div>
+    <label class="f">Mobile numbers for this alert <span class="h">separate with commas · empty = ${U.to.length&&!U.numbers?"the new-order alert numbers or hotline: "+esc(U.to.join(", ")):"new-order alert numbers or hotline"}</span><input class="in" id="upNums" inputmode="tel" value="${esc(U.numbers)}" placeholder="01XXXXXXXXX, 01XXXXXXXXX"></label>
+    <p class="muted" style="margin:0;font-size:13px">SMS goes to: <b>${esc(U.to.join(", ")||"—")}</b>. Sent even when the SMS master switch is off; at most one every 30 minutes.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-upa="save">${S.upBusy==="save"?"Saving…":"Save"}</button><button class="btn soft" type="button" data-upa="test">${S.upBusy==="test"?"Sending…":"Send a test SMS"}</button></div>
+    ${S.upTest?`<ul class="substeps">${S.upTest.map(r=>`<li class="${r.sent?"ok":"no"}"><b>${r.sent?"✓ Sent to":"✕ Not sent to"} ${esc(r.to)}</b>${r.sent?"<span>Check your phone.</span>":`<span>${esc(r.info)}</span>`}</li>`).join("")}</ul>`:""}</div>
+   <div class="panel"><h3 style="margin:0 0 6px">When the website was down</h3>${U.log.length?`<div class="lowlist">${U.log.map(l=>`<div class="lowrow"><span>${dt(l.from)} → ${dt(l.to)}</span><span>up to ${l.min>=60?Math.floor(l.min/60)+" h "+(l.min%60)+" min":l.min+" min"}${l.sms===false?" · SMS not sent":l.sms?" · SMS sent":""}</span></div>`).join("")}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Checks run every hour, so the real down time is somewhere inside each window.</p>`:`<p class="muted" style="margin:0">No down time recorded since the check started.</p>`}</div>`}
 function smsGatewayTab(D){const c=S.sms.cfg,pv=SMS_PROV[D.provider]||SMS_PROV.custom;
   return `<div class="ogrid"><div class="stack"><div class="panel stack"><div class="smscard-h"><div><b>Master switch</b><small>Turns every automatic SMS on or off. You can still send your own SMS and tests.</small></div><input type="checkbox" class="sw" data-smssw="on" ${D.on?"checked":""}></div></div>
    <div class="panel stack"><h3 style="margin:0">SMS company</h3>
@@ -5928,7 +5944,8 @@ document.addEventListener("click",async e=>{
   else if(d.act==="smsSave")smsSave();
   else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
   else if(d.act==="smsBal"){S.smsOut="Checking balance…";S.smsBal="checking…";refresh();try{const b=(await obApi("smsbalance",{})).info;S.smsOut="Balance: "+b;S.smsBal=String(b).slice(0,40)}catch(e){S.smsOut="✕ "+e.message;S.smsBal="—"}refresh()}
-  else if(d.smstab){S.smsTab=d.smstab;refresh()}
+  else if(d.smstab){S.smsTab=d.smstab;if(d.smstab==="down")S.up=null;refresh()}
+  else if(d.upa){if(S.upBusy)return;const x=d.upa==="test"?{test:1}:{save:1,on:$("upOn").checked,numbers:$("upNums").value};S.upBusy=d.upa;refresh();loadUp(x)}
   else if(d.smsvar){const [k,v]=d.smsvar.split("|");const ta=document.querySelector(`[data-smstpl="${k}"]`);if(ta){smsInsert(ta,"{"+v+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
   else if(d.smsvarsend){const ta=document.querySelector('[data-smss="msg"]');if(ta){smsInsert(ta,"{"+d.smsvarsend+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
   else if(d.smsreset){S.smsD.tpl[d.smsreset]=(S.sms.defaults||{})[d.smsreset]||"";S.smsDirty=true;refresh()}

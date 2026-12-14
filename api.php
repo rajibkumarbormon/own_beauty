@@ -118,6 +118,21 @@ try {
   }
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
+  if ($a === 'upinfo') {   // Admin → SMS management → Website down alert
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    $c = ob_up_cfg();
+    if (!empty($in['save'])) {
+      $nums = trim(mb_substr((string)($in['numbers'] ?? ''), 0, 200));
+      foreach (array_filter(preg_split('/[\s,]+/', $nums)) as $n) if (!ob_sms_number($n)) ob_json(['error' => "$n is not a Bangladeshi mobile number"], 422);
+      $c = ['on' => !empty($in['on']), 'numbers' => $nums]; ob_meta_set('up_cfg', json_encode($c));
+    }
+    $test = null;
+    if (!empty($in['test'])) $test = ob_up_send('Own Beauty BD: test of the website-down SMS alert. If you got this, alerts will reach you.', 'uptime-test');
+    $sms = ob_sms_cfg();
+    ob_json(['on' => (bool)$c['on'], 'numbers' => (string)$c['numbers'], 'to' => ob_up_numbers($c), 'last' => (int)(ob_meta_get('up_last') ?? 0),
+      'log' => json_decode((string)(ob_meta_get('up_log') ?? ''), true) ?: [], 'gateway' => ['provider' => $sms['provider'], 'hasKey' => ($sms['key'] ?? '') !== ''], 'test' => $test]);
+  }
+
   if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if (!$can(in_array($a, ['trackcfg', 'capitest'], true) ? 'settings' : 'sms')) $deny();
