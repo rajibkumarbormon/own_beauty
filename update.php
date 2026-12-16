@@ -76,25 +76,36 @@ for ($i = 0; $i < $z->numFiles; $i++) {
   if ($old !== $data) { file_put_contents("$dest.obnew", $data); rename("$dest.obnew", $dest); @chmod($dest, 0644); $n++; }
 }
 step('files copied: ' . $n);
-// ---- one panel: the inventory now lives in inventory/ here (Admin → Inventory). The old inventory.ownbeauty.com.bd
-// folder (saved by the old inventory app in ob_meta 'inv_dir') now sends its visitors and the wholesale webhook here.
-$oldInv = (string)(ob_meta_get('inv_dir') ?? '');
-if ($oldInv !== '' && is_dir($oldInv) && realpath($oldInv) !== realpath(__DIR__ . '/inventory') && realpath($oldInv) !== realpath(__DIR__) && is_file("$oldInv/app.js")) {
-  $ht = "$oldInv/.htaccess"; $cur = is_file($ht) ? (string)file_get_contents($ht) : '';
-  if (strpos($cur, 'OB-ONE-PANEL') === false) {
-    $host = (string)($_SERVER['HTTP_HOST'] ?? ''); $base = 'https://' . ($host !== '' && stripos($host, 'inventory.') !== 0 ? $host : 'ownbeauty.com.bd');
-    if ($cur !== '' && !is_file("$ht.before-merge")) @file_put_contents("$ht.before-merge", $cur);
-    $ok = @file_put_contents($ht, "# OB-ONE-PANEL: the inventory is now inside the shop admin ($base/admin/inv-dashboard). The old file is .htaccess.before-merge\n"
+// ---- one panel: the inventory now lives in inventory/ here (Admin → Inventory). The old separate inventory website
+// (inventory.ownbeauty.com.bd, its own folder next to public_html) is removed: its files are deleted, and only a tiny
+// redirect stays so old links and the wholesale webhook land here. The database is shared and is NOT touched.
+$invMsg = '';
+(function () use (&$invMsg) {
+  $new = realpath(__DIR__ . '/inventory') ?: ''; $self = realpath(__DIR__) ?: __DIR__; $home = dirname($self);
+  $cands = array_filter(array_unique([(string)(ob_meta_get('inv_old_dir') ?? ''), (string)(ob_meta_get('inv_dir') ?? ''),
+    "$home/inventory.ownbeauty.com.bd", "$self/inventory.ownbeauty.com.bd", "$home/public_html/inventory.ownbeauty.com.bd"]));
+  $host = (string)($_SERVER['HTTP_HOST'] ?? ''); $base = 'https://' . ($host !== '' && stripos($host, 'inventory.') !== 0 ? $host : 'ownbeauty.com.bd');
+  foreach ($cands as $d) {
+    $r = realpath($d); if (!$r || !is_dir($r) || $r === $new || $r === $self || strpos($self, $r . '/') === 0 || strpos($r, $self . '/') === 0 && $r !== $self . '/inventory.ownbeauty.com.bd') continue;
+    // only the old inventory app itself: its own files must be there
+    if (!is_file("$r/app.js") || !is_file("$r/wholesale.php") || !is_file("$r/lib.php") || strpos((string)@file_get_contents("$r/lib.php", false, null, 0, 400), 'Own Beauty Inventory') === false) continue;
+    $n = 0; $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($r, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) { $rel = substr($f->getPathname(), strlen($r) + 1); if (strpos($rel, '.well-known') === 0) continue;
+      if ($f->isDir() && !$f->isLink()) @rmdir($f->getPathname()); elseif (@unlink($f->getPathname())) $n++; }
+    @file_put_contents("$r/.htaccess", "# OB-ONE-PANEL: the inventory is inside the shop admin now ($base/admin/inv-dashboard). The old inventory website was removed.\n"
       . "RewriteEngine On\nRewriteRule ^\\.well-known/ - [L]\nRewriteRule ^wholesale\\.php$ $base/wholesale.php [R=307,L,QSA]\nRewriteRule ^ $base/admin/inv-dashboard [R=302,L]\n");
-    step($ok ? 'old inventory address now opens Admin → Inventory' : 'could not change the old inventory folder');
+    @file_put_contents("$r/index.php", "<?php header('Location: $base/admin/inv-dashboard', true, 302);\n");
+    $invMsg .= " Old inventory website removed ($n files deleted from " . basename($r) . '); its address now opens Admin → Inventory.';
+    ob_meta_set('inv_cleanup', json_encode(['t' => date('c'), 'dir' => $r, 'files' => $n]));
   }
-  ob_meta_set('inv_old_dir', $oldInv); ob_meta_set('inv_dir', __DIR__ . '/inventory');
-}
+  ob_meta_set('inv_old_dir', ''); ob_meta_set('inv_dir', __DIR__ . '/inventory');
+})();
+if ($invMsg !== '') step(trim($invMsg));
 // ---- product data: loaded by data-import.php, freshly copied above, so a new data format works on the first update ----
 require __DIR__ . '/data-import.php';
 [$added, $changed, $removed, $descs] = ob_import_data($z);
 $z->close(); @unlink($zipFile); @rmdir($tmp); step('data imported');
-$dataMsg = ($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '';
+$dataMsg = $invMsg . (($added || $changed || $removed || $descs) ? " Products: $added added, $changed updated, $removed removed" . ($descs ? ", $descs descriptions" : '') . '.' : '');
 // product photos come in packs from this shop's own GitHub repository (photo-packs.json)
 if (is_file(__DIR__ . '/photopack.php')) try { require_once __DIR__ . '/photopack.php'; $pp = ob_photopack($cli ? 600 : 20); if ($pp['left']) $dataMsg .= " Product photos: {$pp['installed']} of {$pp['total']} packs installed. Open Admin → Import → Install product photos to finish."; elseif ($pp['total']) $dataMsg .= ' All product photos are installed.'; } catch (Throwable $e) { $dataMsg .= ' (Product photos were skipped this time.)'; }
 // IndexNow: the first time, send every shop page to Bing; later, product changes are sent when they are saved

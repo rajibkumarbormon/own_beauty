@@ -5203,7 +5203,8 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};
   if(d.smss!==undefined&&S.smsS){S.smsS[d.smss]=t.value;if(d.smss==="num"){S.smsS.name="";S.smsS.order=""}smsSendInfo();return}
   if(t.id==="smsHQ"&&S.smsH){S.smsH.q=t.value;const pos=t.selectionStart;refresh();const n=$("smsHQ");if(n){n.focus();n.selectionStart=n.selectionEnd=pos}}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
-  if(d.smssw!==undefined&&S.smsD){const k=d.smssw;if(k.startsWith("status."))S.smsD.status[k.slice(7)]=t.checked;else S.smsD[k]=t.checked;S.smsDirty=true;const c=t.closest(".smscard");if(c&&t.classList.contains("sw"))c.classList.toggle("off",!t.checked);if(k==="on")refresh();return}
+  if(d.smssw!==undefined&&S.smsD){const k=d.smssw;if(k.startsWith("status."))S.smsD.status[k.slice(7)]=t.checked;else S.smsD[k]=t.checked;S.smsDirty=true;const c=t.closest(".smscard");if(c&&t.classList.contains("sw"))c.classList.toggle("off",!t.checked);
+    if(k==="on"){const on=t.checked;t.disabled=true;obApi("smscfg",{setOn:on}).then(r=>{S.sms.cfg.on=r.cfg.on;S.smsD.on=r.cfg.on;toast(on?"Automatic SMS turned on":"Automatic SMS turned off. No automatic SMS will be sent.")}).catch(er=>{S.smsD.on=!on;toast(er.message||"Couldn't save")}).finally(()=>refresh())}return}
   if(d.smsf==="provider"&&S.smsD){S.smsD.provider=t.value;refresh();return}
   if(d.smsmode!==undefined&&S.smsS){S.smsS.mode=d.smsmode;S.smsAsk=false;refresh();return}
   if(d.smss==="status"&&S.smsS){S.smsS.status=t.value;refresh()}});
@@ -5608,7 +5609,7 @@ function smsDownTab(){const U=S.up;if(!U){loadUp();return `<div class="panel"><p
     ${S.upTest?`<ul class="substeps">${S.upTest.map(r=>`<li class="${r.sent?"ok":"no"}"><b>${r.sent?"✓ Sent to":"✕ Not sent to"} ${esc(r.to)}</b>${r.sent?"<span>Check your phone.</span>":`<span>${esc(r.info)}</span>`}</li>`).join("")}</ul>`:""}</div>
    <div class="panel"><h3 style="margin:0 0 6px">When the website was down</h3>${U.log.length?`<div class="lowlist">${U.log.map(l=>`<div class="lowrow"><span>${dt(l.from)} → ${dt(l.to)}</span><span>up to ${l.min>=60?Math.floor(l.min/60)+" h "+(l.min%60)+" min":l.min+" min"}${l.sms===false?" · SMS not sent":l.sms?" · SMS sent":""}</span></div>`).join("")}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Checks run every hour, so the real down time is somewhere inside each window.</p>`:`<p class="muted" style="margin:0">No down time recorded since the check started.</p>`}</div>`}
 function smsGatewayTab(D){const c=S.sms.cfg,pv=SMS_PROV[D.provider]||SMS_PROV.custom;
-  return `<div class="ogrid"><div class="stack"><div class="panel stack"><div class="smscard-h"><div><b>Master switch</b><small>Turns every automatic SMS on or off. You can still send your own SMS and tests.</small></div><input type="checkbox" class="sw" data-smssw="on" ${D.on?"checked":""}></div></div>
+  return `<div class="ogrid"><div class="stack"><div class="panel stack"><div class="smscard-h"><div><b>Master switch</b><small>Turns every automatic SMS on or off. Saved as soon as you switch it. You can still send your own SMS and tests.</small></div><input type="checkbox" class="sw" data-smssw="on" ${D.on?"checked":""}></div></div>
    <div class="panel stack"><h3 style="margin:0">SMS company</h3>
      <label class="f">Provider<select class="in" data-smsf="provider">${Object.entries(SMS_PROV).map(([k,[l]])=>`<option value="${k}" ${D.provider===k?"selected":""}>${l}</option>`).join("")}</select></label>
      <p class="notice" style="margin:0">${pv[1]}</p>

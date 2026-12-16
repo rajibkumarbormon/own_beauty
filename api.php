@@ -205,7 +205,8 @@ try {
     if (!$can(in_array($a, ['trackcfg', 'capitest'], true) ? 'settings' : 'sms')) $deny();
     if ($a === 'smscfg') {
       $c = ob_sms_cfg();
-      if (!empty($in['save'])) {
+      if (array_key_exists('setOn', $in)) { $c['on'] = !empty($in['setOn']); ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE)); }   // master switch: saved at once
+      elseif (!empty($in['save'])) {
         $n = (array)($in['cfg'] ?? []);
         foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert','paid','review'] as $k) $c[$k] = !empty($n[$k]);
         $c['provider'] = in_array($n['provider'] ?? '', ['bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
