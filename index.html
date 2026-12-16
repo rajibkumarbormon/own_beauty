@@ -3475,6 +3475,78 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 [data-theme="dark"] .frbar{background:#3a2a32}[data-theme="dark"] .frbar span{color:#fff}[data-theme="dark"] .ostaff.none{background:#2e2540;color:#d9c8ff}[data-theme="dark"] .orepeat{background:#252a48;color:#c5cbff}
 @media(max-width:700px){.csetgrid{grid-template-columns:1fr}.obar>select,.obar>.btn{flex:1 1 auto}}
 
+/* orders page (v2): action bar, status tabs, filter bar, dark-header table */
+.opage{display:grid;gap:14px;min-width:0}
+.opage svg{width:16px;height:16px;flex:none}
+.otop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:18px;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.otop-t{display:flex;align-items:center;gap:10px;min-width:0}.otop-t svg{width:22px;height:22px;color:var(--ink)}.otop-t h2{margin:0;font:700 22px/1.2 Poppins,system-ui,sans-serif}
+.otop-t>b{min-width:30px;padding:3px 10px;border-radius:99px;background:var(--blush,#F7DCE7);text-align:center;font-size:13px}
+.osel-n{font-size:13px;font-weight:600;color:var(--berry)}
+.otop-b{display:flex;flex-wrap:wrap;gap:6px}
+.obtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid transparent;border-radius:9px;font:600 13px/1.2 Poppins,system-ui,sans-serif;cursor:pointer;background:#F3EEF1;color:var(--ink)}
+.obtn:hover{filter:brightness(.95)}.obtn.ok{background:#E7F7EE;color:#15803D;border-color:#BBE5CC}.obtn.vio{background:#EEE9FF;color:#5B3FD0;border-color:#D6CCFF}.obtn.bad{background:#FDECEC;color:#C62828;border-color:#F6C9C9}
+.obtn.blu{background:#E8F1FF;color:#1D4ED8;border-color:#C9DBFF}.obtn.ghost{background:transparent;border-color:var(--line)}.obtn.go{background:#E5436A;color:#fff}
+.obtn.cb-steadfast{background:#FDECEF;color:#B4123A;border-color:#F6C6D1}.obtn.cb-pathao{background:#E8F1FF;color:#1D4ED8;border-color:#C9DBFF}.obtn.cb-carrybee{background:#FFF4D6;color:#8A5A00;border-color:#F3DB9A}
+.otabs2{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:18px;background:var(--surface)}
+.otab2{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 13px/1.2 Poppins,system-ui,sans-serif;cursor:pointer}
+.otab2 b{min-width:22px;padding:1px 7px;border-radius:6px;background:#F3EEF1;font-size:12px;text-align:center}
+.otab2.on{background:#2B1824;color:#fff;border-color:#2B1824}.otab2.on b{background:#E5436A;color:#fff}
+.otab2.st-Pending svg{color:#9333EA}.otab2.st-Confirmed svg{color:#0D9488}.otab2.st-OnHold svg{color:#D97706}.otab2.st-Packaging svg{color:#0284C7}.otab2.st-Shipped svg{color:#2563EB}.otab2.st-Delivered svg{color:#16A34A}.otab2.st-Cancelled svg{color:#DC2626}.otab2.st-Returned svg{color:#EA580C}.otab2.st-Incomplete svg{color:#6366F1}.otab2.on svg{color:#fff}
+.ofilt{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px;border-radius:18px;background:var(--surface)}
+.ofilt .in{width:auto;border-style:dashed;border-color:#E9A9BB;min-height:44px}.ofilt select.in{min-width:150px}.ofq{flex:1 1 220px;min-width:0}
+.ofdt{display:grid;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}.ofdt .in{min-width:150px}
+.ofgo{display:inline-flex;align-items:center;gap:6px;min-height:44px}.ofgo svg{width:16px;height:16px}
+.otbl{border-radius:18px;overflow:auto;background:var(--surface);-webkit-overflow-scrolling:touch}
+.otbl table{width:100%;border-collapse:collapse;min-width:1180px}
+.otbl thead th{position:sticky;top:0;background:#2B1824;color:#fff;font:600 13px/1.2 Poppins,system-ui,sans-serif;text-align:left;padding:14px 12px;white-space:nowrap;text-transform:none;letter-spacing:0}
+.otbl td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:middle;font-size:13px}
+.otbl tr:nth-child(even) td{background:#FCF9FA}.otbl tr.sel td{background:#FFF2F6}.otbl .ock{width:36px}.otbl .ock input{width:17px;height:17px;accent-color:#E5436A}
+.oempty{text-align:center;color:var(--muted);padding:40px!important}
+.oc-cust{min-width:230px;max-width:280px}.ocn{display:flex;align-items:center;gap:6px;font-size:15px}.ocn svg{color:var(--muted)}
+.oca{display:flex;gap:6px;margin:4px 0 6px;color:var(--muted);line-height:1.35}.oca svg{margin-top:1px}.oca span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ocph{display:flex;align-items:center;gap:4px}.ocpn{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;font:700 13px ui-monospace,Menlo,monospace;color:var(--ink);text-decoration:none;background:#FBF7F9}.ocpn svg{width:14px;height:14px;color:var(--muted)}
+.ocb{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--surface)}.ocb.ocwa{color:#16A34A}.ocb svg{width:15px;height:15px}
+.ostf{position:relative;display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;background:#5B2A4C;color:#fff;font-weight:600;white-space:nowrap}.ostf.on{background:#0D9488}
+.ostf select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0 14px 0 0;cursor:pointer;max-width:130px}.ostf select option{color:#2B1824}
+.ostf:has(select)::after{content:"▾";position:absolute;right:9px;font-size:10px;pointer-events:none}
+.oc-prod{text-align:center;min-width:96px}.opimg{position:relative;display:block;width:56px;height:56px;margin:0 auto 6px;border-radius:10px;overflow:hidden;background:#FFF5F8;border:1px solid var(--line)}.opimg img{width:100%;height:100%;object-fit:cover}.opimg>svg{width:24px;height:24px;margin:16px;color:var(--muted)}
+.opimg em{position:absolute;right:0;bottom:0;padding:1px 5px;border-radius:6px 0 0 0;background:#2B1824;color:#fff;font:700 10px Poppins,sans-serif}
+.osee{white-space:nowrap;padding:5px 10px;border:0;border-radius:7px;background:#E5436A;color:#fff;font:600 12px Poppins,sans-serif;cursor:pointer}
+.oc-tot{text-align:center;white-space:nowrap}.oc-tot b{display:block;font-size:16px}.optag{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:6px;background:#F1ECEF;font-weight:700;font-size:11px}.optag.paid{background:#E7F7EE;color:#15803D}
+.oc-cour{text-align:center;min-width:140px}.ocour{display:grid;gap:4px;justify-items:center}.cbadge{padding:3px 10px;border-radius:6px;background:#2B1824;color:#fff;font-size:12px}
+.cbadge.cb-steadfast{background:#D6164A;color:#fff}.cbadge.cb-pathao{background:#E4002B;color:#fff}.cbadge.cb-carrybee{background:#F2B705;color:#2B1824}
+.ctrk{font:700 12px ui-monospace,Menlo,monospace}.cst{padding:2px 8px;border-radius:6px;background:#F1ECEF;font-size:11px;font-weight:600;text-transform:capitalize}
+.oassign{padding:6px 12px;border:1px solid #2B1824;border-radius:7px;background:var(--surface);color:var(--ink);font:500 12px Poppins,sans-serif;cursor:pointer}.oassign:hover{background:#2B1824;color:#fff}
+.ostat{position:relative;display:inline-flex;align-items:center;padding:7px 14px;border-radius:99px;color:#fff;font-weight:700;white-space:nowrap;background:#9333EA}
+.ostat select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0 14px 0 0;cursor:pointer}.ostat select option{color:#2B1824;background:#fff}.ostat:has(select)::after{content:"▾";position:absolute;right:11px;font-size:10px;pointer-events:none}
+.ostat.st-Confirmed{background:#0D9488}.ostat.st-OnHold{background:#D97706}.ostat.st-Packaging{background:#0284C7}.ostat.st-Shipped{background:#2563EB}.ostat.st-Delivered{background:#16A34A}.ostat.st-Cancelled{background:#DC2626}.ostat.st-Returned{background:#EA580C}
+.otbl .frcell{display:grid;gap:5px;min-width:150px;justify-items:stretch}.otbl .frbar{height:16px;border-radius:99px;background:#E5E1E3}.otbl .frbar span{font-size:10.5px;line-height:16px}.otbl .frbar.nod i{background:#D4CFD2}.otbl .frbar.nod span{color:#555}
+.otbl .frn{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:12px}.otbl .frn span{display:inline-flex;align-items:center;gap:3px}.otbl .frn svg{width:13px;height:13px}.otbl .frn .t{color:#2563EB}
+.frown{font-size:11px;color:var(--muted);line-height:1.3}.frre{justify-self:start;border:0;background:none;padding:0;color:var(--berry);font:600 11px Poppins,sans-serif;cursor:pointer}
+.oc-info{min-width:170px}.oc-info>*{display:flex;align-items:center;gap:4px}.oidl{border:0;background:none;padding:0;color:#E5436A;font:700 15px Poppins,sans-serif;cursor:pointer}
+.oip{font-size:12px;color:var(--ink);margin-top:2px}.oip svg{width:13px;height:13px;color:var(--muted)}.oip i{color:var(--muted)}
+.odt{font-size:12px;color:var(--muted);margin:2px 0 5px}.orep,.onew{display:inline-block!important;justify-self:start;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}.orep{background:#E8F1FF;color:#1D4ED8}.onew{background:#F1ECEF;color:var(--muted)}
+.oc-act{white-space:nowrap}.oab{display:inline-grid;place-items:center;width:34px;height:34px;margin:2px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}.oab svg{width:16px;height:16px}
+.oab.blu{background:#EEF2FF;color:#4338CA}.oab.bad{background:#FDECEC;color:#C62828}.oab.warn{background:#FFF7E0;color:#B45309}.oab.ok{background:#E7F7EE;color:#15803D}
+.ofoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}.ofoot .pager{margin:0}
+.opopc{position:relative}.opx{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:#F3EEF1;cursor:pointer}.opopc h3{margin:0;padding-right:36px}
+.opbtns{display:flex;flex-wrap:wrap;gap:8px}.opbtns .obtn{padding:10px 14px}.obtn.ost svg{width:15px;height:15px}
+.opitems{display:grid;gap:8px;max-height:55vh;overflow:auto}.opit{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}.opit>span{width:48px;height:48px;border-radius:9px;overflow:hidden;background:#FFF5F8}.opit img{width:100%;height:100%;object-fit:cover}.opit small{display:block}
+[data-theme="dark"] .otbl tr:nth-child(even) td{background:#21161d}[data-theme="dark"] .otbl tr.sel td{background:#3a1d2a}[data-theme="dark"] .ocpn{background:#2a1f26}[data-theme="dark"] .otab2 b,[data-theme="dark"] .optag,[data-theme="dark"] .cst,[data-theme="dark"] .onew,[data-theme="dark"] .obtn{background:#33252e;color:var(--ink)}[data-theme="dark"] .otab2.on{background:#E5436A;border-color:#E5436A}
+/* phones: each order becomes a card */
+@media(max-width:760px){
+ .otbl{overflow:visible;background:none}.otbl table{min-width:0}.otbl thead{display:none}
+ .otbl tbody{display:grid;gap:12px}.otbl tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+ .otbl td{display:block;padding:0;border:0;background:none!important;text-align:left!important;min-width:0!important;max-width:none!important}
+ .otbl td[data-l]::before{content:attr(data-l);display:block;margin-bottom:3px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+ .otbl td.ock{position:absolute;opacity:0;width:0;height:0}.otbl tr{position:relative}
+ .otbl .oc-cust,.otbl .oc-info,.otbl .oc-act{grid-column:1/-1}.otbl .oc-act{display:flex;gap:6px;flex-wrap:wrap}
+ .otbl .opimg{margin:0 0 6px}.otbl .ocour{justify-items:start}
+ .otbl tr:has(.ock input:checked){border-color:#E5436A}
+ .otbl .ock{position:static!important;opacity:1!important;width:auto!important;height:auto!important;grid-column:1/-1;order:-1}
+ .ofilt .in,.ofdt,.ofdt .in{width:100%;flex:1 1 100%}.ofilt select.in{flex:1 1 45%;min-width:0}.ofgo{flex:1 1 100%;justify-content:center}
+ .otop-t h2{font-size:19px}.otop-b{width:100%}.otabs2{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.otab2{flex:none}
+}
 </style>
 
 </head>
@@ -4760,7 +4832,7 @@ V.offers=()=>{const H=homeCfg(),pr=H.promo,ps=shopProducts().filter(p=>off(p)>0)
    ${coupons.length?`<div class="ocoupons ofc">${coupons.map(c=>`<button type="button" class="ocp" data-copy="${esc(c.id)}"><span class="ocv">${c.type==="percent"?esc(c.value)+"% OFF":c.type==="ship"?"FREE DELIVERY":fmt(c.value)+" OFF"}</span><span class="ocd">${num(c.min)?`On orders over ${fmt(c.min)}`:"On any order"}<b>${esc(c.id)} · tap to copy</b></span></button>`).join("")}</div>`:""}
    <div class="ofs-head"><h2>Shop by discount</h2><p class="muted">Pick a deal size, then a category.</p></div>
    <div class="ofs">${stamps.map(([k,a,b,ic])=>`<button type="button" class="ofs-st ${F.tier===k?"on":""}" data-offt="${k}"><span class="ofs-ring">${ic}<b>${a}</b><small>${b}</small></span><em class="num">${tcount(k)} deal${tcount(k)===1?"":"s"}</em></button>`).join("")}</div>
-   ${deal?`<div class="ofd"><span class="ofd-tag">${IC.spark} Deal of the day</span><a class="ofd-img" href="#product-${esc(deal.id)}" aria-label="${esc(deal.n)}">${eager(imgOf(deal))}<span class="ofd-stamp"><b>-${off(deal)}%</b><small>OFF</small></span></a>
+   ${deal?`<div class="ofdt"><span class="ofd-tag">${IC.spark} Deal of the day</span><a class="ofd-img" href="#product-${esc(deal.id)}" aria-label="${esc(deal.n)}">${eager(imgOf(deal))}<span class="ofd-stamp"><b>-${off(deal)}%</b><small>OFF</small></span></a>
      <div class="ofd-txt"><small>${esc(deal.b)} · ${esc(typeOf(deal))}</small><h2><a href="#product-${esc(deal.id)}">${esc(deal.n)}</a></h2>
       <div class="ofd-pr"><b class="num">${fmt(deal.p)}</b><s class="num">${fmt(deal.o)}</s><span>You save ${fmt(deal.o-deal.p)}</span></div>
       <p class="ofd-tm">Today's price ends in <span class="num"><span data-th>00</span>:<span data-tm>00</span>:<span data-ts>00</span></span></p>
@@ -5124,12 +5196,12 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
 /* ---------- admin ---------- */
 const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory ↗"],["import","Import from link"],["categories","Categories"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
- ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"]]]];
+ ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"],["courier","Courier & fraud API"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
 /* stock, purchases and reports live on their own website */
 const INV_URL="https://inventory.ownbeauty.com.bd/";
 /* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
-const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings"};
+const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
 const canTab=k=>!S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k]);
 const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
  stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
@@ -5156,7 +5228,7 @@ function adminShell(tab,body){
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
-const ADM_IC={inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
+const ADM_IC={courier:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
  products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
@@ -5652,83 +5724,95 @@ function ordersFiltered(){const F=oF();const q=F.q.trim().toLowerCase(),now=Date
     &&(F.d==="custom"?((!F.from||day(o)>=F.from)&&(!F.to||day(o)<=F.to)):(!days||(F.d==="today"?day(o)===new Date().toISOString().slice(0,10):now-new Date(o.date).getTime()<=days*864e5)))
     &&(!F.staff||(F.staff==="none"?!o.staff:String(o.staff)===F.staff)))
     .sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+const OI={user:IC_("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"),pin:IC_("M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"),phone:IC_("M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"),wa:IC_("M4 20l1.3-4A8 8 0 1 1 8 18.7zM9 9c0 3 3 6 6 6l1.2-1.3-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"),eye:IC_("M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"),edit:IC_("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),trash:IC_("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"),ban:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8"),globe:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"),list:IC_("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"),clock:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"),check:IC_("M5 12l5 5L20 7"),pause:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 9v6M14 9v6"),box:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"),truck:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),x:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6"),ret:IC_("M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"),info:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"),all:IC_("M4 6h16M4 12h16M4 18h16"),filter:IC_("M3 5h18l-7 8v6l-4-2v-4z"),bag:IC_("M6 7h12l-1 14H7zM9 7a3 3 0 0 1 6 0")};
+const OST_IC={All:"all",Pending:"clock",Confirmed:"check","On Hold":"pause",Packaging:"box",Shipped:"truck",Delivered:"check",Cancelled:"x",Returned:"ret",Incomplete:"info",Trash:"trash"};
 V["admin-orders"]=()=>{
   if(S.oe&&S.oe._new)return adminShell("orders",orderEdit(null));
-  if(S.ov){const o=oFind(S.ov);if(o)return adminShell("orders",(S.oe?orderEdit(o):orderDetail(o))+orderModal(o));S.ov=null;S.oe=null}
+  if(S.ov){const o=oFind(S.ov);if(o)return adminShell("orders",(S.oe?orderEdit(o):orderDetail(o))+orderModal(o)+oPop());S.ov=null;S.oe=null}
   const F=oF();oLoadExtras();
-  if(F.view==="courier")return adminShell("orders",courierSettings());
   const all=liveOrders(),trash=S.allOrders.filter(o=>o.deleted),cnt=s=>all.filter(o=>(o.status||"Pending")===s).length;
   const inTrash=F.s==="Trash",inInc=F.s==="Incomplete",per=F.per;
   const list=inInc?[]:ordersFiltered(),pages=Math.max(1,Math.ceil(list.length/per));if(F.page>pages)F.page=1;const pg=list.slice((F.page-1)*per,F.page*per);
   const sel=list.filter(o=>F.sel[oKey(o)]),allOn=pg.length&&pg.every(o=>F.sel[oKey(o)]);
-  const td=new Date().toISOString().slice(0,10),mon=td.slice(0,7),live=all.filter(o=>!["Cancelled","Returned"].includes(o.status));
-  const todayN=all.filter(o=>String(o.date).slice(0,10)===td).length,monthRev=live.filter(o=>String(o.date).slice(0,7)===mon).reduce((a,o)=>a+num(o.total),0);
-  const aov=live.length?Math.round(live.reduce((a,o)=>a+num(o.total),0)/live.length):0;
-  const tab=(s,n,cls="")=>`<button type="button" class="otab st-${stc(s)} ${cls} ${F.s===s?"on":""}" data-otab="${s}"><span>${s==="Shipped"?"Shipped (in courier)":s}</span><b class="num">${n}</b></button>`;
-  const ps=phoneStats(),R=(S.cour&&S.cour.ready)||{},ready=Object.keys(R).filter(k=>R[k]),staff=S.staff||[];
+  const ps=phoneStats(),R=(S.cour&&S.cour.ready)||{},staff=S.staff||[];
   if(!inInc&&!inTrash)oAutoFraud(pg);
-  const staffOpts=(v,none="Unassigned")=>`<option value="">${none}</option>${staff.map(u=>`<option value="${u.id}" ${String(v||"")===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}`;
-  const bulk=sel.length?`<div class="obulk"><b>${sel.length} selected</b>${inTrash?`<button class="btn sm" type="button" data-act="oBulkRestore">Restore</button><button class="btn sm danger" type="button" data-act="oBulkPurge">Delete for ever</button>`
-     :`<label class="row" style="gap:6px">Status <select class="in" data-obulkst><option value="">Choose…</option>${STATUSES.map(s=>`<option>${s}</option>`).join("")}</select></label>
-       ${staff.length?`<label class="row" style="gap:6px">Assign <select class="in" data-obulkstaff><option value="-">Choose…</option>${staffOpts("","Nobody")}</select></label>`:""}
-       ${ready.map(k=>`<button class="btn sm cbtn cb-${k}" type="button" data-obulksend="${k}">Send to ${esc(S.cour.names[k])}</button>`).join("")}
-       <button class="btn ghost sm" type="button" data-act="oBulkPrint">Invoices</button><button class="btn ghost sm" type="button" data-act="oBulkSlip">Packing slips</button><button class="btn ghost sm" type="button" data-act="oBulkCsv">Export</button><button class="btn ghost sm danger" type="button" data-act="oBulkTrash">Move to trash</button>`}<button class="link" type="button" data-act="oSelNone">Clear</button></div>`:"";
-  const row=o=>{const k=oKey(o),ph=normPh(o.phone),st=ps[ph]||{n:0},it=o.items||[],p0=it[0]&&P(it[0].id);
+  const tab=(s,n)=>`<button type="button" class="otab2 st-${stc(s)} ${F.s===s?"on":""}" data-otab="${s}">${OI[OST_IC[s]]||""}<span>${s==="All"?"All orders":s==="Shipped"?"In courier":s}</span><b class="num">${n}</b></button>`;
+  const cb=(p,l)=>`<button class="obtn cb-${p}" type="button" data-obulksend="${p}">${l}</button>`;
+  const bar=`<div class="otop"><div class="otop-t">${OI.bag}<h2>${inInc?"Incomplete orders":inTrash?"Trash":"All orders"}</h2><b class="num">${inInc?(S.inc||[]).length:inTrash?trash.length:all.length}</b>${sel.length?`<span class="osel-n">${sel.length} selected <button class="link" type="button" data-act="oSelNone">Clear</button></span>`:""}</div>
+    <div class="otop-b">${inTrash?`<button class="obtn ok" type="button" data-act="oBulkRestore">Restore</button><button class="obtn bad" type="button" data-act="oBulkPurge">Delete for ever</button>`:inInc?"":`
+     <button class="obtn ok" type="button" data-opop="assign">Assign</button><button class="obtn vio" type="button" data-opop="status">Status</button><button class="obtn bad" type="button" data-act="oBulkTrash">Delete</button>
+     <button class="obtn blu" type="button" data-act="oBulkPrint">Invoice</button><button class="obtn blu" type="button" data-act="oBulkSlip">Slip</button>
+     ${cb("steadfast","Steadfast")}${cb("pathao","Pathao")}${cb("carrybee","CarryBee")}<button class="obtn ghost" type="button" data-act="oBulkCsv">Export</button>`}
+     <button class="obtn go" type="button" data-act="oNew">+ Create order</button></div></div>`;
+  const tabs=`<div class="otabs2">${tab("All",all.length)}${STATUSES.map(s=>tab(s,cnt(s))).join("")}${tab("Incomplete",(S.inc||[]).length)}${trash.length||inTrash?tab("Trash",trash.length):""}</div>`;
+  const filt=`<form id="oFilter" class="ofilt"><select class="in" id="ofPer" aria-label="Orders per page">${OPER.map(n=>`<option value="${n}" ${per===n?"selected":""}>Show ${n} orders</option>`).join("")}</select>
+    <select class="in" id="ofSt" aria-label="Status"><option value="All">All (${all.length})</option>${STATUSES.map(s=>`<option value="${s}" ${F.s===s?"selected":""}>${s} (${cnt(s)})</option>`).join("")}</select>
+    ${staff.length>1?`<select class="in" id="ofStaff" aria-label="Staff"><option value="">All staff</option><option value="none" ${F.staff==="none"?"selected":""}>Unassigned</option>${staff.map(u=>`<option value="${u.id}" ${F.staff===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}</select>`:""}
+    <label class="ofdt"><span>Start date</span><input class="in" type="date" id="ofFrom" value="${esc(F.from||"")}"></label><label class="ofdt"><span>End date</span><input class="in" type="date" id="ofTo" value="${esc(F.to||"")}"></label>
+    <input class="in ofq" id="oQ" placeholder="Search order no, phone, name, tracking, IP…" value="${esc(F.q)}">
+    <button class="btn ofgo" type="submit">${OI.filter} Apply filter</button>${F.q||F.from||F.to||F.staff?`<button class="link" type="button" data-act="oFilterClear">Clear</button>`:""}</form>`;
+  if(inInc)return adminShell("orders",`<div class="opage">${bar}${tabs}${incList(F)}</div>${oPop()}`);
+  const row=o=>{const k=oKey(o),ph=normPh(o.phone),st=ps[ph]||{n:0},it=o.items||[],p0=it[0]&&P(it[0].id),stt=o.status||"Pending";
+    const paidTag=o.paid||(o.pay!=="cod"&&o.trx)?"Paid":String(o.pay||"cod").toUpperCase();
     return `<tr class="${F.sel[k]?"sel":""}"><td class="ock"><input type="checkbox" data-osel="${esc(k)}" ${F.sel[k]?"checked":""} aria-label="Select ${esc(o.id)}"></td>
-    <td class="ocust"><b>${esc(o.name||"—")}</b><small class="muted oaddr">${esc([o.addr,o.district].filter(Boolean).join(", "))}</small>
-      <span class="ophone"><a class="mono" href="tel:${esc(telOf(o.phone))}">${esc(o.phone||"")}</a>${o.phone?`<a class="oico owa" target="_blank" rel="noopener" href="https://wa.me/${esc(wa88(o.phone))}" title="WhatsApp">WA</a>`:""}</span></td>
-    <td>${inTrash?esc(o.staffName||"—"):staff.length?`<select class="in ostaff ${o.staff?"":"none"}" data-ostaff="${esc(k)}" aria-label="Staff for ${esc(o.id)}">${staffOpts(o.staff)}</select>`:`<small class="muted">${esc(o.staffName||"—")}</small>`}</td>
-    <td class="oprod"><span class="othumb">${p0?imgOf(p0):""}${it.length>1?`<em>+${it.length-1}</em>`:""}</span><small>${it.slice(0,2).map(i=>`${esc(i.n)} × ${esc(i.q)}`).join("<br>")}${it.length>2?`<br>+ ${it.length-2} more`:""}</small></td>
-    <td class="n"><b>${fmt(o.total)}</b><br><small class="opay">${o.pay?esc(String(o.pay).toUpperCase()):"—"}${o.paid?` · Paid`:""}</small></td>
-    <td>${courCell(o,ready)}</td>
-    <td>${inTrash?`<span class="pill st-${stc(o.status)}">${esc(o.status||"Pending")}</span>`:`<select class="in osel st-${stc(o.status)}" data-ostatus="${esc(o.id)}" data-odoc="${esc(o._doc)}" aria-label="Status of ${esc(o.id)}">${STATUSES.map(s=>`<option ${(o.status||"Pending")===s?"selected":""}>${s}</option>`).join("")}</select>`}</td>
-    <td>${fraudCell(ph,st)}</td>
-    <td class="oinfo"><button type="button" class="link oid" data-oview="${esc(k)}">${esc(o.id)}</button>${o.ip?`<small class="mono" title="Customer IP${o.ua?": "+esc(o.ua):""}">IP ${esc(o.ip)}</small>`:o.source==="admin"?`<small class="osrc">By phone</small>`:""}
-      <small class="muted">${dtStr(o.date)}</small>${st.n>1?`<small class="orepeat" title="${st.n} orders from this number">Repeat customer · ${st.n}</small>`:""}${o.edited?`<small class="oedited">Edited</small>`:""}</td>
-    <td class="oacts">${inTrash?`<button type="button" class="btn ghost sm" data-orestore="${esc(k)}">Restore</button>`:`<button type="button" class="ico" data-oview="${esc(k)}" title="Open">${IC.arrow}</button><button type="button" class="ico" data-oeditk="${esc(k)}" title="Edit">✎</button><button type="button" class="ico" data-oprintk="${esc(k)}" title="Invoice">⎙</button><button type="button" class="ico del" data-otrash="${esc(k)}" title="Delete">🗑</button>`}</td></tr>`};
-  const head=`<div class="ohead2"><div class="okpis"><div><small>Orders today</small><b class="num">${todayN}</b></div><div class="warn"><small>Waiting to confirm</small><b class="num">${cnt("Pending")}</b></div><div><small>In courier</small><b class="num">${cnt("Shipped")}</b></div><div><small>Sales this month</small><b class="num">${fmt(monthRev)}</b></div><div><small>Average order</small><b class="num">${fmt(aov)}</b></div></div></div>
-   <div class="row between" style="gap:10px;flex-wrap:wrap"><div class="otabs">${tab("All",all.length)}${STATUSES.map(s=>tab(s,cnt(s))).join("")}${tab("Incomplete",(S.inc||[]).length,"inc")}${trash.length||inTrash?tab("Trash",trash.length,"trash"):""}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" type="button" data-act="oCourSet">Courier &amp; fraud settings</button>${ready.length?`<button class="btn ghost sm" type="button" data-act="oCourSync" ${S.osync?"disabled":""}>${S.osync?"Checking couriers…":"Update from couriers"}</button>`:""}<button class="btn sm" type="button" data-act="oNew">+ New order</button></div></div>`;
-  if(inInc)return adminShell("orders",head+incList(F));
-  return adminShell("orders",`${head}
-   <div class="admbar obar"><form id="oSearch" class="row" style="flex:1 1 260px;flex-wrap:nowrap;gap:8px"><input class="in" id="oQ" placeholder="Search order no, name, phone, tracking, IP" value="${esc(F.q)}" style="flex:1;min-width:0"><button class="btn soft sm" type="submit">Search</button></form>
-    <select class="in" data-oday aria-label="Date">${[["all","All dates"],["today","Today"],["d7","Last 7 days"],["d30","Last 30 days"],["custom","Choose dates…"]].map(([k,l])=>`<option value="${k}" ${F.d===k?"selected":""}>${l}</option>`).join("")}</select>
-    ${F.d==="custom"?`<label class="odate">From<input class="in" type="date" data-ofrom value="${esc(F.from||"")}"></label><label class="odate">To<input class="in" type="date" data-oto value="${esc(F.to||"")}"></label>`:""}
-    ${staff.length?`<select class="in" data-ostafff aria-label="Staff"><option value="">All staff</option><option value="none" ${F.staff==="none"?"selected":""}>Unassigned</option>${staff.map(u=>`<option value="${u.id}" ${F.staff===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}</select>`:""}
-    <select class="in" data-oper aria-label="Orders per page">${OPER.map(n=>`<option value="${n}" ${per===n?"selected":""}>Show ${n}</option>`).join("")}</select>
-    <button class="btn ghost sm" type="button" data-act="oCsv">Export CSV</button></div>
-   ${bulk}
-   ${inTrash?`<p class="otrashnote">${IC.ret||""}Orders in the trash are hidden from the shop, reports and tracking. Restore them, or delete them for ever.</p>`:""}
-   <p class="muted" style="font-size:13px;margin:0">${list.length?`Showing ${(F.page-1)*per+1} to ${Math.min(list.length,F.page*per)} of ${list.length} order${list.length===1?"":"s"}`:"0 orders"}${F.q?` matching “${esc(F.q)}”`:""}</p>
-   <div class="tablewrap otable"><table><thead><tr><th class="ock"><input type="checkbox" data-osel="__page" ${allOn?"checked":""} aria-label="Select all on this page"></th><th>Customer</th><th>Staff</th><th>Products</th><th>Total</th><th>Courier</th><th>Status</th><th>Fraud check</th><th>Order info</th><th></th></tr></thead><tbody>
-   ${pg.length?pg.map(row).join(""):`<tr><td colspan="10" class="muted">${inTrash?"The trash is empty.":`No orders${F.s!=="All"?` with status ${F.s}`:""}${F.q?" for this search":""}.`}</td></tr>`}</tbody></table></div>
-   ${pagerHtml(F.page,pages,"data-opage")}${S.om&&!S.ov?orderModal(oFind(S.om.k)):""}`)};
-const dtStr=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true})};
+    <td class="oc-cust" data-l="Customer"><div class="ocn">${OI.user}<b>${esc(o.name||"—")}</b></div>${o.addr||o.district?`<div class="oca">${OI.pin}<span>${esc([o.addr,o.district].filter(Boolean).join(", "))}</span></div>`:""}
+      ${o.phone?`<div class="ocph"><a class="ocpn" href="tel:${esc(telOf(o.phone))}">${OI.phone}<span>${esc(o.phone)}</span></a><a class="ocb ocwa" target="_blank" rel="noopener" href="https://wa.me/${esc(wa88(o.phone))}" title="WhatsApp">${OI.wa}</a><a class="ocb" href="tel:${esc(telOf(o.phone))}" title="Call">${OI.phone}</a></div>`:""}</td>
+    <td data-l="Staff">${inTrash?`<span class="ostf">${esc(o.staffName||"Unassigned")}</span>`:staff.length?`<label class="ostf ${o.staff?"on":""}"><select data-ostaff="${esc(k)}" aria-label="Staff for ${esc(o.id)}"><option value="">Unassigned</option>${staff.map(u=>`<option value="${u.id}" ${String(o.staff||"")===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}</select></label>`:`<span class="ostf">${esc(o.staffName||"Unassigned")}</span>`}</td>
+    <td class="oc-prod" data-l="Product"><span class="opimg">${p0?imgOf(p0):OI.box}${it.length>1?`<em>+${it.length-1}</em>`:""}</span><button type="button" class="osee" data-oitems="${esc(k)}">See more</button></td>
+    <td class="oc-tot" data-l="Total bill"><b>${fmt(o.total)}</b><span class="optag ${paidTag==="Paid"?"paid":""}">${esc(paidTag)}</span></td>
+    <td class="oc-cour" data-l="Courier">${courCell(o)}</td>
+    <td data-l="Status">${inTrash?`<span class="ostat st-${stc(stt)}">${esc(stt)}</span>`:`<label class="ostat st-${stc(stt)}"><select data-ostatus="${esc(o.id)}" data-odoc="${esc(o._doc)}" aria-label="Status of ${esc(o.id)}">${STATUSES.map(s=>`<option ${stt===s?"selected":""}>${s==="Shipped"?"Shipped":s}</option>`).join("")}</select></label>`}</td>
+    <td data-l="Fraud check">${fraudCell(ph,st)}</td>
+    <td class="oc-info" data-l="Order info"><button type="button" class="oidl" data-oview="${esc(k)}">#${esc(o.id)}</button>
+      <span class="oip">${OI.globe}${o.ip?`<span title="${esc(o.ua||"")}">${esc(o.ip)}</span>`:o.source==="admin"?"<i>By phone (admin)</i>":"<i>IP not saved</i>"}</span>
+      <span class="odt">${dtStr(o.date)}</span>${st.n>1?`<span class="orep" title="${st.n} orders from this number">Repeat customer · ${st.n}</span>`:`<span class="onew">New customer</span>`}</td>
+    <td class="oc-act">${inTrash?`<button type="button" class="oab ok" data-orestore="${esc(k)}" title="Restore">${OI.ret}</button>`:`<button type="button" class="oab" data-oview="${esc(k)}" title="View">${OI.eye}</button><button type="button" class="oab blu" data-oeditk="${esc(k)}" title="Edit">${OI.edit}</button><button type="button" class="oab bad" data-otrash="${esc(k)}" title="Delete">${OI.trash}</button>${["Cancelled","Delivered","Returned"].includes(stt)?"":`<button type="button" class="oab warn" data-ocancel="${esc(k)}" title="Cancel order">${OI.ban}</button>`}`}</td></tr>`};
+  return adminShell("orders",`<div class="opage">${bar}${tabs}${filt}
+   ${inTrash?`<p class="otrashnote">${IC.ret||""}<span>Orders in the trash are hidden from the shop, reports and tracking. Restore them, or delete them for ever.</span></p>`:""}
+   <div class="otbl"><table><thead><tr><th class="ock"><input type="checkbox" data-osel="__page" ${allOn?"checked":""} aria-label="Select all on this page"></th><th>Customer info</th><th>Staff</th><th>Product</th><th>Total bill</th><th>Courier</th><th>Status</th><th>Fraud check</th><th>Order info</th><th>Action</th></tr></thead><tbody>
+   ${pg.length?pg.map(row).join(""):`<tr><td colspan="10" class="oempty">${inTrash?"The trash is empty.":`No orders${F.s!=="All"?` with status ${F.s}`:""}${F.q?" for this search":""}.`}</td></tr>`}</tbody></table></div>
+   <div class="ofoot"><span class="muted">${list.length?`Showing ${(F.page-1)*per+1} to ${Math.min(list.length,F.page*per)} of ${list.length} orders`:"0 orders"}</span>${pagerHtml(F.page,pages,"data-opage")}</div></div>
+   ${S.om&&!S.ov?orderModal(oFind(S.om.k)):""}${oPop()}`)};
+/* small pop-up: assign staff / set status for the selected orders, choose a courier, see all products */
+function oPop(){const X=S.opop;if(!X)return "";const close=`<button type="button" class="opx" data-act="oPopX" aria-label="Close">✕</button>`;
+  const sel=ordersFiltered().filter(o=>S.of.sel[oKey(o)]);
+  if(X.kind==="items"){const o=oFind(X.k);if(!o)return "";return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Order ${esc(o.id)} · ${(o.items||[]).length} product${(o.items||[]).length===1?"":"s"}</h3>
+    <div class="opitems">${(o.items||[]).map(i=>{const p=P(i.id);return `<div class="opit"><span>${p?imgOf(p):OI.box}</span><div><b>${esc(i.n)}</b>${i.shade?`<small>${esc(i.shade)}</small>`:""}<small class="muted">${fmt(i.p)} × ${esc(i.q)}</small></div><b class="num">${fmt(num(i.p)*num(i.q))}</b></div>`}).join("")}</div>
+    <div class="row between"><span class="muted">Delivery ${fmt(o.ship)}${num(o.disc)?` · Discount −${fmt(o.disc)}`:""}</span><b>Total ${fmt(o.total)}</b></div></div></div>`}
+  if(X.kind==="courier"){const o=oFind(X.k);if(!o)return "";const R=(S.cour&&S.cour.ready)||{},av=Object.keys(R).filter(p=>R[p]);
+    return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Send ${esc(o.id)} to a courier</h3><p class="muted" style="margin:0">${esc(o.name)} · ${esc(o.phone)} · ${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Courier collects "+fmt(o.total)}</p>
+    ${av.length?`<div class="opbtns">${av.map(p=>`<button type="button" class="obtn cb-${p}" data-osend1="${esc(X.k)}|${p}">${esc(S.cour.names[p])}</button>`).join("")}</div>`:`<p style="margin:0">No courier is connected yet.</p>`}
+    <button type="button" class="link" data-act="oCourSet" style="justify-self:start">Courier &amp; fraud API settings →</button></div></div>`}
+  if(!sel.length)return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Select orders first</h3><p class="muted" style="margin:0">Tick the boxes on the left of the orders, then press ${X.kind==="assign"?"Assign":"Status"} again.</p></div></div>`;
+  if(X.kind==="assign")return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Assign ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${(S.staff||[]).map(u=>`<button type="button" class="obtn ok" data-obassign="${u.id}">${esc(u.name)}</button>`).join("")}<button type="button" class="obtn ghost" data-obassign="">Nobody</button></div></div></div>`;
+  return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Set ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${STATUSES.map(s=>`<button type="button" class="obtn ost st-${stc(s)}" data-obstatus="${s}">${OI[OST_IC[s]]}${s}</button>`).join("")}</div><small class="muted">Customers get the status SMS if it is turned on (Admin → SMS).</small></div></div>`}
+const dtStr=d=>{const x=new Date(d);if(isNaN(x))return "";const p=n=>String(n).padStart(2,"0");let h=x.getHours();const ap=h<12?"am":"pm";h=h%12||12;return `${p(x.getDate())}-${p(x.getMonth()+1)}-${x.getFullYear()} • ${p(h)}:${p(x.getMinutes())} ${ap}`};
 function phoneStats(){if(S._psAt===S.allOrders)return S._ps;const m={};for(const o of S.allOrders){if(o.deleted)continue;const k=normPh(o.phone);if(!k)continue;const x=m[k]||(m[k]={n:0,del:0,bad:0});x.n++;if(o.status==="Delivered")x.del++;else if(["Returned","Cancelled"].includes(o.status))x.bad++}S._psAt=S.allOrders;S._ps=m;return m}
 /* courier settings, staff names and incomplete orders: loaded once when the Orders page opens */
 function oLoadExtras(force){if(S.mode!=="live"||(S.oxLoad&&!force))return;S.oxLoad=1;
-  Promise.allSettled([obApi("courcfg",{}),obApi("staffnames",{}),obApi("inclist",{})]).then(([c,u,i])=>{if(c.value)S.cour=c.value;if(u.value)S.staff=u.value.staff||[];if(i.value)S.inc=i.value.list||[];if(route().name==="admin-orders")refresh()})}
+  Promise.allSettled([obApi("courcfg",{}),obApi("staffnames",{}),obApi("inclist",{})]).then(([c,u,i])=>{if(c.value)S.cour=c.value;if(u.value)S.staff=u.value.staff||[];if(i.value)S.inc=i.value.list||[];if(["admin-orders","admin-courier"].includes(route().name))refresh()})}
 function fraudOn(){const c=S.cour&&S.cour.cfg;return !!c&&(c.bdcourier&&c.bdcourier.keySet||S.cour.ready.steadfast)}
 function fraudCell(ph,st){const f=(S.fraud||{})[ph];
-  const own=`<small class="muted frown" title="Orders from this number in this shop">Here: ${st.n||0}${st.del?` · ${st.del}✓`:""}${st.bad?` · ${st.bad}✕`:""}</small>`;
+  const own=st&&st.n?`<small class="frown" title="Orders from this number in this shop">This shop: ${st.n} order${st.n===1?"":"s"}${st.del?` · ${st.del} delivered`:""}${st.bad?` · ${st.bad} cancelled/returned`:""}</small>`:"";
   if(!ph)return `<small class="muted">No valid number</small>`;
-  if(f&&f.ok){const r=f.total?Math.round(f.success*100/f.total):null;
-    return `<div class="frcell" title="${esc(f.source||"")}${f.parts&&f.parts.length?": "+esc(f.parts.map(x=>`${x.name} ${x.ok}/${x.total}`).join(", ")):""}"><div class="frbar ${r===null?"new":r>=80?"good":r>=50?"mid":"bad"}"><i style="width:${r??100}%"></i><span>${r===null?"New customer":r+"% success"}</span></div>
-      <div class="frn"><span title="Total parcels">≡ ${f.total}</span><span class="ok" title="Delivered">✓ ${f.success}</span><span class="bad" title="Cancelled or returned">✕ ${f.cancel}</span>${f.reports?`<span class="bad" title="Reported by other shops">⚑ ${f.reports}</span>`:""}</div>${own}</div>`}
-  if(f&&f.loading)return `<div class="frcell"><small class="muted">Checking…</small>${own}</div>`;
-  return `<div class="frcell">${f&&f.error?`<small class="bad" title="${esc(f.error)}">Couldn't check</small>`:""}${fraudOn()?`<button type="button" class="link" data-ofraud="${ph}">${f&&f.error?"Try again":"Check courier history"}</button>`:`<button type="button" class="link" data-act="oCourSet">Set up fraud check</button>`}${own}</div>`}
-function oAutoFraud(pg){if(!fraudOn())return;S.fraud=S.fraud||{};const want=pg.filter(o=>["Pending","On Hold","Confirmed"].includes(o.status||"Pending")).map(o=>normPh(o.phone)).filter(k=>k&&!S.fraud[k]);
-  [...new Set(want)].slice(0,6).forEach(k=>oFraud(k,false,true))}
+  const ok=f&&f.ok,r=ok&&f.total?Math.round(f.success*100/f.total):null;
+  const cls=!ok?"nod":r===null?"new":r>=80?"good":r>=50?"mid":"bad";
+  const lbl=f&&f.loading?"Checking…":!ok?(fraudOn()?(f&&f.error?"Couldn't check":"N/A"):"N/A"):r===null?"New":r+"%";
+  return `<div class="frcell" title="${ok?esc((f.source||"")+(f.parts&&f.parts.length?": "+f.parts.map(x=>`${x.name} ${x.ok}/${x.total}`).join(", "):"")):f&&f.error?esc(f.error):""}">
+    <div class="frbar ${cls}"><i style="width:${ok?(r??100):100}%"></i><span>${lbl}</span></div>
+    <div class="frn"><span class="t" title="Total parcels">${OI.list}${ok?f.total:0}</span><span class="ok" title="Delivered">${OI.check}${ok?f.success:0}</span><span class="bad" title="Cancelled or returned">${OI.x}${ok?f.cancel:0}</span></div>
+    ${own}${fraudOn()?(f&&!f.loading?`<button type="button" class="frre" data-ofraud="${ph}">${f.error?"Try again":"Refresh"}</button>`:""):`<button type="button" class="frre" data-act="oCourSet">Turn on fraud check</button>`}</div>`}
+function oAutoFraud(pg){if(!fraudOn())return;S.fraud=S.fraud||{};const want=pg.map(o=>normPh(o.phone)).filter(k=>k&&!S.fraud[k]);
+  [...new Set(want)].slice(0,25).forEach(k=>oFraud(k,false,true))}
 async function oFraud(k,fresh,quiet){S.fraud=S.fraud||{};S.fraud[k]={loading:1};if(!quiet)refresh();
   try{const r=await obApi("fraud",{phone:k,fresh:fresh?1:0});S.fraud[k]=r.ok?r:{error:r.error||"Couldn't check"}}catch(e){S.fraud[k]={error:e.message||"Couldn't check"}}
   clearTimeout(oFraud.t);oFraud.t=setTimeout(()=>{if(route().name==="admin-orders")refresh()},150)}
-function courCell(o,ready){const k=oKey(o);
-  if(o.cid)return `<div class="ocour"><b class="cbadge cb-${esc(o.cour||"")}">${esc(o.courier||o.cour)}</b><small class="mono">${esc(o.trk||o.cid)}</small>${o.cstatus?`<small class="cst">${esc(String(o.cstatus).replace(/_/g," "))}</small>`:""}</div>`;
-  if(o.courier||o.trk)return `<div class="ocour"><b class="cbadge">${esc(o.courier||"Courier")}</b>${o.trk?`<small class="mono">${esc(o.trk)}</small>`:""}<small class="cst">entered by hand</small></div>`;
+function courCell(o){const k=oKey(o);
+  if(o.cid)return `<div class="ocour"><b class="cbadge cb-${esc(o.cour||"")}">${esc(o.courier||o.cour)}</b><span class="ctrk">#${esc(o.trk||o.cid)}</span>${o.cstatus?`<span class="cst">${esc(String(o.cstatus).replace(/_/g," "))}</span>`:""}</div>`;
+  if(o.courier||o.trk)return `<div class="ocour"><b class="cbadge">${esc(o.courier||"Courier")}</b>${o.trk?`<span class="ctrk">#${esc(o.trk)}</span>`:""}<span class="cst">Entered by hand</span></div>`;
   if(o.deleted||["Cancelled","Returned","Delivered"].includes(o.status))return `<small class="muted">—</small>`;
-  if(!ready.length)return `<button type="button" class="link" data-act="oCourSet">Set up courier</button>`;
   if(S.osending===k)return `<small class="muted">Sending…</small>`;
-  return `<div class="ocsend">${ready.map(p=>`<button type="button" class="cbtn cb-${p}" data-osend="${esc(k)}|${p}" title="Send ${esc(o.id)} to ${esc(S.cour.names[p])}">${esc(S.cour.names[p])}</button>`).join("")}</div>`}
+  return `<button type="button" class="oassign" data-ocour="${esc(k)}">Assign courier</button>`}
 /* the server moved the order (courier booking or status): keep the products' stock here in step */
 function oLocalStock(o,was,now){if(OCOUNT(was)===OCOUNT(now))return;const sign=OCOUNT(now)?-1:1;for(const i of o.items||[]){const p=P(i.id);if(p){p.stock=Math.max(0,num(p.stock)+sign*num(i.q));p.sold=Math.max(0,num(p.sold)-sign*num(i.q))}}}
 function oMerge(o,x){if(!o||!x)return;const was=o.status||"Pending";Object.assign(o,x);oLocalStock(o,was,o.status||"Pending")}
@@ -5752,7 +5836,7 @@ function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading
     box=(p,title,how,body)=>`<div class="panel stack cset"><div class="row between"><h3 style="margin:0">${title}</h3><span class="pill ${C.ready[p]?"st-Delivered":""}">${C.ready[p]?"Ready":"Not set up"}</span></div><p class="muted" style="margin:0">${how}</p>${body}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-act="courSave">Save</button><button class="btn ghost sm" type="button" data-courtest="${p}">Test connection</button></div>
       ${T[p]?`<ul class="substeps"><li class="${T[p].ok?"ok":"no"}">${T[p].ok?"✓ "+esc(T[p].info||"Connected"):"✕ "+esc(T[p].error||"Failed")}</li></ul>`:""}</div>`;
-  return `<div class="row between ohead"><div><button type="button" class="link" data-act="oCourBack">← All orders</button><h2>Courier &amp; fraud settings</h2><p class="muted" style="margin:0">Keys are kept on the server and never shown again. Only fill a key to change it.</p></div></div>
+  return `<p class="muted" style="margin:0 0 4px">Connect your courier accounts to send orders with one click, update delivered and returned parcels by themselves, and see each customer's courier record (fraud check) on the Orders page. Keys are kept on the server and never shown again; fill a key only to change it.</p>
    <div class="grid2 csetgrid">
    ${box("steadfast","Steadfast","Steadfast merchant panel → <b>API</b> → copy the API key and Secret key.",`<div class="grid2">${sec("steadfast","key","API key")}${sec("steadfast","secret","Secret key")}</div>`)}
    ${box("pathao","Pathao","merchant.pathao.com → <b>Developer API</b> → Generate credentials. Username and password are your Pathao merchant login. Press Test connection to see your Store ID.",`<div class="grid2">${txt("pathao","clientId","Client ID")}${sec("pathao","clientSecret","Client secret")}${txt("pathao","user","Merchant email")}${sec("pathao","pass","Merchant password")}${txt("pathao","storeId","Store ID")}</div>${sw("pathao","sandbox","Sandbox (test) account")}`)}
@@ -5768,6 +5852,7 @@ function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading
      ${C.sync&&C.sync.at?`<small class="muted">Last update ${dtStr(C.sync.at*1000)} · checked ${C.sync.checked} parcel(s)${C.sync.moved&&C.sync.moved.length?` · ${esc(C.sync.moved.join(", "))}`:""}</small>`:""}
      <div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="courSave">Save</button></div></div>
    </div>`}
+V["admin-courier"]=()=>{oLoadExtras();return adminShell("courier",courierSettings())};
 function courCollect(){const cfg={};document.querySelectorAll("[data-cf]").forEach(el=>{const [p,k]=el.dataset.cf.split(".");const v=el.type==="checkbox"?el.checked:el.value;if(k){(cfg[p]=cfg[p]||{})[k]=v}else cfg[p]=v});return cfg}
 function oPrintSlips(L){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print");return}
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Packing slips</title><style>body{font:13px/1.45 Poppins,system-ui,sans-serif;color:#2B1824;margin:16px}.slip{border:1.5px dashed #999;border-radius:8px;padding:12px 14px;margin:0 0 12px;break-inside:avoid}.top{display:flex;justify-content:space-between;gap:10px}h2{margin:0;font-size:17px;color:#A8235A}.big{font-size:20px;font-weight:800}table{width:100%;border-collapse:collapse;margin-top:6px}td{padding:3px 0;border-top:1px solid #eee}td.q{text-align:right;width:50px;font-weight:700}.mono{font-family:monospace}@media print{body{margin:0}}</style></head><body>
@@ -6038,13 +6123,23 @@ document.addEventListener("click",async e=>{
   else if(d.act==="perms"){try{const pm=await window.claude?.use?.("permissions");if(!pm)throw 0;await pm.manage();toast("Reopen the page to load the store")}catch(err){toast("Open the page's menu and choose Permissions, then allow the database")}}
   else if(d.ofilter){S.adminOrderFilter=d.ofilter;refresh()}
   else if(d.otab){S.of.s=d.otab;S.of.page=1;S.of.sel={};if(d.otab==="Incomplete")obApi("inclist",{}).then(r=>{S.inc=r.list||[];refresh()}).catch(()=>{});refresh()}
-  else if(d.act==="oCourSet"){oF().view="courier";S.ov=null;S.oe=null;S.courTest={};if(S.mode==="live")obApi("courcfg",{}).then(r=>{S.cour=r;refresh()}).catch(e=>toast(e.message));refresh();window.scrollTo({top:0})}
-  else if(d.act==="oCourBack"){oF().view="";refresh()}
+  else if(d.act==="oCourSet"){S.opop=null;S.courTest={};go("admin-courier");window.scrollTo({top:0})}
+  else if(d.opop){S.opop={kind:d.opop};refresh()}
+  else if(d.act==="oPopX"){S.opop=null;refresh()}
+  else if(d.oitems){S.opop={kind:"items",k:d.oitems};refresh()}
+  else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast("Connect a courier first");go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};refresh()}
+  else if(d.osend1){const [k,p]=d.osend1.split("|");S.opop=null;await oSend(k,p)}
+  else if(d.obassign!==undefined){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),u=(S.staff||[]).find(x=>String(x.id)===d.obassign);S.opop=null;let n=0;
+    for(const o of L){try{await saveOrder(o,x=>{if(u){x.staff=u.id;x.staffName=u.name}else{delete x.staff;delete x.staffName}},u?"Assigned to "+u.name:"Unassigned");n++}catch(err){}}S.of.sel={};toast(`${n} order(s) ${u?"assigned to "+u.name:"unassigned"}`);refresh()}
+  else if(d.obstatus){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),st=d.obstatus;S.opop=null;refresh();for(const o of L)await setOrderStatus(o._doc,o.id,st);S.of.sel={};toast(`${L.length} order(s) set to ${st}`);refresh()}
+  else if(d.ocancel){const o=oFind(d.ocancel);if(o&&confirm(`Cancel order ${o.id}? The customer gets the Cancelled SMS if it is turned on.`))await setOrderStatus(o._doc,o.id,"Cancelled")}
+  else if(d.act==="oFilterClear"){Object.assign(S.of,{q:"",from:"",to:"",staff:"",d:"all",page:1});refresh()}
   else if(d.act==="courSave"){try{const r=await obApi("courcfg",{save:1,cfg:courCollect()});S.cour=r;S.fraud={};toast("Courier settings saved");refresh()}catch(e){toast(e.message||"Couldn't save")}}
   else if(d.courtest){const p=d.courtest;try{await obApi("courcfg",{save:1,cfg:courCollect()});const r=await obApi("courcfg",{test:p});S.cour=r;(S.courTest=S.courTest||{})[p]=r.test}catch(e){(S.courTest=S.courTest||{})[p]={ok:false,error:e.message}}refresh()}
   else if(d.act==="oCourSync"){S.osync=1;refresh();try{const r=await obApi("coursync",{});toast(`Checked ${r.checked} parcel(s)${r.moved.length?": "+r.moved.join(", "):". Nothing changed."}`);if(r.moved.length)setTimeout(()=>location.reload(),1200)}catch(e){toast(e.message||"Couldn't check")}S.osync=0;oLoadExtras(1);refresh()}
   else if(d.osend){const [k,p]=d.osend.split("|"),o=oFind(k);if(o&&confirm(`Send ${o.id} to ${S.cour.names[p]}?\n${o.name} · ${o.phone}\n${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Collect "+fmt(o.total)}`))await oSend(k,p)}
-  else if(d.obulksend){const p=d.obulksend,L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&!["Cancelled","Returned","Delivered"].includes(o.status));
+  else if(d.obulksend){const p=d.obulksend;if(!((S.cour&&S.cour.ready)||{})[p]){toast(`Connect ${({steadfast:"Steadfast",pathao:"Pathao",carrybee:"CarryBee"})[p]} first (Courier & fraud API)`);go("admin-courier");return}
+    if(!ordersFiltered().some(o=>S.of.sel[oKey(o)])){S.opop={kind:"assign-none"};toast("Select orders first");S.opop=null;return}const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&!["Cancelled","Returned","Delivered"].includes(o.status));
     if(!L.length){toast("None of the selected orders can be sent (already sent, cancelled or delivered)");return}
     if(!confirm(`Send ${L.length} order(s) to ${S.cour.names[p]}?`))return;let n=0;for(const o of L){toast(`Sending ${o.id}…`);if(await oSend(oKey(o),p,true))n++}S.of.sel={};toast(`${n} of ${L.length} sent to ${S.cour.names[p]}`);refresh()}
   else if(d.otrack){const o=oFind(d.otrack);if(o)oTrackOne(o)}
@@ -6070,6 +6165,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="oPurgeYes"){const o=oFind(S.om?.k);S.om=null;if(o){try{await oPurge(o);toast(`${o.id} deleted for ever`);S.ov=null}catch(e){toast("Couldn't delete: "+(e.message||""))}}refresh()}
   else if(d.orestore){const o=oFind(d.orestore);if(o){try{await oRestore(o);toast(`${o.id} restored`)}catch(e){toast("Couldn't restore")}}refresh()}
   else if(d.act==="oSelNone"){S.of.sel={};refresh()}
+  else if(["oBulkPrint","oBulkSlip","oBulkCsv","oBulkTrash"].includes(d.act)&&!ordersFiltered().some(o=>S.of.sel[oKey(o)])){toast("Select orders first: tick the boxes on the left")}
   else if(d.act==="oBulkPrint"){oPrintMany(ordersFiltered().filter(o=>S.of.sel[oKey(o)]))}
   else if(d.act==="oBulkCsv"){oCsv(ordersFiltered().filter(o=>S.of.sel[oKey(o)]))}
   else if(d.act==="oBulkTrash"||d.act==="oBulkRestore"||d.act==="oBulkPurge"){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]);
@@ -6292,6 +6388,7 @@ document.addEventListener("change",async e=>{
   else if(d.ostatus)setOrderStatus(d.odoc,d.ostatus,el.value);
 });
 
+document.addEventListener("click",e=>{if(S.opop&&e.target.classList&&e.target.classList.contains("opopm")){S.opop=null;refresh()}});
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("g.hs");if(g){S.csel=g.dataset.csel;const y=window.scrollY;render();window.scrollTo(0,y)}});
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;if(el.closest&&el.closest("#checkoutForm"))incDraft();
   if(d.hd)setPath(hd(),d.hd,el.value);
@@ -6318,6 +6415,8 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="reviewForm")postReview();
   else if(f.id==="rvmForm")submitRvm();
   else if(f.id==="oSearch"){S.of.q=$("oQ").value;S.of.page=1;refresh()}
+  else if(f.id==="oFilter"){const F=oF();F.q=$("oQ").value;F.from=$("ofFrom").value;F.to=$("ofTo").value;F.d=F.from||F.to?"custom":"all";F.s=$("ofSt").value||"All";F.staff=$("ofStaff")?$("ofStaff").value:"";
+    const pp=+$("ofPer").value||20;if(pp!==F.per){F.per=pp;try{localStorage.setItem("ob_oper",pp)}catch(err){}}F.page=1;F.sel={};refresh()}
   else if(f.id==="oShipForm"){const o=oFind(S.ov);if(o){const c=$("oCourier").value.trim(),k=$("oTrk").value.trim(),n=$("oAdmNote").value.trim();
     try{await saveOrder(o,x=>{x.courier=c;x.trk=k;x.adminNote=n},(c||k)&&(c!==(o.courier||"")||k!==(o.trk||""))?`Courier: ${c} ${k}`.trim():"");toast("Saved");refresh()}catch(err){toast("Couldn't save")}}}
   else if(f.id==="loginForm")authCall("login",{id:$("lgId").value.trim(),password:$("lgPw").value});
