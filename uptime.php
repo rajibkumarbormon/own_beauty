@@ -37,4 +37,10 @@ if ($last && $gap > $every * 60 * 1.6) {   // at least one check could not reach
     $log[0]['sms'] = $sent; ob_meta_set('up_log', json_encode(array_slice($log, 0, 50)));
   }
 }
-echo json_encode(['ok' => true, 'gap_min' => (int)round($gap / 60), 'alerted' => $sent]);
+// after answering: ask the couriers about parcels on the way (delivered / returned orders move by themselves)
+ob_json_then(['ok' => true, 'gap_min' => (int)round($gap / 60), 'alerted' => $sent], function () {
+  require_once __DIR__ . '/courier.php';
+  $c = ob_cour_cfg(); if (empty($c['autoSync'])) return;
+  $ready = false; foreach (array_keys(OB_COUR_NAMES) as $p) $ready = $ready || ob_cour_ready($c, $p);
+  if ($ready) ob_cour_sync(60, 100);
+});

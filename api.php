@@ -83,7 +83,7 @@ try {
         'district' => $o['district'] ?? '', 'courier' => $o['courier'] ?? '', 'trk' => $o['trk'] ?? '',
         'name' => $n !== '' ? mb_substr($n, 0, 1) . str_repeat('•', max(2, min(6, mb_strlen($n) - 1))) : '', 'phone' => strlen($ph) >= 11 ? substr($ph, -11, 3) . '•••••' . substr($ph, -3) : '',
         'items' => array_map(fn($i) => ['n' => (string)($i['n'] ?? ''), 'q' => (int)($i['q'] ?? 1)], (array)($o['items'] ?? [])),
-        'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? '')], array_filter((array)($o['history'] ?? []), fn($h) => in_array($h['s'] ?? '', ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'], true))))];
+        'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? '')], array_filter((array)($o['history'] ?? []), fn($h) => in_array($h['s'] ?? '', ['Pending', 'Confirmed', 'Packaging', 'Shipped', 'Delivered', 'Cancelled', 'Returned'], true))))];
     };
     ob_json(['ok' => true, 'byPhone' => $byPhone, 'orders' => array_map($mask, array_slice($hits, 0, 5))]);
   }
@@ -115,6 +115,72 @@ try {
     if (strlen($pw) < (ob_is_staff($u) ? 10 : 6)) ob_json(['error' => 'Password needs at least 6 characters.'], 422);
     ob_set_password((int)$u['id'], $pw); $u = ob_user((int)$u['id']); ob_merge_visitor($visitor, $u); ob_sign_in($u);
     ob_json(['ok' => true]);
+  }
+
+  // ---- incomplete orders: the checkout form sends the name, mobile and bag while the customer types ----
+  if ($a === 'draft') {
+    if (!$post) ob_json(['error' => 'bad request'], 400);
+    require_once __DIR__ . '/courier.php';
+    $ph = ob_cour_phone($str('phone', 20));
+    if (!preg_match('/^01[3-9]\d{8}$/', $ph)) ob_json(['ok' => false]);
+    if (ob_rate_hit('draft' . ob_ip(), 40, 3600)) ob_json(['ok' => false]);
+    $items = array_slice(array_values(array_filter((array)($in['items'] ?? []), 'is_array')), 0, 30);
+    $items = array_map(fn($i) => ['id' => mb_substr((string)($i['id'] ?? ''), 0, 60), 'n' => mb_substr((string)($i['n'] ?? ''), 0, 150), 'p' => (float)($i['p'] ?? 0), 'q' => max(1, min(99, (int)($i['q'] ?? 1))), 'shade' => mb_substr((string)($i['shade'] ?? ''), 0, 60)], $items);
+    $L = array_values(array_filter(ob_inc_list(), fn($x) => ($x['phone'] ?? '') !== $ph));
+    array_unshift($L, ['phone' => $ph, 'name' => $str('name', 80), 'email' => $str('email', 120), 'addr' => $str('addr', 300), 'district' => $str('district', 60), 'note' => $str('note', 200),
+      'items' => $items, 'total' => (float)($in['total'] ?? 0), 'at' => gmdate('c'), 'ip' => ob_ip(), 'ua' => mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160)]);
+    ob_inc_save($L); ob_json(['ok' => true]);
+  }
+
+  // ---- admin: couriers, fraud check, incomplete orders, staff names ----
+  if (in_array($a, ['courcfg', 'coursend', 'courtrack', 'coursync', 'fraud', 'inclist', 'incdel', 'staffnames'], true)) {
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('orders')) $deny();
+    require_once __DIR__ . '/courier.php';
+    if ($a === 'staffnames') {
+      $rows = ob_pdo()->query("SELECT id, name, username, email, role FROM ob_users WHERE role IN ('owner','admin') AND active=1 ORDER BY id")->fetchAll();
+      ob_json(['staff' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => trim((string)$r['name']) ?: ((string)$r['username'] ?: (string)$r['email'])], $rows), 'me' => $me ? (int)$me['id'] : 0]);
+    }
+    if ($a === 'courcfg') {
+      if (!empty($in['save'])) { if (!$isOwner && !$can('settings')) ob_json(['error' => 'Only the shop owner can change courier keys.'], 403); $c = ob_cour_save((array)($in['cfg'] ?? [])); } else $c = ob_cour_cfg();
+      $ready = []; foreach (OB_COUR_NAMES as $k => $n) $ready[$k] = ob_cour_ready($c, $k);
+      $test = null;
+      if (!empty($in['test']) && isset(OB_COUR_NAMES[$in['test']])) {   // check the keys without booking anything
+        $p = (string)$in['test'];
+        if (!$ready[$p]) $test = ['ok' => false, 'error' => 'Fill in all the fields first.'];
+        elseif ($p === 'steadfast') { [$code, $j, $raw] = ob_jhttp('GET', 'https://portal.packzy.com/api/v1/get_balance', ob_cour_headers($c, $p)); $test = isset($j['current_balance']) ? ['ok' => true, 'info' => 'Connected. Balance ৳' . $j['current_balance']] : ['ok' => false, 'error' => ob_cour_err($code, $j, $raw)]; }
+        elseif ($p === 'pathao') { [$tok, $e] = ob_pathao_token($c, true); if ($tok === '') $test = ['ok' => false, 'error' => $e];
+          else { [$code, $j, $raw] = ob_jhttp('GET', ob_pathao_base($c) . '/aladdin/api/v1/stores', ['Authorization' => 'Bearer ' . $tok]); $st = $j['data']['data'] ?? $j['data'] ?? null;
+            $test = is_array($st) ? ['ok' => true, 'info' => 'Connected. Stores: ' . implode(', ', array_map(fn($x) => ($x['store_id'] ?? '?') . ' = ' . ($x['store_name'] ?? ''), array_slice(array_filter($st, 'is_array'), 0, 6)))] : ['ok' => false, 'error' => ob_cour_err($code, $j, $raw)]; } }
+        else { [$code, $j, $raw] = ob_jhttp('GET', ob_carrybee_base($c) . '/api/v2/stores', ob_cour_headers($c, $p)); $st = $j['data']['stores'] ?? null;
+          $test = is_array($st) ? ['ok' => true, 'info' => 'Connected. Stores: ' . implode(', ', array_map(fn($x) => ($x['id'] ?? '?') . ' = ' . ($x['name'] ?? ''), array_slice($st, 0, 6)))] : ['ok' => false, 'error' => ob_cour_err($code, $j, $raw)]; }
+      }
+      ob_json(['cfg' => ob_cour_public($c), 'ready' => $ready, 'names' => OB_COUR_NAMES, 'sync' => json_decode((string)(ob_meta_get('cour_sync') ?? ''), true) ?: null, 'test' => $test]);
+    }
+    if ($a === 'coursend') {   // book one order with a courier
+      $p = $str('courier', 20); $id = $str('id', 40); $doc = $str('doc', 80);
+      $cur = ob_get('orders', $doc); $o = null; foreach (($cur['list'] ?? []) as $x) if (($x['id'] ?? '') === $id) $o = $x;
+      if (!$o) ob_json(['error' => 'Order not found'], 404);
+      if (!empty($o['cid'])) ob_json(['error' => "$id is already with " . (OB_COUR_NAMES[$o['cour'] ?? ''] ?? 'a courier') . " ({$o['cid']})."], 409);
+      if (!empty($o['deleted']) || in_array($o['status'] ?? 'Pending', ['Cancelled', 'Returned', 'Delivered'], true)) ob_json(['error' => "$id is " . strtolower($o['status'] ?? 'closed') . '.'], 409);
+      if (ob_rate_hit('coursend' . $id, 4, 600)) ob_json(['error' => 'Too many tries for this order. Wait 10 minutes.'], 429);
+      $r = ob_cour_book($p, $o);
+      if (!$r['ok']) ob_json(['error' => $r['error']], 422);
+      $name = $me ? (trim((string)($me['name'] ?? '')) ?: 'admin') : 'admin';
+      $hit = ob_order_patch($doc, $id, function (&$x) use ($p, $r) { $x['cour'] = $p; $x['courier'] = OB_COUR_NAMES[$p]; $x['cid'] = $r['cid']; $x['trk'] = $r['trk'] ?: $r['cid'];
+        $x['cstatus'] = $r['cstatus'] ?? ''; $x['csent'] = gmdate('c'); $x['csync'] = time(); if (!empty($r['fee'])) $x['cfee'] = $r['fee']; $x['status'] = 'Shipped'; }, $name);
+      ob_json(['ok' => true, 'order' => $hit]);
+    }
+    if ($a === 'courtrack') {   // ask the courier about one parcel now
+      $f = ob_order_find($str('id', 40)); if (!$f || empty($f[1]['cid'])) ob_json(['error' => 'This order is not with a courier.'], 404);
+      $r = ob_cour_track((string)$f[1]['cour'], (string)$f[1]['cid']); if (!$r['ok']) ob_json(['error' => $r['error']], 422);
+      $hit = ob_order_patch($f[0], $f[1]['id'], function (&$o) use ($r) { $o['cstatus'] = $r['raw']; $o['csync'] = time(); if ($r['st'] && in_array($o['status'] ?? '', ['Shipped', 'Packaging', 'Confirmed', 'On Hold', 'Pending'], true)) $o['status'] = $r['st']; }, 'courier');
+      ob_json(['ok' => true, 'raw' => $r['raw'], 'order' => $hit]);
+    }
+    if ($a === 'coursync') ob_json(['ok' => true] + ob_cour_sync(25, 40));
+    if ($a === 'fraud') ob_json(ob_fraud($str('phone', 20), !empty($in['fresh'])));
+    if ($a === 'inclist') ob_json(['list' => ob_inc_list()]);
+    if ($a === 'incdel') { $ph = ob_cour_phone($str('phone', 20)); ob_inc_save(array_filter(ob_inc_list(), fn($x) => ($x['phone'] ?? '') !== $ph)); ob_json(['ok' => true, 'list' => ob_inc_list()]); }
   }
 
   // ---- admin: SMS and tracking settings (secrets stay on the server) ----
@@ -314,6 +380,13 @@ try {
     if (!is_array($data)) ob_json(['error' => 'bad json'], 400);
     if ($a === 'update') { $cur = ob_get($c, $id); if ($cur === null) ob_json(['error' => 'not-found'], 404); $data = array_merge($cur, $data); }
     $before = $c === 'orders' || $c === 'products' ? ob_get($c, $id) : null;
+    if ($c === 'orders' && is_array($data['list'] ?? null)) {   // the customer's IP on each new order; nobody can change it later
+      $oldIp = []; foreach (($before['list'] ?? []) as $x) if (isset($x['id'])) $oldIp[$x['id']] = $x['ip'] ?? null;
+      foreach ($data['list'] as &$x) { if (!is_array($x) || !isset($x['id'])) continue;
+        if (array_key_exists($x['id'], $oldIp)) { if ($oldIp[$x['id']] !== null) $x['ip'] = $oldIp[$x['id']]; else unset($x['ip']); }
+        elseif (!$admin) { $x['ip'] = ob_ip(); $x['ua'] = mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160); } else unset($x['ip']); }
+      unset($x);
+    }
     ob_put($c, $id, $data);
     // remember which product fields the shop changed here, so "Update website" never puts the old values back (data-import.php)
     if ($c === 'products' && $admin && strlen($id) <= 61) {

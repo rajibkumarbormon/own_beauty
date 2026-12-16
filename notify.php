@@ -6,7 +6,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 const OB_SMS_DEFAULT = [
   'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
   'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false, 'review' => false,
-  'status' => ['Pending' => false, 'Confirmed' => true, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true],
+  'status' => ['Pending' => false, 'Confirmed' => true, 'On Hold' => false, 'Packaging' => false, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true, 'Returned' => false],
   'tpl' => [
     'otp' => 'Your Own Beauty BD code is {code}. It expires in 5 minutes. Do not share it with anyone.',
     'order' => 'Dear {name}, your Own Beauty BD order {order} (Tk {total}) is received. We will call you soon. Thank you!',
@@ -16,6 +16,9 @@ const OB_SMS_DEFAULT = [
     'st_Shipped' => 'Good news {name}! Your Own Beauty BD order {order} is on the way. Please keep Tk {due} ready. Help: {hotline}',
     'st_Delivered' => 'Your Own Beauty BD order {order} is delivered. Thank you, {name}! Please rate your products at {website}',
     'st_Cancelled' => 'Your Own Beauty BD order {order} has been cancelled. If this is a mistake, please call {hotline}.',
+    'st_On Hold' => 'Own Beauty BD: we could not reach you about order {order}. Please call {hotline} so we can send it.',
+    'st_Packaging' => 'Own Beauty BD: your order {order} is being packed now. It will be handed to the courier soon.',
+    'st_Returned' => 'Own Beauty BD: your order {order} came back to us. If you still want it, please call {hotline}.',
     'paid' => 'We received Tk {total} for your Own Beauty BD order {order}. Thank you, {name}!',
     'review' => 'Hi {name}, we hope you love your Own Beauty BD order {order}! Please rate it here: {reviewlink} Thank you!',
     'admin' => 'New order {order}: Tk {total} from {name} ({phone})',
@@ -156,6 +159,7 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
     if (!isset($o['id'])) continue;
     $v = ob_order_vars($o);
     if (!isset($old[$o['id']])) {
+      if (!empty($o['phone'])) { require_once __DIR__ . '/courier.php'; ob_inc_drop((string)$o['phone']); }
       // limits stop anyone from using fake orders to send many SMS
       if (!$byAdmin && (ob_rate_hit('neword' . ob_ip(), 3, 3600) || (!empty($o['phone']) && ob_rate_hit('neword' . ob_norm_phone($o['phone']), 3, 3600)))) continue;
       if ($sms['orderCustomer'] && !empty($o['phone'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['order'], $v), $sms, false, 'order', $o['id']);
