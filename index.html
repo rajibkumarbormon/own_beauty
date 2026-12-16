@@ -3612,6 +3612,15 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 .orecv svg{width:15px;height:15px}.orecv:hover{background:#15803D}
 .ochk{justify-self:start;margin-top:2px;padding:0;border:0;background:none;color:#E5436A;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .ochk:hover{text-decoration:underline}
+
+/* while the admin opens: a calm placeholder instead of the "Admin only" box */
+.adm-wait .adm-top{display:flex;gap:12px}
+.adm-wait .adm-side{display:grid;gap:10px;align-content:start}
+.adm-wait .adm-side .sk{height:30px}
+.adm-wait .adm-main{display:grid;gap:14px;align-content:start}
+.adm-wait .sk{display:block;border-radius:12px;background:linear-gradient(90deg,#F7EDF1 25%,#FCF5F8 50%,#F7EDF1 75%);background-size:200% 100%;animation:skw 1.2s ease-in-out infinite}
+@keyframes skw{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.adm-wait .sk{animation:none}}
 </style>
 
 </head>
@@ -3865,6 +3874,7 @@ async function initDb(){
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
   try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
+  S.adminKnown=true;if(route().name.startsWith("admin"))render();
   if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
@@ -5284,6 +5294,7 @@ function permSummary(p){const L=S.permList||{shop:{},inv:{}},f=(site)=>{const a=
 function adminShell(tab,body){
   if(S.admin&&!canTab(tab)){const f=ATABS.find(x=>canTab(x[0])&&x[0]!=="users");if(tab==="dashboard"&&f){setTimeout(()=>go("admin-"+f[0]));}
     body=`<div class="panel stack"><h3 style="margin:0">No access</h3><p class="muted" style="margin:0">Your account cannot open this page. Ask the shop owner to give you access in Users &amp; admins.</p></div>`}
+  if(!S.admin&&!S.adminKnown&&S.mode==="loading")return `<div class="adm adm-wait" aria-busy="true" aria-label="Opening the admin"><div class="adm-top"><span class="sk" style="width:180px;height:34px"></span><span class="sk" style="width:120px;height:34px;margin-left:auto"></span></div><div class="adm-body"><nav class="adm-side">${"<span class=\"sk\"></span>".repeat(9)}</nav><div class="adm-main"><span class="sk" style="height:56px"></span><span class="sk" style="height:220px"></span><span class="sk" style="height:160px"></span></div></div></div>`;
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
