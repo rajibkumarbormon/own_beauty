@@ -83,7 +83,7 @@ try {
         'district' => $o['district'] ?? '', 'courier' => $o['courier'] ?? '', 'trk' => $o['trk'] ?? '',
         'name' => $n !== '' ? mb_substr($n, 0, 1) . str_repeat('•', max(2, min(6, mb_strlen($n) - 1))) : '', 'phone' => strlen($ph) >= 11 ? substr($ph, -11, 3) . '•••••' . substr($ph, -3) : '',
         'items' => array_map(fn($i) => ['n' => (string)($i['n'] ?? ''), 'q' => (int)($i['q'] ?? 1)], (array)($o['items'] ?? [])),
-        'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? '')], array_filter((array)($o['history'] ?? []), fn($h) => in_array($h['s'] ?? '', ['Pending', 'Confirmed', 'Packaging', 'Shipped', 'Delivered', 'Cancelled', 'Returned'], true))))];
+        'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? '')], array_filter((array)($o['history'] ?? []), fn($h) => in_array($h['s'] ?? '', ['Pending', 'Confirmed', 'Packaging', 'Shipped', 'Delivered', 'Cancelled', 'Returning', 'Returned'], true))))];
     };
     ob_json(['ok' => true, 'byPhone' => $byPhone, 'orders' => array_map($mask, array_slice($hits, 0, 5))]);
   }
@@ -162,7 +162,7 @@ try {
       $cur = ob_get('orders', $doc); $o = null; foreach (($cur['list'] ?? []) as $x) if (($x['id'] ?? '') === $id) $o = $x;
       if (!$o) ob_json(['error' => 'Order not found'], 404);
       if (!empty($o['cid'])) ob_json(['error' => "$id is already with " . (OB_COUR_NAMES[$o['cour'] ?? ''] ?? 'a courier') . " ({$o['cid']})."], 409);
-      if (!empty($o['deleted']) || in_array($o['status'] ?? 'Pending', ['Cancelled', 'Returned', 'Delivered'], true)) ob_json(['error' => "$id is " . strtolower($o['status'] ?? 'closed') . '.'], 409);
+      if (!empty($o['deleted']) || in_array($o['status'] ?? 'Pending', ['Cancelled', 'Returning', 'Returned', 'Delivered'], true)) ob_json(['error' => "$id is " . strtolower($o['status'] ?? 'closed') . '.'], 409);
       if (ob_rate_hit('coursend' . $id, 4, 600)) ob_json(['error' => 'Too many tries for this order. Wait 10 minutes.'], 429);
       $r = ob_cour_book($p, $o);
       ob_cour_log($id, $p, (bool)$r['ok'], $r['ok'] ? ('Sent · ' . ($r['trk'] ?: $r['cid'])) : (string)$r['error']);

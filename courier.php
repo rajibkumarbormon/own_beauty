@@ -14,7 +14,7 @@ const OB_COUR_DEFAULT = [
 ];
 const OB_COUR_SECRET = ['key', 'secret', 'clientSecret', 'pass'];
 const OB_COUR_NAMES = ['steadfast' => 'Steadfast', 'pathao' => 'Pathao', 'carrybee' => 'CarryBee'];
-const OB_COUNTED = ['Confirmed', 'Packaging', 'Shipped', 'Delivered'];   // statuses whose items are taken out of stock
+const OB_COUNTED = ['Confirmed', 'Packaging', 'Shipped', 'Delivered', 'Returning'];   // statuses whose items are taken out of stock
 
 function ob_cour_cfg(): array { return ob_cfg('cour_cfg', OB_COUR_DEFAULT); }
 /** The settings as the admin page sees them: secrets replaced by "is set" flags. */
@@ -161,7 +161,7 @@ function ob_cour_track(string $p, string $cid, ?array $c = null): array {
   $k = strtolower(str_replace([' ', '-'], '_', $s));
   $st = null;
   if (in_array($k, ['delivered', 'partial_delivered', 'partial_delivery', 'paid', 'exchange_completed'], true)) $st = 'Delivered';
-  elseif ($k === 'cancelled' || strpos($k, 'cancelled_return') === 0 || in_array($k, ['returned', 'returned_to_merchant', 'return'], true)) $st = 'Returned';
+  elseif ($k === 'cancelled' || strpos($k, 'cancelled_return') === 0 || in_array($k, ['returned', 'returned_to_merchant', 'return', 'paid_return'], true)) $st = 'Returning';   // on the way back: stock comes back when the admin presses Received
   return ['ok' => true, 'raw' => $s, 'st' => $st];
 }
 

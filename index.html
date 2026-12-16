@@ -3606,6 +3606,12 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 .courlog small{color:#8A6F7E;justify-self:end}
 .courlog em{grid-column:1/-1;font-style:normal;color:#166534;word-break:break-word}
 .courlog .bad em{color:#B42318}
+
+.ostat.st-Returning{background:#B45309;color:#fff}.ostm-i .dot.st-Returning{background:#B45309}.otab2.st-Returning svg{color:#B45309}.st-Returning{color:#B45309}
+.orecv{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:0;border-radius:10px;background:#16A34A;color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.orecv svg{width:15px;height:15px}.orecv:hover{background:#15803D}
+.ochk{justify-self:start;margin-top:2px;padding:0;border:0;background:none;color:#E5436A;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ochk:hover{text-decoration:underline}
 </style>
 
 </head>
@@ -3696,7 +3702,10 @@ const BASE_CATS=["Skincare","Sunscreen","Makeup","Hair care","Body care","Combo"
 function applyCats(){const H=normHome(S.home);CAT_CFG={};H.cats.forEach(x=>{CAT_CFG[x.id]=x});CATS.splice(0,CATS.length,...H.cats.map(x=>x.id));
   if(typeof ICONS==="object")CATS.forEach(c=>{if(!ICONS[c])ICONS[c]=IC.tag})}
 const CONCERNS=[["Acne","AC","#DDEFF0","#2E8A8F"],["Dark spots","DS","#FFE3C7","#B5600F"],["Dry skin","DR","#E3EDE6","#3F6E5C"],["Oily skin","OS","#FFE9B8","#A06A10"],["Hair fall","HF","#F3E2C9","#6B3D1E"],["Sensitive","SN","#F1ECF5","#6D4C9A"]];
-const STATUSES=["Pending","Confirmed","On Hold","Packaging","Shipped","Delivered","Cancelled","Returned"];
+const STATUSES=["Pending","Confirmed","On Hold","Packaging","Shipped","Delivered","Cancelled","Returning","Returned"];
+/* how a status is shown: Returning = the courier is bringing it back (stock not back yet); Returned = the product is back in hand */
+const STL={Shipped:"In courier",Returning:"Courier return",Returned:"Return received"},stL=s=>STL[s]||s;
+const OBAD=["Cancelled","Returning","Returned"];
 const stc=s=>String(s||"Pending").replace(/\s+/g,"");
 const ostepIdx=s=>({Pending:0,"On Hold":0,Confirmed:1,Packaging:1,Shipped:2,Delivered:3})[s]??0;
 const DISTRICTS={inside:["Dhaka City"],sub:["Gazipur","Narayanganj","Savar","Keraniganj","Tongi"],outside:["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dinajpur","Faridpur","Feni","Gaibandha","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"]};
@@ -5065,7 +5074,7 @@ function checkoutSum(tt){
 function orderCard(o,full){
   const idx=ostepIdx(o.status);
   return `<div class="panel stack"><div class="row between"><div><b>Order ${esc(o.id)}</b><div class="muted" style="font-size:13px">${dateStr(o.date)} · ${esc(o.items?.length||0)} item(s)</div></div><span class="pill st-${stc(o.status)}">${esc(o.status)}</span></div>
-   ${["Cancelled","Returned"].includes(o.status)?"":`<div class="steps">${["Pending","Confirmed","Shipped","Delivered"].map((s,i)=>`<div class="${i<=idx?"on":""}">${s==="Pending"?"Placed":s}</div>`).join("")}</div>`}
+   ${OBAD.includes(o.status)?"":`<div class="steps">${["Pending","Confirmed","Shipped","Delivered"].map((s,i)=>`<div class="${i<=idx?"on":""}">${s==="Pending"?"Placed":s}</div>`).join("")}</div>`}
    ${full?`${(o.items||[]).map(i=>`<div class="row between"><span>${esc(i.n)}${i.shade?` · ${esc(i.shade)}`:""} × ${esc(i.q)}${o.status==="Delivered"&&P(i.id)?` <button type="button" class="link" data-wrev="${esc(i.id)}">★ Review</button>`:""}</span><span class="num">${fmt(num(i.p)*num(i.q))}</span></div>`).join("")}
     <div class="row between"><span class="muted">Delivery to ${esc(o.district)}</span><span class="num">${fmt(o.ship)}</span></div>${num(o.disc)?`<div class="row between"><span class="muted">Discount ${esc(o.coupon||"")}</span><span class="num">−${fmt(o.disc)}</span></div>`:""}`:""}
    <div class="row between"><b>${t("total")} · ${esc(String(o.pay||"").toUpperCase())}</b><b class="num">${fmt(o.total)}</b></div></div>`;
@@ -5088,10 +5097,10 @@ V.track=()=>{const T=S.trk2||{};
   <div id="trackOut" class="stack" style="margin-top:16px">${T.err?`<div class="panel"><p class="aierr" style="margin:0">${esc(T.err)}</p></div>`:T.res?(T.res.length?T.res.map(trackCard).join(""):`<div class="panel"><p><b>We couldn't find an order for “${esc(T.q)}”.</b></p><p class="muted" style="margin:0">Check the number, or call ${esc(S.settings.hotline)} and we'll help.</p></div>`):""}</div>
   ${allMine().length?`<h3 style="margin:22px 0 10px">Your recent orders</h3><div class="stack">${allMine().slice(0,3).map(o=>`<button type="button" class="trkmine" data-trkq="${esc(o.id)}">${orderCard(o)}</button>`).join("")}</div>`:""}</div>`};
 function trackCard(o){const st=o.status||"Pending",idx=ostepIdx(st),H=o.history||[],at=s=>{const h=[...H].reverse().find(x=>x.s===s);return h?dateStr(h.at):s==="Pending"?dateStr(o.date):""};
-  const msg={Pending:"We got your order and will call you to confirm it soon.",Confirmed:"Your order is confirmed. We are packing it now.",Shipped:"Your parcel is on the way.",Delivered:"Delivered. Thank you for shopping with us!",Cancelled:"This order was cancelled.","On Hold":"We tried to reach you about this order. Please call us so we can send it.",Packaging:"Your order is being packed now.",Returned:"This parcel came back to us. Please call us if you still want it."}[st]||"";
+  const msg={Pending:"We got your order and will call you to confirm it soon.",Confirmed:"Your order is confirmed. We are packing it now.",Shipped:"Your parcel is on the way.",Delivered:"Delivered. Thank you for shopping with us!",Cancelled:"This order was cancelled.","On Hold":"We tried to reach you about this order. Please call us so we can send it.",Packaging:"Your order is being packed now.",Returning:"This parcel is coming back to us. Please call us if you still want it.",Returned:"This parcel came back to us. Please call us if you still want it."}[st]||"";
   return `<div class="panel stack trkcard"><div class="row between" style="align-items:flex-start;gap:10px"><div><small class="muted">Order</small><h3 style="margin:0">${esc(o.id)}</h3><small class="muted">${dateStr(o.date)}${o.name?` · ${esc(o.name)}`:""}${o.phone?` · ${esc(o.phone)}`:""}</small></div><span class="pill st-${stc(st)}">${esc(st)}</span></div>
    <p class="trkmsg st-${stc(st)}">${msg}</p>
-   ${["Cancelled","Returned"].includes(st)?"":`<div class="otime">${OSTEP.map((s,i)=>`<div class="${i<=idx?"on":""} ${i===idx?"cur":""}"><i>${i<idx?IC.check:i+1}</i><b>${s==="Pending"?"Placed":s}</b><small>${i<=idx?at(s):""}</small></div>`).join("")}</div>`}
+   ${OBAD.includes(st)?"":`<div class="otime">${OSTEP.map((s,i)=>`<div class="${i<=idx?"on":""} ${i===idx?"cur":""}"><i>${i<idx?IC.check:i+1}</i><b>${s==="Pending"?"Placed":s}</b><small>${i<=idx?at(s):""}</small></div>`).join("")}</div>`}
    ${o.courier||o.trk?`<p class="trkcour">${IC.truck}<span>Courier: <b>${esc(o.courier||"")}</b>${o.trk?` · Tracking no. <b>${esc(o.trk)}</b>`:""}</span></p>`:""}
    <div class="trkitems">${(o.items||[]).map(i=>`<div><span>${esc(i.n)}</span><b>× ${esc(i.q)}</b></div>`).join("")}</div>
    <div class="row between"><b>Total · ${esc(String(o.pay||"").toUpperCase())}${o.paid?" · paid":""}</b><b class="num">${fmt(o.total)}</b></div></div>`}
@@ -5536,7 +5545,7 @@ function smsCard(D,{id,sw,title,when,tpl,vars,extra}){const t=D.tpl[tpl]??"",def
    <div class="smscard-f"><span class="smsvars">${(vars||SMS_VARS.order).map(v=>`<button type="button" data-smsvar="${tpl}|${v}">{${v}}</button>`).join("")}</span><span id="m_${tpl}">${smsMeter(smsFill(t,SMS_SAMPLE))}</span></div>
    <p class="smsprev"><small>Preview</small><span id="p_${tpl}">${esc(smsFill(t,SMS_SAMPLE))}</span></p>${extra||""}
    ${def&&def!==t?`<button type="button" class="link smsreset" data-smsreset="${tpl}">Reset to the original text</button>`:""}</div>`}
-function smsAutoTab(D){const st=s=>({Pending:"When an order is set back to Pending",Confirmed:"When you confirm an order",Shipped:"When you hand the parcel to the courier",Delivered:"When the order is delivered",Cancelled:"When an order is cancelled"})[s];
+function smsAutoTab(D){const st=s=>({Pending:"When an order is set back to Pending",Confirmed:"When you confirm an order",Shipped:"When you hand the parcel to the courier",Delivered:"When the order is delivered",Cancelled:"When an order is cancelled",Returning:"When the courier sends a parcel back",Returned:"When a returned parcel reaches you"})[s]||"When the order moves to "+s;
   return `<div class="smsnote">${IC.chat}<span>Choose which SMS customers get and write the text. Words in {curly brackets} are filled in for each order. Changes start after you press <b>Save</b>. 1 SMS = 160 English or 70 Bangla letters.</span></div>
   <h3 class="smsh">Orders</h3><div class="smsgrid">
    ${smsCard(D,{sw:"orderCustomer",title:"Order received",when:"Right after the customer places an order",tpl:"order"})}
@@ -5727,7 +5736,7 @@ V["admin-reports"]=()=>{const R=S.rep,now=new Date();let from,to=new Date(now);t
   else{from=new Date((R.from||dkey(new Date(now.getFullYear(),now.getMonth(),1)))+"T00:00:00");to=new Date((R.to||dkey(now))+"T23:59:59");if(isNaN(from)||isNaN(to)||from>to){from=new Date(now);from.setHours(0,0,0,0)}}
   const len=to-from,pFrom=new Date(from.getTime()-len-1),pTo=new Date(from.getTime()-1);
   const inR=(o,a,b)=>{const d=new Date(o.date);return d>=a&&d<=b};
-  const all=liveOrders().filter(o=>inR(o,from,to)),ok=all.filter(o=>!["Cancelled","Returned"].includes(o.status)),prev=liveOrders().filter(o=>!["Cancelled","Returned"].includes(o.status)&&inR(o,pFrom,pTo));
+  const all=liveOrders().filter(o=>inR(o,from,to)),ok=all.filter(o=>!OBAD.includes(o.status)),prev=liveOrders().filter(o=>!OBAD.includes(o.status)&&inR(o,pFrom,pTo));
   const sum=(a,f)=>a.reduce((s,o)=>s+num(f(o)),0),qty=o=>(o.items||[]).reduce((s,i)=>s+num(i.q),0);
   const rev=sum(ok,o=>o.total),prevRev=sum(prev,o=>o.total),items=sum(ok,qty),aov=ok.length?rev/ok.length:0;
   const chg=(c,p)=>p?`<span class="chg ${c>=p?"up":"down"}">${c>=p?"▲":"▼"} ${Math.abs(Math.round((c-p)/p*100))}%</span>`:`<span class="chg">no earlier data</span>`;
@@ -5746,14 +5755,14 @@ V["admin-reports"]=()=>{const R=S.rep,now=new Date();let from,to=new Date(now);t
    <div class="kpis"><div class="kpi"><small>Revenue</small><b>${fmt(rev)}</b>${chg(rev,prevRev)}</div><div class="kpi"><small>Orders</small><b>${ok.length}</b>${chg(ok.length,prev.length)}</div>
     <div class="kpi"><small>Items sold</small><b>${items}</b></div><div class="kpi"><small>Average order</small><b>${fmt(aov)}</b></div></div>
    <div class="kpis"><div class="kpi"><small>Delivery charges</small><b>${fmt(sum(ok,o=>o.ship))}</b></div><div class="kpi"><small>Discounts given</small><b>${fmt(sum(ok,o=>o.disc))}</b></div>
-    <div class="kpi"><small>Delivered</small><b style="color:var(--ok)">${all.filter(o=>o.status==="Delivered").length}</b></div><div class="kpi"><small>Cancelled / returned</small><b style="color:var(--bad)">${all.filter(o=>["Cancelled","Returned"].includes(o.status)).length}</b></div></div>
+    <div class="kpi"><small>Delivered</small><b style="color:var(--ok)">${all.filter(o=>o.status==="Delivered").length}</b></div><div class="kpi"><small>Cancelled / returned</small><b style="color:var(--bad)">${all.filter(o=>OBAD.includes(o.status)).length}</b></div></div>
    <div class="panel"><h3>${byMonth?"Revenue by month":"Revenue by day"}</h3>${ok.length?`<div class="bars rbars">${bs.map(b=>`<div title="${esc(b.l)}: ${fmt(b.v)} · ${b.n} orders"><span class="num">${b.v&&bs.length<=14?fmt(b.v):""}</span><i style="height:${b.v/mx*100}%"></i><span>${esc(b.l)}</span></div>`).join("")}</div>`:`<p class="muted">No orders in this period.</p>`}</div>
    <div class="grid2" style="align-items:start"><div class="panel stack"><h3>Top products</h3>${topL.length?`<div class="tablewrap" style="border:0"><table><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>${topL.map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.q}</td><td class="n">${fmt(t.v)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No sales yet.</p>`}</div>
     <div class="stack"><div class="panel stack"><h3>Payment method</h3>${grp(ok,o=>String(o.pay||"").toUpperCase()).map(([k,v])=>`<div class="row between"><span>${esc(k)}</span><span class="num">${v.n} orders · ${fmt(v.v)}</span></div>`).join("")||`<p class="muted">—</p>`}</div>
      <div class="panel stack"><h3>Top delivery areas</h3>${grp(ok,o=>o.district).slice(0,6).map(([k,v])=>`<div class="row between"><span>${esc(k)}</span><span class="num">${v.n} orders · ${fmt(v.v)}</span></div>`).join("")||`<p class="muted">—</p>`}</div></div></div>`)};
 
 V["admin-dashboard"]=()=>{
-  const os=liveOrders().filter(o=>!["Cancelled","Returned"].includes(o.status));
+  const os=liveOrders().filter(o=>!OBAD.includes(o.status));
   const rev=os.reduce((a,o)=>a+num(o.total),0);
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d.toISOString().slice(0,10)});
   const byDay=days.map(d=>os.filter(o=>String(o.date).slice(0,10)===d).reduce((a,o)=>a+num(o.total),0));
@@ -5777,7 +5786,7 @@ const oKey=o=>o._doc+"|"+o.id;
 const oFind=k=>S.allOrders.find(o=>oKey(o)===k);
 const telOf=p=>String(p||"").replace(/[^\d+]/g,"");
 const wa88=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="88"+d;return d};
-const OCOUNT=s=>["Confirmed","Packaging","Shipped","Delivered"].includes(s);
+const OCOUNT=s=>["Confirmed","Packaging","Shipped","Delivered","Returning"].includes(s);
 const liveOrders=()=>S.allOrders.filter(o=>!o.deleted);
 const OPER=[20,50,100,200];
 function oF(){const F=S.of||(S.of={s:"All",q:"",d:"all",page:1,sel:{}});F.sel=F.sel||{};if(!F.per){let v=20;try{v=+localStorage.getItem("ob_oper")||20}catch(e){}F.per=OPER.includes(v)?v:20}return F}
@@ -5789,7 +5798,7 @@ function ordersFiltered(){const F=oF();const q=F.q.trim().toLowerCase(),now=Date
     &&(!F.staff||(F.staff==="none"?!o.staff:String(o.staff)===F.staff)))
     .sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
 const OI={user:IC_("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"),pin:IC_("M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"),phone:IC_("M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"),wa:IC_("M4 20l1.3-4A8 8 0 1 1 8 18.7zM9 9c0 3 3 6 6 6l1.2-1.3-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"),eye:IC_("M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"),edit:IC_("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),trash:IC_("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"),ban:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8"),globe:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"),list:IC_("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"),clock:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"),check:IC_("M5 12l5 5L20 7"),pause:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 9v6M14 9v6"),box:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"),truck:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),x:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6"),ret:IC_("M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"),info:IC_("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"),all:IC_("M4 6h16M4 12h16M4 18h16"),filter:IC_("M3 5h18l-7 8v6l-4-2v-4z"),bag:IC_("M6 7h12l-1 14H7zM9 7a3 3 0 0 1 6 0")};
-const OST_IC={All:"all",Pending:"clock",Confirmed:"check","On Hold":"pause",Packaging:"box",Shipped:"truck",Delivered:"check",Cancelled:"x",Returned:"ret",Incomplete:"info",Trash:"trash"};
+const OST_IC={All:"all",Pending:"clock",Confirmed:"check","On Hold":"pause",Packaging:"box",Shipped:"truck",Delivered:"check",Cancelled:"x",Returning:"truck",Returned:"ret",Incomplete:"info",Trash:"trash"};
 V["admin-orders"]=()=>{
   if(S.oe&&S.oe._new)return adminShell("orders",orderEdit(null));
   if(S.ov){const o=oFind(S.ov);if(o)return adminShell("orders",(S.oe?orderEdit(o):orderDetail(o))+orderModal(o)+oPop());S.ov=null;S.oe=null}
@@ -5800,17 +5809,18 @@ V["admin-orders"]=()=>{
   const sel=list.filter(o=>F.sel[oKey(o)]),allOn=pg.length&&pg.every(o=>F.sel[oKey(o)]);
   const ps=phoneStats(),R=(S.cour&&S.cour.ready)||{},staff=S.staff||[];
   if(!inInc&&!inTrash)oAutoFraud(pg);
-  const tab=(s,n)=>`<button type="button" class="otab2 st-${stc(s)} ${F.s===s?"on":""}" data-otab="${s}">${OI[OST_IC[s]]||""}<span>${s==="All"?"All orders":s==="Shipped"?"In courier":s}</span><b class="num">${n}</b></button>`;
+  const tab=(s,n)=>`<button type="button" class="otab2 st-${stc(s)} ${F.s===s?"on":""}" data-otab="${s}">${OI[OST_IC[s]]||""}<span>${s==="All"?"All orders":stL(s)}</span><b class="num">${n}</b></button>`;
   const cb=(p,l)=>`<button class="obtn cb-${p}" type="button" data-obulksend="${p}">${l}</button>`;
   const bar=`<div class="otop"><div class="otop-t">${OI.bag}<h2>${inInc?"Incomplete orders":inTrash?"Trash":"All orders"}</h2><b class="num">${inInc?(S.inc||[]).length:inTrash?trash.length:all.length}</b>${sel.length?`<span class="osel-n">${sel.length} selected <button class="link" type="button" data-act="oSelNone">Clear</button></span>`:""}</div>
     <div class="otop-b">${inTrash?`<button class="obtn ok" type="button" data-act="oBulkRestore">Restore</button><button class="obtn bad" type="button" data-act="oBulkPurge">Delete for ever</button>`:inInc?"":`
      <button class="obtn ok" type="button" data-opop="assign">Assign</button><button class="obtn vio" type="button" data-opop="status">Status</button><button class="obtn bad" type="button" data-act="oBulkTrash">Delete</button>
      <button class="obtn blu" type="button" data-act="oBulkPrint">Invoice</button><button class="obtn blu" type="button" data-act="oBulkSlip">Slip</button>
-     ${cb("steadfast","Steadfast")}${cb("pathao","Pathao")}${cb("carrybee","CarryBee")}<button class="obtn ghost" type="button" data-act="oBulkCsv">Export</button>`}
+     ${cb("steadfast","Steadfast")}${cb("pathao","Pathao")}${cb("carrybee","CarryBee")}${Object.values(R).some(Boolean)?`<button class="obtn ghost" type="button" data-act="oCourSync" ${S.osync?"disabled":""} title="Ask the couriers about every parcel now">${S.osync?"Checking…":"↻ Courier update"}</button>`:""}<button class="obtn ghost" type="button" data-act="oBulkCsv">Export</button>`}
      <button class="obtn go" type="button" data-act="oNew">+ Create order</button></div></div>`;
+  const retNote=F.s==="Returning"?`<p class="otrashnote">${OI.ret}<span><b>Courier returns.</b> The courier cancelled these parcels and is bringing them back. They are not in stock yet. When a parcel reaches you, press <b>Received</b> (or tick several and use <b>Status → Return received</b>): then the products go back into stock.</span></p>`:"";
   const tabs=`<div class="otabs2">${tab("All",all.length)}${STATUSES.map(s=>tab(s,cnt(s))).join("")}${tab("Incomplete",(S.inc||[]).length)}${trash.length||inTrash?tab("Trash",trash.length):""}</div>`;
   const filt=`<form id="oFilter" class="ofilt"><select class="in" id="ofPer" aria-label="Orders per page">${OPER.map(n=>`<option value="${n}" ${per===n?"selected":""}>Show ${n} orders</option>`).join("")}</select>
-    <select class="in" id="ofSt" aria-label="Status"><option value="All">All (${all.length})</option>${STATUSES.map(s=>`<option value="${s}" ${F.s===s?"selected":""}>${s} (${cnt(s)})</option>`).join("")}</select>
+    <select class="in" id="ofSt" aria-label="Status"><option value="All">All (${all.length})</option>${STATUSES.map(s=>`<option value="${s}" ${F.s===s?"selected":""}>${stL(s)} (${cnt(s)})</option>`).join("")}</select>
     ${staff.length>1?`<select class="in" id="ofStaff" aria-label="Staff"><option value="">All staff</option><option value="none" ${F.staff==="none"?"selected":""}>Unassigned</option>${staff.map(u=>`<option value="${u.id}" ${F.staff===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}</select>`:""}
     <label class="ofdt"><span>Start date</span><input class="in" type="date" id="ofFrom" value="${esc(F.from||"")}"></label><label class="ofdt"><span>End date</span><input class="in" type="date" id="ofTo" value="${esc(F.to||"")}"></label>
     <input class="in ofq" id="oQ" placeholder="Search order no, phone, name, tracking, IP…" value="${esc(F.q)}">
@@ -5825,13 +5835,13 @@ V["admin-orders"]=()=>{
     <td class="oc-prod" data-l="Product"><span class="opimg">${p0?imgOf(p0):OI.box}${it.length>1?`<em>+${it.length-1}</em>`:""}</span><button type="button" class="osee" data-oitems="${esc(k)}">See more</button></td>
     <td class="oc-tot" data-l="Total bill"><b>${fmt(o.total)}</b><span class="optag ${paidTag==="Paid"?"paid":""}">${esc(paidTag)}</span></td>
     <td class="oc-cour" data-l="Courier">${courCell(o)}</td>
-    <td data-l="Status">${inTrash?`<span class="ostat st-${stc(stt)}">${esc(stt)}</span>`:`<button type="button" class="ostat ostbtn st-${stc(stt)}" data-ostmenu="${esc(o.id)}|${esc(o._doc)}" aria-haspopup="menu" aria-label="Status of ${esc(o.id)}: ${esc(stt)}">${OI[OST_IC[stt]]||""}<span>${esc(stt)}</span><svg class="ochev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</td>
+    <td data-l="Status">${inTrash?`<span class="ostat st-${stc(stt)}">${esc(stt)}</span>`:`<button type="button" class="ostat ostbtn st-${stc(stt)}" data-ostmenu="${esc(o.id)}|${esc(o._doc)}" aria-haspopup="menu" aria-label="Status of ${esc(o.id)}: ${esc(stt)}">${OI[OST_IC[stt]]||""}<span>${esc(stL(stt))}</span><svg class="ochev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</td>
     <td data-l="Fraud check">${fraudCell(ph,st)}</td>
     <td class="oc-info" data-l="Order info"><button type="button" class="oidl" data-oview="${esc(k)}">#${esc(o.id)}</button>
       <span class="oip">${OI.globe}${o.ip?`<span title="${esc(o.ua||"")}">${esc(o.ip)}</span>`:o.source==="admin"?"<i>By phone (admin)</i>":"<i>IP not saved</i>"}</span>
       <span class="odt">${dtStr(o.date)}</span>${st.n>1?`<span class="orep" title="${st.n} orders from this number">Repeat customer · ${st.n}</span>`:`<span class="onew">New customer</span>`}</td>
-    <td class="oc-act">${inTrash?`<button type="button" class="oab ok" data-orestore="${esc(k)}" title="Restore">${OI.ret}</button>`:`<button type="button" class="oab" data-oview="${esc(k)}" title="View">${OI.eye}</button><button type="button" class="oab blu" data-oeditk="${esc(k)}" title="Edit">${OI.edit}</button><button type="button" class="oab bad" data-otrash="${esc(k)}" title="Delete">${OI.trash}</button>${["Cancelled","Delivered","Returned"].includes(stt)?"":`<button type="button" class="oab warn" data-ocancel="${esc(k)}" title="Cancel order">${OI.ban}</button>`}`}</td></tr>`};
-  return adminShell("orders",`<div class="opage">${bar}${tabs}${filt}
+    <td class="oc-act">${inTrash?`<button type="button" class="oab ok" data-orestore="${esc(k)}" title="Restore">${OI.ret}</button>`:`<button type="button" class="oab" data-oview="${esc(k)}" title="View">${OI.eye}</button><button type="button" class="oab blu" data-oeditk="${esc(k)}" title="Edit">${OI.edit}</button><button type="button" class="oab bad" data-otrash="${esc(k)}" title="Delete">${OI.trash}</button>${stt==="Returning"?`<button type="button" class="orecv" data-orecv="${esc(k)}" title="The returned product is back with you: add it to stock">${OI.ret}<span>Received</span></button>`:""}${[...OBAD,"Delivered"].includes(stt)?"":`<button type="button" class="oab warn" data-ocancel="${esc(k)}" title="Cancel order">${OI.ban}</button>`}`}</td></tr>`};
+  return adminShell("orders",`<div class="opage">${bar}${tabs}${retNote}${filt}
    ${inTrash?`<p class="otrashnote">${IC.ret||""}<span>Orders in the trash are hidden from the shop, reports and tracking. Restore them, or delete them for ever.</span></p>`:""}
    <div class="otbl"><table><thead><tr><th class="ock"><input type="checkbox" data-osel="__page" ${allOn?"checked":""} aria-label="Select all on this page"></th><th>Customer info</th><th>Staff</th><th>Product</th><th>Total bill</th><th>Courier</th><th>Status</th><th>Fraud check</th><th>Order info</th><th>Action</th></tr></thead><tbody>
    ${pg.length?pg.map(row).join(""):`<tr><td colspan="10" class="oempty">${inTrash?"The trash is empty.":`No orders${F.s!=="All"?` with status ${F.s}`:""}${F.q?" for this search":""}.`}</td></tr>`}</tbody></table></div>
@@ -5850,9 +5860,9 @@ function oPop(){const X=S.opop;if(!X)return "";const close=`<button type="button
     <button type="button" class="link" data-act="oCourSet" style="justify-self:start">Courier &amp; fraud API settings →</button></div></div>`}
   if(!sel.length)return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Select orders first</h3><p class="muted" style="margin:0">Tick the boxes on the left of the orders, then press ${X.kind==="assign"?"Assign":"Status"} again.</p></div></div>`;
   if(X.kind==="assign")return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Assign ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${(S.staff||[]).map(u=>`<button type="button" class="obtn ok" data-obassign="${u.id}">${esc(u.name)}</button>`).join("")}<button type="button" class="obtn ghost" data-obassign="">Nobody</button></div></div></div>`;
-  return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Set ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${STATUSES.map(s=>`<button type="button" class="obtn ost st-${stc(s)}" data-obstatus="${s}">${OI[OST_IC[s]]}${s}</button>`).join("")}</div><small class="muted">Customers get the status SMS if it is turned on (Admin → SMS).</small></div></div>`}
+  return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Set ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${STATUSES.map(s=>`<button type="button" class="obtn ost st-${stc(s)}" data-obstatus="${s}">${OI[OST_IC[s]]}${stL(s)}</button>`).join("")}</div><small class="muted">Customers get the status SMS if it is turned on (Admin → SMS).</small></div></div>`}
 const dtStr=d=>{const x=new Date(d);if(isNaN(x))return "";const p=n=>String(n).padStart(2,"0");let h=x.getHours();const ap=h<12?"am":"pm";h=h%12||12;return `${p(x.getDate())}-${p(x.getMonth()+1)}-${x.getFullYear()} • ${p(h)}:${p(x.getMinutes())} ${ap}`};
-function phoneStats(){if(S._psAt===S.allOrders)return S._ps;const m={};for(const o of S.allOrders){if(o.deleted)continue;const k=normPh(o.phone);if(!k)continue;const x=m[k]||(m[k]={n:0,del:0,bad:0});x.n++;if(o.status==="Delivered")x.del++;else if(["Returned","Cancelled"].includes(o.status))x.bad++}S._psAt=S.allOrders;S._ps=m;return m}
+function phoneStats(){if(S._psAt===S.allOrders)return S._ps;const m={};for(const o of S.allOrders){if(o.deleted)continue;const k=normPh(o.phone);if(!k)continue;const x=m[k]||(m[k]={n:0,del:0,bad:0});x.n++;if(o.status==="Delivered")x.del++;else if(OBAD.includes(o.status))x.bad++}S._psAt=S.allOrders;S._ps=m;return m}
 /* courier settings, staff names and incomplete orders: loaded once when the Orders page opens */
 function oLoadExtras(force){if(S.mode!=="live"||(S.oxLoad&&!force))return;S.oxLoad=1;
   Promise.allSettled([obApi("courcfg",{}),obApi("staffnames",{}),obApi("inclist",{})]).then(([c,u,i])=>{if(c.value)S.cour=c.value;if(u.value)S.staff=u.value.staff||[];if(i.value)S.inc=i.value.list||[];if(["admin-orders","admin-courier"].includes(route().name))refresh()})}
@@ -5873,9 +5883,9 @@ async function oFraud(k,fresh,quiet){S.fraud=S.fraud||{};S.fraud[k]={loading:1};
   try{const r=await obApi("fraud",{phone:k,fresh:fresh?1:0});S.fraud[k]=r.ok?r:{error:r.error||"Couldn't check"}}catch(e){S.fraud[k]={error:e.message||"Couldn't check"}}
   clearTimeout(oFraud.t);oFraud.t=setTimeout(()=>{if(route().name==="admin-orders")refresh()},150)}
 function courCell(o){const k=oKey(o);
-  if(o.cid)return `<div class="ocour"><b class="cbadge cb-${esc(o.cour||"")}">${esc(o.courier||o.cour)}</b><span class="ctrk">#${esc(o.trk||o.cid)}</span>${o.cstatus?`<span class="cst">${esc(String(o.cstatus).replace(/_/g," "))}</span>`:""}</div>`;
+  if(o.cid)return `<div class="ocour"><b class="cbadge cb-${esc(o.cour||"")}">${esc(o.courier||o.cour)}</b><span class="ctrk">#${esc(o.trk||o.cid)}</span>${o.cstatus?`<span class="cst">${esc(String(o.cstatus).replace(/_/g," "))}</span>`:""}${[...OBAD,"Delivered"].includes(o.status)?"":`<button type="button" class="ochk" data-otrack="${esc(k)}" title="Ask the courier now">↻ Check now</button>`}</div>`;
   if(o.courier||o.trk)return `<div class="ocour"><b class="cbadge">${esc(o.courier||"Courier")}</b>${o.trk?`<span class="ctrk">#${esc(o.trk)}</span>`:""}<span class="cst">Entered by hand</span></div>`;
-  if(o.deleted||["Cancelled","Returned","Delivered"].includes(o.status))return `<small class="muted">—</small>`;
+  if(o.deleted||[...OBAD,"Delivered"].includes(o.status))return `<small class="muted">—</small>`;
   if(S.osending===k)return `<small class="muted">Sending…</small>`;
   return `<button type="button" class="oassign" data-ocour="${esc(k)}">Assign courier</button>`}
 /* the server moved the order (courier booking or status): keep the products' stock here in step */
@@ -5889,7 +5899,7 @@ function ostClose(){document.querySelector(".ostmenu")?.remove();document.queryS
 function ostMenu(btn){const was=btn.classList.contains("open");ostClose();if(was)return;
   const [id,doc]=btn.dataset.ostmenu.split("|"),o=(S.allOrders||[]).find(x=>x.id===id&&x._doc===doc),cur=o?.status||"Pending";
   const m=document.createElement("div");m.className="ostmenu";m.setAttribute("role","menu");
-  m.innerHTML=`<div class="ostm-h">Change status of ${esc(id)}</div>`+STATUSES.map(s=>`<button type="button" role="menuitem" class="ostm-i ${s===cur?"on":""}" data-ostpick="${esc(id)}|${esc(doc)}|${s}"><i class="dot st-${stc(s)}"></i>${OI[OST_IC[s]]||""}<span>${s}</span>${s===cur?`<b>✓</b>`:""}</button>`).join("");
+  m.innerHTML=`<div class="ostm-h">Change status of ${esc(id)}</div>`+STATUSES.map(s=>`<button type="button" role="menuitem" class="ostm-i ${s===cur?"on":""}" data-ostpick="${esc(id)}|${esc(doc)}|${s}"><i class="dot st-${stc(s)}"></i>${OI[OST_IC[s]]||""}<span>${stL(s)}</span>${s===cur?`<b>✓</b>`:""}</button>`).join("");
   document.body.appendChild(m);btn.classList.add("open");ostPlace(m,btn,true);
   m.querySelector(".on")?.focus({preventScroll:true})}
 function ostPlace(m,btn,first){if(!btn.isConnected)return ostClose();const r=btn.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return ostClose();
@@ -5970,7 +5980,7 @@ function orderSide(o){const k=oKey(o),ph=normPh(o.phone),R=(S.cour&&S.cour.ready
   if(ph&&fraudOn()&&!(S.fraud||{})[ph])oFraud(ph,false,true);
   return `<div class="panel stack"><h3>Courier</h3>${o.cid?`<p style="margin:0"><b>${esc(o.courier)}</b> · consignment <b class="mono">${esc(o.cid)}</b>${o.trk&&o.trk!==o.cid?`<br>Tracking code <b class="mono">${esc(o.trk)}</b>`:""}${o.cfee?`<br><small class="muted">Delivery charge ৳${esc(o.cfee)}</small>`:""}</p>
       <p style="margin:0">Courier status: <b>${esc(String(o.cstatus||"—").replace(/_/g," "))}</b>${o.csync?` <small class="muted">· checked ${dtStr(o.csync*1000)}</small>`:""}</p><button type="button" class="btn ghost sm" data-otrack="${esc(k)}" style="justify-self:start">Check status now</button>`
-    :["Cancelled","Returned","Delivered"].includes(o.status)?`<p class="muted" style="margin:0">Not sent to a courier.</p>`
+    :[...OBAD,"Delivered"].includes(o.status)?`<p class="muted" style="margin:0">Not sent to a courier.</p>`
     :ready.length?`<p class="muted" style="margin:0">One click books the parcel${o.paid||(o.pay!=="cod"&&o.trx)?" as paid (nothing to collect)":` and the courier collects <b>${fmt(o.total)}</b>`}. The order moves to <b>Shipped</b> and the tracking number is saved.</p><div class="ocsend">${ready.map(p=>`<button type="button" class="cbtn cb-${p}" data-osend="${esc(k)}|${p}" ${S.osending===k?"disabled":""}>Send to ${esc(S.cour.names[p])}</button>`).join("")}</div>`
     :`<p class="muted" style="margin:0">Add your Steadfast, Pathao or CarryBee keys to book parcels with one click.</p><button type="button" class="btn ghost sm" data-act="oCourSet" style="justify-self:start">Courier settings</button>`}</div>
    <div class="panel stack"><div class="row between"><h3 style="margin:0">Fraud check</h3>${ph&&fraudOn()?`<button type="button" class="link" data-ofraudf="${ph}">Check again</button>`:""}</div>${fraudCell(ph,phoneStats()[ph]||{n:0})}
@@ -5979,7 +5989,7 @@ function orderSide(o){const k=oKey(o),ph=normPh(o.phone),R=(S.cour&&S.cour.ready
 function orderEdit(o){const E=S.oe;const tt=oeTotals(E),isNew=!!E._new;
   const q=String(E.q||"").trim().toLowerCase(),hits=q.length>1?shopProducts().filter(p=>(p.n+" "+p.b).toLowerCase().includes(q)).slice(0,6):[];
   return `<div class="row between ohead"><div><button type="button" class="link" data-act="oEditCancel">← ${isNew?"All orders":"Back to order"}</button><h2>${isNew?"New order":`Edit order ${esc(o.id)}`}</h2><p class="muted" style="margin:0">${isNew?"For orders you take by phone, WhatsApp or in person. It gets the next order number.":`Change items, quantities, delivery or customer details. Totals update by themselves.${OCOUNT(o.status)?" Stock is adjusted for the changes.":""}`}</p></div></div>
-   ${!isNew&&["Delivered","Cancelled","Returned"].includes(o.status)?`<div class="panel otrashnote">This order is ${o.status.toLowerCase()}. Edit it only to correct a mistake.</div>`:""}
+   ${!isNew&&["Delivered",...OBAD].includes(o.status)?`<div class="panel otrashnote">This order is ${o.status.toLowerCase()}. Edit it only to correct a mistake.</div>`:""}
    <div class="ogrid"><div class="stack"><div class="panel stack"><h3>Items</h3>
      <div class="oitems">${E.items.map((i,k)=>{const p=P(i.id);return `<div class="oit edit"><span class="oit-img">${p?imgOf(p):""}</span><div><b>${esc(i.n)}</b>${p?`<small class="muted">${num(p.stock)} in stock</small>`:""}</div>
        <label class="oprice">৳<input class="in" type="number" min="0" data-oeprice="${k}" value="${num(i.p)}" aria-label="Price"></label>
@@ -6225,6 +6235,7 @@ document.addEventListener("click",async e=>{
   else if(d.oitems){S.opop={kind:"items",k:d.oitems};refresh()}
   else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast("Connect a courier first");go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};S.opopMsg=null;refresh()}
   else if(d.ostmenu)ostMenu(el);
+  else if(d.orecv){const o=oFind(d.orecv);if(o&&confirm(`Has the returned parcel ${o.id} reached you?\nIts products go back into stock.`)){await setOrderStatus(o._doc,o.id,"Returned");toast(`${o.id}: return received, stock updated`)}}
   else if(d.ostpick){const [id,doc,st]=d.ostpick.split("|");ostClose();const o=(S.allOrders||[]).find(x=>x.id===id&&x._doc===doc);if(!o||o.status!==st)setOrderStatus(doc,id,st)}
   else if(d.osend1){const i=d.osend1.lastIndexOf("|"),k=d.osend1.slice(0,i),p=d.osend1.slice(i+1);if(S.osending)return;await oSend(k,p,false,true)}
   else if(d.obassign!==undefined){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),u=(S.staff||[]).find(x=>String(x.id)===d.obassign);S.opop=null;let n=0;
@@ -6237,7 +6248,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="oCourSync"){S.osync=1;refresh();try{const r=await obApi("coursync",{});toast(`Checked ${r.checked} parcel(s)${r.moved.length?": "+r.moved.join(", "):". Nothing changed."}`);if(r.moved.length)setTimeout(()=>location.reload(),1200)}catch(e){toast(e.message||"Couldn't check")}S.osync=0;oLoadExtras(1);refresh()}
   else if(d.osend){const i=d.osend.lastIndexOf("|"),k=d.osend.slice(0,i),p=d.osend.slice(i+1),o=oFind(k);if(o&&confirm(`Send ${o.id} to ${S.cour.names[p]}?\n${o.name} · ${o.phone}\n${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Collect "+fmt(o.total)}`))await oSend(k,p)}
   else if(d.obulksend){const p=d.obulksend;if(!((S.cour&&S.cour.ready)||{})[p]){toast(`Connect ${({steadfast:"Steadfast",pathao:"Pathao",carrybee:"CarryBee"})[p]} first (Courier & fraud API)`);go("admin-courier");return}
-    if(!ordersFiltered().some(o=>S.of.sel[oKey(o)])){S.opop={kind:"assign-none"};toast("Select orders first");S.opop=null;return}const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&!["Cancelled","Returned","Delivered"].includes(o.status));
+    if(!ordersFiltered().some(o=>S.of.sel[oKey(o)])){S.opop={kind:"assign-none"};toast("Select orders first");S.opop=null;return}const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&![...OBAD,"Delivered"].includes(o.status));
     if(!L.length){toast("None of the selected orders can be sent (already sent, cancelled or delivered)");return}
     if(!confirm(`Send ${L.length} order(s) to ${S.cour.names[p]}?`))return;let n=0;for(const o of L){toast(`Sending ${o.id}…`);if(await oSend(oKey(o),p,true))n++}S.of.sel={};toast(`${n} of ${L.length} sent to ${S.cour.names[p]}`);refresh()}
   else if(d.otrack){const o=oFind(d.otrack);if(o)oTrackOne(o)}

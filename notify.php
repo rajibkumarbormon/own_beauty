@@ -6,7 +6,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 const OB_SMS_DEFAULT = [
   'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
   'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false, 'review' => false,
-  'status' => ['Pending' => false, 'Confirmed' => true, 'On Hold' => false, 'Packaging' => false, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true, 'Returned' => false],
+  'status' => ['Pending' => false, 'Confirmed' => true, 'On Hold' => false, 'Packaging' => false, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true, 'Returning' => false, 'Returned' => false],
   'tpl' => [
     'otp' => 'Your Own Beauty BD code is {code}. It expires in 5 minutes. Do not share it with anyone.',
     'order' => 'Dear {name}, your Own Beauty BD order {order} (Tk {total}) is received. We will call you soon. Thank you!',
@@ -18,6 +18,7 @@ const OB_SMS_DEFAULT = [
     'st_Cancelled' => 'Your Own Beauty BD order {order} has been cancelled. If this is a mistake, please call {hotline}.',
     'st_On Hold' => 'Own Beauty BD: we could not reach you about order {order}. Please call {hotline} so we can send it.',
     'st_Packaging' => 'Own Beauty BD: your order {order} is being packed now. It will be handed to the courier soon.',
+    'st_Returning' => 'Own Beauty BD: your order {order} was not delivered and is coming back to us. If you still want it, please call {hotline}.',
     'st_Returned' => 'Own Beauty BD: your order {order} came back to us. If you still want it, please call {hotline}.',
     'paid' => 'We received Tk {total} for your Own Beauty BD order {order}. Thank you, {name}!',
     'review' => 'Hi {name}, we hope you love your Own Beauty BD order {order}! Please rate it here: {reviewlink} Thank you!',
