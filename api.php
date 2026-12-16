@@ -155,7 +155,7 @@ try {
         else { [$code, $j, $raw] = ob_jhttp('GET', ob_carrybee_base($c) . '/api/v2/stores', ob_cour_headers($c, $p)); $st = $j['data']['stores'] ?? null;
           $test = is_array($st) ? ['ok' => true, 'info' => 'Connected. Stores: ' . implode(', ', array_map(fn($x) => ($x['id'] ?? '?') . ' = ' . ($x['name'] ?? ''), array_slice($st, 0, 6)))] : ['ok' => false, 'error' => ob_cour_err($code, $j, $raw)]; }
       }
-      ob_json(['cfg' => ob_cour_public($c), 'ready' => $ready, 'names' => OB_COUR_NAMES, 'sync' => json_decode((string)(ob_meta_get('cour_sync') ?? ''), true) ?: null, 'test' => $test]);
+      ob_json(['cfg' => ob_cour_public($c), 'ready' => $ready, 'names' => OB_COUR_NAMES, 'sync' => json_decode((string)(ob_meta_get('cour_sync') ?? ''), true) ?: null, 'test' => $test, 'log' => json_decode((string)(ob_meta_get('cour_log') ?? ''), true) ?: []]);
     }
     if ($a === 'coursend') {   // book one order with a courier
       $p = $str('courier', 20); $id = $str('id', 40); $doc = $str('doc', 80);
@@ -165,6 +165,7 @@ try {
       if (!empty($o['deleted']) || in_array($o['status'] ?? 'Pending', ['Cancelled', 'Returned', 'Delivered'], true)) ob_json(['error' => "$id is " . strtolower($o['status'] ?? 'closed') . '.'], 409);
       if (ob_rate_hit('coursend' . $id, 4, 600)) ob_json(['error' => 'Too many tries for this order. Wait 10 minutes.'], 429);
       $r = ob_cour_book($p, $o);
+      ob_cour_log($id, $p, (bool)$r['ok'], $r['ok'] ? ('Sent · ' . ($r['trk'] ?: $r['cid'])) : (string)$r['error']);
       if (!$r['ok']) ob_json(['error' => $r['error']], 422);
       $name = $me ? (trim((string)($me['name'] ?? '')) ?: 'admin') : 'admin';
       $hit = ob_order_patch($doc, $id, function (&$x) use ($p, $r) { $x['cour'] = $p; $x['courier'] = OB_COUR_NAMES[$p]; $x['cid'] = $r['cid']; $x['trk'] = $r['trk'] ?: $r['cid'];

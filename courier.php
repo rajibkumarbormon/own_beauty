@@ -69,7 +69,9 @@ function ob_cour_err(int $code, $j, string $raw): string {
       $m .= ($m ? ' — ' : '') . implode('; ', array_slice($parts, 0, 3));
     }
   }
-  return "HTTP $code" . ($m !== '' && $m !== '1' ? ': ' . mb_substr($m, 0, 220) : '');
+  if ($m === '' || $m === '1') { $t = trim(preg_replace('/\s+/', ' ', strip_tags($raw))); if ($t !== '') $m = mb_substr($t, 0, 160); }
+  if ($code === 404) $m = 'the courier address was not found' . ($m !== '' ? " ($m)" : '');
+  return "HTTP $code" . ($m !== '' ? ': ' . mb_substr($m, 0, 260) : ' (no message from the courier)');
 }
 
 function ob_pathao_base(array $c): string { return !empty($c['pathao']['sandbox']) ? 'https://courier-api-sandbox.pathao.com' : 'https://api-hermes.pathao.com'; }
@@ -250,4 +252,11 @@ function ob_inc_drop(string $phone): void {
   $ph = ob_cour_phone($phone); if ($ph === '') return;
   $L = ob_inc_list(); $n = count($L); $L = array_filter($L, fn($x) => ($x['phone'] ?? '') !== $ph);
   if (count($L) !== $n) ob_inc_save($L);
+}
+
+/** The last courier sends (shown in Admin → Courier & fraud API), so a failed send can be checked later. */
+function ob_cour_log(string $id, string $p, bool $ok, string $msg): void {
+  $L = json_decode((string)(ob_meta_get('cour_log') ?? ''), true) ?: [];
+  array_unshift($L, ['t' => time(), 'id' => $id, 'p' => $p, 'ok' => $ok, 'm' => mb_substr($msg, 0, 300)]);
+  ob_meta_set('cour_log', json_encode(array_slice($L, 0, 20), JSON_UNESCAPED_UNICODE));
 }

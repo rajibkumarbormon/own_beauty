@@ -3575,6 +3575,37 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 .adm-sub[hidden]{display:none}
 @keyframes admSub{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.adm-sub{animation:none}.adm-grp .chev{transition:none}}
+
+/* status drop-down */
+.ostbtn{border:0;cursor:pointer;gap:6px;font:inherit;font-size:13.5px;font-weight:700}
+.ostbtn svg:not(.ochev){width:15px;height:15px}
+.ostbtn .ochev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:2px;transition:transform .18s}
+.ostbtn.open .ochev{transform:rotate(180deg)}
+.ostbtn:focus-visible{outline:3px solid #F9A8C0;outline-offset:2px}
+.ostmenu{position:fixed;z-index:400;width:220px;padding:6px;background:#fff;border:1px solid #F1DCE4;border-radius:16px;box-shadow:0 22px 44px -18px #2B182466,0 4px 12px -6px #2B182433;animation:ostIn .14s ease}
+.ostmenu.up{animation-name:ostUp}
+@keyframes ostIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes ostUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ostm-h{padding:6px 10px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8A6F7E;font-weight:700}
+.ostm-i{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;color:#2B1824;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.ostm-i:hover,.ostm-i:focus-visible{background:#FFF0F4;outline:none}
+.ostm-i.on{background:#FDE7EE;color:#A8235A}
+.ostm-i svg{width:16px;height:16px;color:#8A6F7E;flex:none}
+.ostm-i b{margin-left:auto;color:#E5436A}
+.ostm-i .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#9333EA}
+.ostm-i .dot.st-Confirmed{background:#0D9488}.ostm-i .dot.st-OnHold{background:#D97706}.ostm-i .dot.st-Packaging{background:#0284C7}.ostm-i .dot.st-Shipped{background:#2563EB}.ostm-i .dot.st-Delivered{background:#16A34A}.ostm-i .dot.st-Cancelled{background:#DC2626}.ostm-i .dot.st-Returned{background:#EA580C}
+@media (prefers-reduced-motion:reduce){.ostmenu{animation:none}}
+/* courier pop-up: the courier's answer */
+.operr{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:#FEF3F2;color:#B42318;font-size:13.5px;line-height:1.45}
+.operr span{word-break:break-word}
+.opbtns .obtn[disabled]{opacity:.6;cursor:wait}
+
+.courlog{display:grid;gap:6px}
+.courlog>div{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:center;padding:9px 12px;border-radius:12px;background:#F0FDF4;font-size:13.5px}
+.courlog>div.bad{background:#FEF3F2}
+.courlog small{color:#8A6F7E;justify-self:end}
+.courlog em{grid-column:1/-1;font-style:normal;color:#166534;word-break:break-word}
+.courlog .bad em{color:#B42318}
 </style>
 
 </head>
@@ -5794,7 +5825,7 @@ V["admin-orders"]=()=>{
     <td class="oc-prod" data-l="Product"><span class="opimg">${p0?imgOf(p0):OI.box}${it.length>1?`<em>+${it.length-1}</em>`:""}</span><button type="button" class="osee" data-oitems="${esc(k)}">See more</button></td>
     <td class="oc-tot" data-l="Total bill"><b>${fmt(o.total)}</b><span class="optag ${paidTag==="Paid"?"paid":""}">${esc(paidTag)}</span></td>
     <td class="oc-cour" data-l="Courier">${courCell(o)}</td>
-    <td data-l="Status">${inTrash?`<span class="ostat st-${stc(stt)}">${esc(stt)}</span>`:`<label class="ostat st-${stc(stt)}"><select data-ostatus="${esc(o.id)}" data-odoc="${esc(o._doc)}" aria-label="Status of ${esc(o.id)}">${STATUSES.map(s=>`<option ${stt===s?"selected":""}>${s==="Shipped"?"Shipped":s}</option>`).join("")}</select></label>`}</td>
+    <td data-l="Status">${inTrash?`<span class="ostat st-${stc(stt)}">${esc(stt)}</span>`:`<button type="button" class="ostat ostbtn st-${stc(stt)}" data-ostmenu="${esc(o.id)}|${esc(o._doc)}" aria-haspopup="menu" aria-label="Status of ${esc(o.id)}: ${esc(stt)}">${OI[OST_IC[stt]]||""}<span>${esc(stt)}</span><svg class="ochev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</td>
     <td data-l="Fraud check">${fraudCell(ph,st)}</td>
     <td class="oc-info" data-l="Order info"><button type="button" class="oidl" data-oview="${esc(k)}">#${esc(o.id)}</button>
       <span class="oip">${OI.globe}${o.ip?`<span title="${esc(o.ua||"")}">${esc(o.ip)}</span>`:o.source==="admin"?"<i>By phone (admin)</i>":"<i>IP not saved</i>"}</span>
@@ -5814,7 +5845,8 @@ function oPop(){const X=S.opop;if(!X)return "";const close=`<button type="button
     <div class="row between"><span class="muted">Delivery ${fmt(o.ship)}${num(o.disc)?` · Discount −${fmt(o.disc)}`:""}</span><b>Total ${fmt(o.total)}</b></div></div></div>`}
   if(X.kind==="courier"){const o=oFind(X.k);if(!o)return "";const R=(S.cour&&S.cour.ready)||{},av=Object.keys(R).filter(p=>R[p]);
     return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Send ${esc(o.id)} to a courier</h3><p class="muted" style="margin:0">${esc(o.name)} · ${esc(o.phone)} · ${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Courier collects "+fmt(o.total)}</p>
-    ${av.length?`<div class="opbtns">${av.map(p=>`<button type="button" class="obtn cb-${p}" data-osend1="${esc(X.k)}|${p}">${esc(S.cour.names[p])}</button>`).join("")}</div>`:`<p style="margin:0">No courier is connected yet.</p>`}
+    ${av.length?`<div class="opbtns">${av.map(p=>`<button type="button" class="obtn cb-${p}" data-osend1="${esc(X.k)}|${p}" ${S.osending?"disabled":""}>${S.opopMsg?.busy&&S.opopMsg.p===p?"Sending…":"Send to "+esc(S.cour.names[p])}</button>`).join("")}</div>`:`<p style="margin:0">No courier is connected yet.</p>`}
+    ${S.opopMsg?.err?`<div class="operr" role="alert"><b>${esc(S.cour.names[S.opopMsg.p]||"Courier")} did not take the order</b><span>${esc(S.opopMsg.err)}</span></div>`:""}
     <button type="button" class="link" data-act="oCourSet" style="justify-self:start">Courier &amp; fraud API settings →</button></div></div>`}
   if(!sel.length)return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Select orders first</h3><p class="muted" style="margin:0">Tick the boxes on the left of the orders, then press ${X.kind==="assign"?"Assign":"Status"} again.</p></div></div>`;
   if(X.kind==="assign")return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Assign ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${(S.staff||[]).map(u=>`<button type="button" class="obtn ok" data-obassign="${u.id}">${esc(u.name)}</button>`).join("")}<button type="button" class="obtn ghost" data-obassign="">Nobody</button></div></div></div>`;
@@ -5849,9 +5881,23 @@ function courCell(o){const k=oKey(o);
 /* the server moved the order (courier booking or status): keep the products' stock here in step */
 function oLocalStock(o,was,now){if(OCOUNT(was)===OCOUNT(now))return;const sign=OCOUNT(now)?-1:1;for(const i of o.items||[]){const p=P(i.id);if(p){p.stock=Math.max(0,num(p.stock)+sign*num(i.q));p.sold=Math.max(0,num(p.sold)-sign*num(i.q))}}}
 function oMerge(o,x){if(!o||!x)return;const was=o.status||"Pending";Object.assign(o,x);oLocalStock(o,was,o.status||"Pending")}
-async function oSend(k,p,quiet){const o=oFind(k);if(!o)return false;S.osending=k;if(!quiet)refresh();
-  try{const r=await obApi("coursend",{doc:o._doc,id:o.id,courier:p});oMerge(o,r.order);if(!quiet)toast(`${o.id} sent to ${S.cour.names[p]} · ${r.order.trk||r.order.cid}`);return true}
-  catch(e){toast(`${o.id}: ${e.message||"Couldn't send"}`);return false}finally{S.osending=null;if(!quiet)refresh()}}
+async function oSend(k,p,quiet,inPop){const o=oFind(k);if(!o)return false;S.osending=k;if(inPop)S.opopMsg={busy:1,p};if(!quiet)refresh();
+  try{const r=await obApi("coursend",{doc:o._doc,id:o.id,courier:p});oMerge(o,r.order);if(inPop)S.opop=null;S.opopMsg=null;if(!quiet)toast(`${o.id} sent to ${S.cour.names[p]} · ${r.order.trk||r.order.cid}`);return true}
+  catch(e){const m=e.message||"Couldn't send";if(inPop)S.opopMsg={err:m,p};else toast(`${o.id}: ${m}`);return false}finally{S.osending=null;if(!quiet)refresh()}}
+/* status: a styled drop-down under the pill (instead of the browser's plain list) */
+function ostClose(){document.querySelector(".ostmenu")?.remove();document.querySelectorAll(".ostbtn.open").forEach(b=>b.classList.remove("open"))}
+function ostMenu(btn){const was=btn.classList.contains("open");ostClose();if(was)return;
+  const [id,doc]=btn.dataset.ostmenu.split("|"),o=(S.allOrders||[]).find(x=>x.id===id&&x._doc===doc),cur=o?.status||"Pending";
+  const m=document.createElement("div");m.className="ostmenu";m.setAttribute("role","menu");
+  m.innerHTML=`<div class="ostm-h">Change status of ${esc(id)}</div>`+STATUSES.map(s=>`<button type="button" role="menuitem" class="ostm-i ${s===cur?"on":""}" data-ostpick="${esc(id)}|${esc(doc)}|${s}"><i class="dot st-${stc(s)}"></i>${OI[OST_IC[s]]||""}<span>${s}</span>${s===cur?`<b>✓</b>`:""}</button>`).join("");
+  document.body.appendChild(m);btn.classList.add("open");ostPlace(m,btn,true);
+  m.querySelector(".on")?.focus({preventScroll:true})}
+function ostPlace(m,btn,first){if(!btn.isConnected)return ostClose();const r=btn.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return ostClose();
+  const mh=m.offsetHeight,mw=m.offsetWidth,below=first?innerHeight-r.bottom>mh+12:m.classList.contains("down");
+  m.style.left=Math.max(8,Math.min(r.left+r.width/2-mw/2,innerWidth-mw-8))+"px";m.style.top=Math.min(innerHeight-mh-8,below?r.bottom+6:Math.max(8,r.top-mh-6))+"px";if(first)m.classList.add(below?"down":"up")}
+document.addEventListener("click",e=>{if(!e.target.closest(".ostmenu,.ostbtn"))ostClose()},true);
+addEventListener("scroll",()=>{const m=document.querySelector(".ostmenu"),b=document.querySelector(".ostbtn.open");if(m&&b)ostPlace(m,b)},true);addEventListener("resize",ostClose);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")ostClose()});
 async function oTrackOne(o){try{const r=await obApi("courtrack",{id:o.id});oMerge(o,r.order);toast(`${o.id}: ${r.raw}`)}catch(e){toast(e.message||"Couldn't check")}refresh()}
 function incList(F){const q=F.q.trim().toLowerCase(),L=(S.inc||[]).filter(x=>!q||[x.name,x.phone,x.addr,x.district].join(" ").toLowerCase().includes(q));
   if(S.inc===undefined)return `<p class="muted">Loading…</p>`;
@@ -5884,7 +5930,9 @@ function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading
      <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" data-cf="autoSync" ${c.autoSync?"checked":""}> Update delivered and returned parcels by themselves (every hour)</label>
      ${C.sync&&C.sync.at?`<small class="muted">Last update ${dtStr(C.sync.at*1000)} · checked ${C.sync.checked} parcel(s)${C.sync.moved&&C.sync.moved.length?` · ${esc(C.sync.moved.join(", "))}`:""}</small>`:""}
      <div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="courSave">Save</button></div></div>
-   </div>`}
+   </div>
+   <div class="panel stack" style="margin-top:14px"><h3 style="margin:0">Last orders sent to couriers</h3>
+    ${(C.log||[]).length?`<div class="courlog">${C.log.map(x=>`<div class="${x.ok?"ok":"bad"}"><b>${esc(x.id)}</b><span>${esc((C.names||{})[x.p]||x.p)}</span><small>${dtStr(x.t*1000)}</small><em>${x.ok?"✓ ":"✕ "}${esc(x.m)}</em></div>`).join("")}</div>`:`<p class="muted" style="margin:0">Nothing sent yet. When a send fails, the courier's answer shows here.</p>`}</div>`}
 V["admin-courier"]=()=>{oLoadExtras();return adminShell("courier",courierSettings())};
 function courCollect(){const cfg={};document.querySelectorAll("[data-cf]").forEach(el=>{const [p,k]=el.dataset.cf.split(".");const v=el.type==="checkbox"?el.checked:el.value;if(k){(cfg[p]=cfg[p]||{})[k]=v}else cfg[p]=v});return cfg}
 function oPrintSlips(L){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print");return}
@@ -6175,8 +6223,10 @@ document.addEventListener("click",async e=>{
   else if(d.opop){S.opop={kind:d.opop};refresh()}
   else if(d.act==="oPopX"){S.opop=null;refresh()}
   else if(d.oitems){S.opop={kind:"items",k:d.oitems};refresh()}
-  else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast("Connect a courier first");go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};refresh()}
-  else if(d.osend1){const [k,p]=d.osend1.split("|");S.opop=null;await oSend(k,p)}
+  else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast("Connect a courier first");go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};S.opopMsg=null;refresh()}
+  else if(d.ostmenu)ostMenu(el);
+  else if(d.ostpick){const [id,doc,st]=d.ostpick.split("|");ostClose();const o=(S.allOrders||[]).find(x=>x.id===id&&x._doc===doc);if(!o||o.status!==st)setOrderStatus(doc,id,st)}
+  else if(d.osend1){const i=d.osend1.lastIndexOf("|"),k=d.osend1.slice(0,i),p=d.osend1.slice(i+1);if(S.osending)return;await oSend(k,p,false,true)}
   else if(d.obassign!==undefined){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),u=(S.staff||[]).find(x=>String(x.id)===d.obassign);S.opop=null;let n=0;
     for(const o of L){try{await saveOrder(o,x=>{if(u){x.staff=u.id;x.staffName=u.name}else{delete x.staff;delete x.staffName}},u?"Assigned to "+u.name:"Unassigned");n++}catch(err){}}S.of.sel={};toast(`${n} order(s) ${u?"assigned to "+u.name:"unassigned"}`);refresh()}
   else if(d.obstatus){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),st=d.obstatus;S.opop=null;refresh();for(const o of L)await setOrderStatus(o._doc,o.id,st);S.of.sel={};toast(`${L.length} order(s) set to ${st}`);refresh()}
@@ -6185,7 +6235,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="courSave"){try{const r=await obApi("courcfg",{save:1,cfg:courCollect()});S.cour=r;S.fraud={};toast("Courier settings saved");refresh()}catch(e){toast(e.message||"Couldn't save")}}
   else if(d.courtest){const p=d.courtest;try{await obApi("courcfg",{save:1,cfg:courCollect()});const r=await obApi("courcfg",{test:p});S.cour=r;(S.courTest=S.courTest||{})[p]=r.test}catch(e){(S.courTest=S.courTest||{})[p]={ok:false,error:e.message}}refresh()}
   else if(d.act==="oCourSync"){S.osync=1;refresh();try{const r=await obApi("coursync",{});toast(`Checked ${r.checked} parcel(s)${r.moved.length?": "+r.moved.join(", "):". Nothing changed."}`);if(r.moved.length)setTimeout(()=>location.reload(),1200)}catch(e){toast(e.message||"Couldn't check")}S.osync=0;oLoadExtras(1);refresh()}
-  else if(d.osend){const [k,p]=d.osend.split("|"),o=oFind(k);if(o&&confirm(`Send ${o.id} to ${S.cour.names[p]}?\n${o.name} · ${o.phone}\n${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Collect "+fmt(o.total)}`))await oSend(k,p)}
+  else if(d.osend){const i=d.osend.lastIndexOf("|"),k=d.osend.slice(0,i),p=d.osend.slice(i+1),o=oFind(k);if(o&&confirm(`Send ${o.id} to ${S.cour.names[p]}?\n${o.name} · ${o.phone}\n${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Collect "+fmt(o.total)}`))await oSend(k,p)}
   else if(d.obulksend){const p=d.obulksend;if(!((S.cour&&S.cour.ready)||{})[p]){toast(`Connect ${({steadfast:"Steadfast",pathao:"Pathao",carrybee:"CarryBee"})[p]} first (Courier & fraud API)`);go("admin-courier");return}
     if(!ordersFiltered().some(o=>S.of.sel[oKey(o)])){S.opop={kind:"assign-none"};toast("Select orders first");S.opop=null;return}const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&!["Cancelled","Returned","Delivered"].includes(o.status));
     if(!L.length){toast("None of the selected orders can be sent (already sent, cancelled or delivered)");return}
