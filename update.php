@@ -101,6 +101,8 @@ $invMsg = '';
   ob_meta_set('inv_old_dir', ''); ob_meta_set('inv_dir', __DIR__ . '/inventory');
 })();
 if ($invMsg !== '') step(trim($invMsg));
+// ...and the old subdomain itself, its cron jobs and its folder, through cPanel's own tools on this server
+if (is_file(__DIR__ . '/cpclean.php')) try { require_once __DIR__ . '/cpclean.php'; [, $cpMsg] = ob_old_inventory_cleanup(); if ($cpMsg !== '') { $invMsg .= $cpMsg; step(trim($cpMsg)); } } catch (Throwable $e) { step('cPanel cleanup skipped: ' . $e->getMessage()); }
 // ---- product data: loaded by data-import.php, freshly copied above, so a new data format works on the first update ----
 require __DIR__ . '/data-import.php';
 [$added, $changed, $removed, $descs] = ob_import_data($z);
