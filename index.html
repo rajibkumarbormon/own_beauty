@@ -3563,6 +3563,18 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 .invfr{display:block;width:100%;height:calc(100vh - 64px);border:0;background:#fff;border-radius:0}
 .adm-main:has(#invFrame){padding:0!important}
 .adm-main:has(#invFrame) .adm-h{display:none}
+
+/* admin menu: Inventory opens like a drop-down */
+.adm-grp{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:9px 10px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.adm-grp:hover{background:var(--soft,#FFF0F4)}
+.adm-grp.cur{color:#E5436A}
+.adm-grp>svg:first-child{width:18px;height:18px;flex:none;color:#B98A9A}
+.adm-grp .chev{margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.adm-grp.open .chev{transform:rotate(180deg)}
+.adm-sub{margin:0 0 6px 14px;padding-left:8px;border-left:2px solid #F6D3DE;animation:admSub .18s ease}
+.adm-sub[hidden]{display:none}
+@keyframes admSub{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.adm-sub{animation:none}.adm-grp .chev{transition:none}}
 </style>
 
 </head>
@@ -5234,7 +5246,11 @@ function adminShell(tab,body){
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
-  const nav=ANAV.map(([g,all])=>[g,all.filter(x=>canTab(x[0]))]).filter(g=>g[1].length).map(([g,items])=>`<h5>${g}</h5>${items.map(([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`).join("")}`).join("");
+  const link=([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`;
+  const invOpen=S.invOpen??tab.startsWith("inv-");
+  const nav=ANAV.map(([g,all])=>[g,all.filter(x=>canTab(x[0]))]).filter(g=>g[1].length).map(([g,items])=>g==="Inventory"
+    ?`<button type="button" class="adm-grp ${invOpen?"open":""} ${tab.startsWith("inv-")?"cur":""}" data-act="invGrp" aria-expanded="${invOpen}">${ADM_IC["inv-dashboard"]}<span>Inventory</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="adm-sub" ${invOpen?"":"hidden"}>${items.map(link).join("")}</div>`
+    :`<h5>${g}</h5>${items.map(link).join("")}`).join("");
   return `<div class="adm">
    <header class="adm-top"><button type="button" class="adm-menu" data-act="admNav" aria-label="Admin menu">${IC.grid}</button>
     <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>Store admin</small></span></a>
@@ -6220,6 +6236,7 @@ document.addEventListener("click",async e=>{
   else if(d.pkadd){const [k,id]=d.pkadd.split(":");const ids=pickIds(k);if(!ids.includes(id))ids.push(id);S.pq[k]="";refresh()}
   else if(d.pkrm){const [k,id]=d.pkrm.split(":");const ids=pickIds(k);const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);refresh()}
   else if(d.act==="theme"){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("ob_theme",n)}catch(e){}const y=scrollY;render();scrollTo(0,y)}
+  else if(d.act==="invGrp"){const open=!el.classList.contains("open");S.invOpen=open;el.classList.toggle("open",open);el.setAttribute("aria-expanded",open);const sub=el.nextElementSibling;if(sub)sub.hidden=!open}
   else if(d.act==="admNav"){S.admNav=!S.admNav;document.querySelector(".adm-side")?.classList.toggle("open",S.admNav);const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=!S.admNav}
   else if(d.act==="lang"){$("langBtn").click()}
   else if(d.pgi!==undefined){S.pdp.gi=+d.pgi;const y=scrollY;render();scrollTo(0,y)}
