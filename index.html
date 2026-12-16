@@ -3558,6 +3558,11 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 @media(hover:hover){.btn.ghost.pd-now:hover{background:#E5436A;color:#fff;border-color:#E5436A;animation:none}.pd-now:hover::before{animation:none;opacity:0}}
 @media(hover:none){.btn.ghost.pd-now:hover{background:#fff;color:#E5436A;border-color:#E5436A}[data-theme="dark"] .btn.ghost.pd-now:hover{background:transparent;color:#FFB3C4;border-color:#FFB3C4}.pd-now:active{background:#E5436A;color:#fff;transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.pd-now,.pd-now::before,.pd-now svg{animation:none}}
+
+/* inventory inside the admin: the frame fills the rest of the screen */
+.invfr{display:block;width:100%;height:calc(100vh - 64px);border:0;background:#fff;border-radius:0}
+.adm-main:has(#invFrame){padding:0!important}
+.adm-main:has(#invFrame) .adm-h{display:none}
 </style>
 
 </head>
@@ -3807,7 +3812,7 @@ async function initDb(){
   if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
-  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
+  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
   if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
@@ -5205,21 +5210,22 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["inventory","Inventory ↗"],["import","Import from link"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
+ ["Inventory",[["inv-dashboard","Overview"],["inv-stock","Stock & prices"],["inv-scan","Scan barcode"],["inv-purchases","Purchases"],["inv-suppliers","Suppliers"],["inv-wholesale","Wholesale sync"],["inv-customers","VIP & win-back"],["inv-messages","Customer SMS"],["inv-reorder","Re-order reminders"],["inv-reviews","Review requests"],["inv-report","Stock reports"],["inv-history","Stock history"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"],["courier","Courier & fraud API"]]]];
 const ATABS=ANAV.flatMap(g=>g[1]);
-/* stock, purchases and reports live on their own website */
-const INV_URL="https://inventory.ownbeauty.com.bd/";
+/* Inventory pages (the inventory app in /inventory/, shown inside this admin): which inventory access each one needs */
+const INVPERM={stock:"stock",scan:"stock",purchases:"purchases",suppliers:"purchases",wholesale:"wholesale",customers:"customers",messages:"customers",reorder:"reorder",reviews:"reorder",report:"reports",history:["reports","stock"],orders:"orders"};
 /* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
 const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
-const canTab=k=>!S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k]);
+const canTab=k=>{if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k])};
 const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
  stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
  content:["Product & website editor",{shop:["products","design"],inv:[]}]};
 function permBox(pfx,cur){const L=S.permList||{shop:{},inv:{}},has=(site,k)=>cur[site]==="all"||(cur[site]||[]).includes(k);
   return `<div class="stack" style="gap:10px"><div class="row" style="gap:6px;flex-wrap:wrap"><small class="muted" style="align-self:center">Quick choice:</small>${Object.entries(PM_PRE).map(([k,[l]])=>`<button type="button" class="btn ghost sm" data-pmpre="${pfx}|${k}">${l}</button>`).join("")}</div>
-   <div class="grid2">${[["shop","Shop admin (ownbeauty.com.bd)"],["inv","Inventory (inventory.ownbeauty.com.bd)"]].map(([site,t])=>`<div class="permcol"><b>${t}</b>${Object.entries(L[site]).map(([k,l])=>`<label class="chk"><input type="checkbox" data-pm="${pfx}|${site}|${k}" ${has(site,k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>`).join("")}</div></div>`}
+   <div class="grid2">${[["shop","Shop pages"],["inv","Inventory pages"]].map(([site,t])=>`<div class="permcol"><b>${t}</b>${Object.entries(L[site]).map(([k,l])=>`<label class="chk"><input type="checkbox" data-pm="${pfx}|${site}|${k}" ${has(site,k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>`).join("")}</div></div>`}
 function permRead(pfx){const o={shop:[],inv:[]};document.querySelectorAll(`[data-pm^="${pfx}|"]`).forEach(c=>{const [,site,k]=c.dataset.pm.split("|");if(c.checked)o[site].push(k)});return o}
 function permSummary(p){const L=S.permList||{shop:{},inv:{}},f=(site)=>{const a=p[site]||[],n=Object.keys(L[site]).length;return a.length>=n?"full access":a.length?a.map(k=>L[site][k]).join(", "):"no access"};return `Shop: ${f("shop")} · Inventory: ${f("inv")}`}
 function adminShell(tab,body){
@@ -5239,7 +5245,7 @@ function adminShell(tab,body){
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
-const ADM_IC={courier:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
+const ADM_IC={"inv-dashboard":IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"),"inv-stock":IC_("M4 6h16M4 12h16M4 18h10M18 16v4M16 18h4"),"inv-scan":IC_("M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"),"inv-purchases":IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),"inv-suppliers":IC_("M3 10l9-6 9 6v10H3zM9 20v-6h6v6"),"inv-wholesale":IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),"inv-customers":IC_("M12 3l2.7 5.5 6 .9-4.4 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9z"),"inv-messages":IC_("M4 5h16v11H8l-4 4zM8 10h8"),"inv-reorder":IC_("M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 8v4l3 2"),"inv-reviews":IC_("M4 5h16v11H8l-4 4zM12 7.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"),"inv-report":IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),"inv-history":IC_("M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"),courier:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
  products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
@@ -5450,7 +5456,7 @@ V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div c
     <div class="grid2"><label class="f">Name<input class="in" id="acName" required value="${esc(me.name||"")}"></label><label class="f">Email <span class="h">you log in with this</span><input class="in" id="acEmail" type="email" required value="${esc(me.email||"")}"></label></div>
     <div class="grid2"><label class="f">Current password <span class="h">only to change it</span><input class="in" id="acPw" type="password" autocomplete="current-password"></label><label class="f">New password <span class="h">10+ characters</span><input class="in" id="acPw2" type="password" autocomplete="new-password"></label></div>
     <button class="btn" type="submit" style="justify-self:start">Save my account</button></form>`:""}
-   ${OWN?`<div class="panel stack"><h3>Admins (${staff.length})</h3><p class="muted" style="font-size:14px;margin:0">Each admin logs in with their own email: the shop admin at <b>/login.php</b>, the inventory at <b>inventory.ownbeauty.com.bd</b>. Choose with <b>Access</b> which pages each one can open on both websites. Owners always have full access. Forgot password works on both login pages.</p>
+   ${OWN?`<div class="panel stack"><h3>Admins (${staff.length})</h3><p class="muted" style="font-size:14px;margin:0">Each admin logs in with their own email at <b>/login.php</b>. Shop and inventory are in this one admin panel. Choose with <b>Access</b> which shop pages and which inventory pages each one can open. Owners always have full access.</p>
     <div class="ulist">${staff.map(row).join("")}</div>
     <details ${staff.length<2?"open":""}><summary class="btn soft sm" style="display:inline-flex">+ Add an admin</summary>
      <form class="stack" id="admAddForm" style="margin-top:12px"><div class="grid2"><label class="f">Name<input class="in" id="auName" required maxlength="80"></label><label class="f">Email <span class="h">must be valid, they log in with it</span><input class="in" id="auEmail" type="email" required></label></div>
@@ -5956,9 +5962,23 @@ function invoiceHtml(o,st){return `<div class="inv"><div class="top"><div><img s
 function oPrint(o){oPrintMany([o])}
 function oPrintMany(L){const st=S.settings,w=window.open("","_blank");if(!w){toast("Allow pop-ups to print");return}
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${L.length===1?esc(L[0].id):`(${L.length} orders)`}</title><style>body{font:14px/1.5 Poppins,system-ui,sans-serif;color:#2B1824;margin:32px}h1{margin:0;color:#A8235A;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #E5436A;padding-bottom:14px;margin-bottom:18px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}td.n,th.n{text-align:right}.tot td{font-weight:700;font-size:16px}.muted{color:#7A6571}.box{display:flex;gap:40px}.inv{page-break-after:always}.inv:last-child{page-break-after:auto}@media print{body{margin:12mm}}</style></head><body>${L.map(o=>invoiceHtml(o,st)).join("")}<script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
-/* ---------- Inventory and wholesale sync live at inventory.ownbeauty.com.bd ---------- */
-V["admin-inventory"]=()=>adminShell("inventory",`<div class="panel stack"><h3 style="margin:0">Inventory has its own website now</h3><p class="muted" style="margin:0">Stock, prices, purchases, suppliers, barcode scanning and reports are at <b>inventory.ownbeauty.com.bd</b>. Log in there with this same admin account. Prices and quantities saved there show on the shop at once.</p><a class="btn" href="${INV_URL}" target="_blank" rel="noopener" style="align-self:flex-start">Open inventory.ownbeauty.com.bd ↗</a></div>`);
-V["admin-wholesale"]=()=>adminShell("inventory",`<div class="panel stack"><h3 style="margin:0">Wholesale sync moved to the inventory website</h3><p class="muted" style="margin:0">The link to wholesalemart.bd (settings, Sync now, matches and linked products) is now at <b>inventory.ownbeauty.com.bd → Wholesale sync</b>. Your saved settings and links are the same. Automatic syncing keeps working while people visit the shop.</p><a class="btn" href="${INV_URL}#wholesale" target="_blank" rel="noopener" style="align-self:flex-start">Open Wholesale sync ↗</a></div>`);
+/* ---------- Inventory: the inventory app (/inventory/) inside this admin panel, one login ---------- */
+const INV_TABS=ANAV.find(g=>g[0]==="Inventory")[1].map(x=>x[0]);
+INV_TABS.forEach(k=>{V["admin-"+k]=()=>adminShell(k,`<iframe id="invFrame" class="invfr" title="Inventory" src="/inventory/?embed=1#${k.slice(4)}"></iframe>`)});
+V["admin-inventory"]=()=>{setTimeout(()=>nav("/admin/inv-stock",true));return ""};
+V["admin-wholesale"]=()=>{setTimeout(()=>nav("/admin/inv-wholesale",true));return ""};
+/* switching between inventory pages keeps the same frame (no reload, nothing typed is lost) */
+function invSwitch(k){const f=$("invFrame");if(!f)return false;
+  try{const w=f.contentWindow,cur=(w.location.hash.slice(1).split("?")[0]||"dashboard");if(cur!==k.slice(4))w.location.hash=k.slice(4)}catch(e){f.src="/inventory/?embed=1#"+k.slice(4)}
+  invMark(k);S.admNav=false;document.querySelector(".adm-side")?.classList.remove("open");const sc=document.querySelector(".adm-scrim");if(sc)sc.hidden=true;return true}
+function invMark(k){document.querySelectorAll(".adm-side a").forEach(a=>{const h=a.getAttribute("href");a.classList.toggle("on",h==="#admin-"+k||h==="/admin/"+k)});
+  const c=document.querySelector(".adm-cur"),t=ATABS.find(x=>x[0]===k);if(c&&t)c.textContent=t[1]}
+function invFit(){const f=$("invFrame");if(!f)return;const top=f.getBoundingClientRect().top+window.scrollY;f.style.height=Math.max(420,window.innerHeight-top)+"px"}
+addEventListener("resize",invFit);
+/* the inventory tells which of its pages is open: the address and the menu follow */
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||typeof e.data.inv!=="string")return;
+  const r=e.data.inv,k="inv-"+({"purchase-new":"purchases"}[r]||r);if(!route().name.startsWith("admin-inv-"))return;
+  if(INV_TABS.includes(k)){if(location.pathname!=="/admin/"+k)history.replaceState(null,"","/admin/"+k);invMark(k)}});
 
 V["admin-products"]=()=>{
   const e=S.adminEdit,form=e?productForm(e):"",A=S.adm;
@@ -6035,7 +6055,8 @@ V["admin-store"]=()=>{const s=S.settings,f=(k,l,type="text")=>`<label class="f">
 /* ---------- render ---------- */
 let slideTimer=null;
 function render(){
-  const r=route();setTimeout(()=>trackRoute(r),0);if(S._lastR!==location.pathname){S.admNav=false;S._lastR=location.pathname}
+  const r=route();
+  if(r.name.startsWith("admin-inv-")&&S.admin&&canTab(r.name.slice(6))&&invSwitch(r.name.slice(6)))return;setTimeout(()=>trackRoute(r),0);if(S._lastR!==location.pathname){S.admNav=false;S._lastR=location.pathname}
   const fn=V[r.name]||V.home;
   if(r.name==="cat"||r.name==="brand"||r.name==="type"||r.name==="collection")S.filter.cats=[],S.filter.brands=[];
   $("view").innerHTML=fn(r.arg);
@@ -6044,7 +6065,7 @@ function render(){
   if(r.name!=="home")S.flashEnd=null;
   if(!r.name.startsWith("admin")){S.hd=null;S.pd=null}
   initCarousels();initShowcases();fcLayout();cbStart();rwStart();
-  subtCenter();
+  subtCenter();invFit();
   if(location.hash==="#review"&&S.user&&S.mode==="live"&&(r.name==="home"||(r.name==="product"&&P(r.arg)))){history.replaceState(null,"",location.pathname);setTimeout(()=>openRvm(r.name==="product"?r.arg:""),250)}
   else if(location.hash==="#review"&&!S.user&&S.mode==="live"&&(r.name==="home"||(r.name==="product"&&P(r.arg)))){history.replaceState(null,"",location.pathname);writeReview(r.name==="product"?r.arg:"")}
   const nS=document.querySelectorAll(".slide").length;if($("slides")&&nS>1){let i=0;slideTimer=setInterval(()=>showSlide(++i%nS),6000)}

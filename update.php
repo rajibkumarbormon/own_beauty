@@ -76,6 +76,20 @@ for ($i = 0; $i < $z->numFiles; $i++) {
   if ($old !== $data) { file_put_contents("$dest.obnew", $data); rename("$dest.obnew", $dest); @chmod($dest, 0644); $n++; }
 }
 step('files copied: ' . $n);
+// ---- one panel: the inventory now lives in inventory/ here (Admin → Inventory). The old inventory.ownbeauty.com.bd
+// folder (saved by the old inventory app in ob_meta 'inv_dir') now sends its visitors and the wholesale webhook here.
+$oldInv = (string)(ob_meta_get('inv_dir') ?? '');
+if ($oldInv !== '' && is_dir($oldInv) && realpath($oldInv) !== realpath(__DIR__ . '/inventory') && realpath($oldInv) !== realpath(__DIR__) && is_file("$oldInv/app.js")) {
+  $ht = "$oldInv/.htaccess"; $cur = is_file($ht) ? (string)file_get_contents($ht) : '';
+  if (strpos($cur, 'OB-ONE-PANEL') === false) {
+    $host = (string)($_SERVER['HTTP_HOST'] ?? ''); $base = 'https://' . ($host !== '' && stripos($host, 'inventory.') !== 0 ? $host : 'ownbeauty.com.bd');
+    if ($cur !== '' && !is_file("$ht.before-merge")) @file_put_contents("$ht.before-merge", $cur);
+    $ok = @file_put_contents($ht, "# OB-ONE-PANEL: the inventory is now inside the shop admin ($base/admin/inv-dashboard). The old file is .htaccess.before-merge\n"
+      . "RewriteEngine On\nRewriteRule ^\\.well-known/ - [L]\nRewriteRule ^wholesale\\.php$ $base/wholesale.php [R=307,L,QSA]\nRewriteRule ^ $base/admin/inv-dashboard [R=302,L]\n");
+    step($ok ? 'old inventory address now opens Admin → Inventory' : 'could not change the old inventory folder');
+  }
+  ob_meta_set('inv_old_dir', $oldInv); ob_meta_set('inv_dir', __DIR__ . '/inventory');
+}
 // ---- product data: loaded by data-import.php, freshly copied above, so a new data format works on the first update ----
 require __DIR__ . '/data-import.php';
 [$added, $changed, $removed, $descs] = ob_import_data($z);

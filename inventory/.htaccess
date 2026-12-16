@@ -1,0 +1,19 @@
+# Own Beauty inventory: part of the shop admin (opened from Admin → Inventory). https and the address are handled by the shop's .htaccess.
+Options -Indexes
+DirectoryIndex index.php
+
+# helpers and notes are never downloadable
+<FilesMatch "^(config|config\.sample|lib|orders)\.php$|^\.|^error_log$|\.(zip|txt|md|log|ini|bak|sql|env|sqlite)$">
+  Require all denied
+</FilesMatch>
+<Files "zxing-LICENSE.txt">
+  Require all granted
+</Files>
+
+<IfModule mod_headers.c>
+Header always set X-Robots-Tag "noindex, nofollow"
+Header always set X-Content-Type-Options "nosniff"
+# shown inside the shop admin, so only this website may frame it
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "same-origin"
+</IfModule>
