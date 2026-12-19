@@ -5282,7 +5282,7 @@ const ATABS=ANAV.flatMap(g=>g[1]);
 const INVPERM={stock:"stock",scan:"stock",purchases:"purchases",suppliers:"purchases",wholesale:"wholesale",customers:"customers",messages:"customers",reorder:"reorder",reviews:"reorder",report:"reports",history:["reports","stock"],orders:"orders"};
 /* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
 const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
-const canTab=k=>{if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k])};
+const canTab=k=>{if(k==="courier")return !S.perms||!!S.owner;if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k])};
 const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
  stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
  content:["Product & website editor",{shop:["products","design"],inv:[]}]};
@@ -5869,7 +5869,7 @@ function oPop(){const X=S.opop;if(!X)return "";const close=`<button type="button
     return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Send ${esc(o.id)} to a courier</h3><p class="muted" style="margin:0">${esc(o.name)} · ${esc(o.phone)} · ${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Courier collects "+fmt(o.total)}</p>
     ${av.length?`<div class="opbtns">${av.map(p=>`<button type="button" class="obtn cb-${p}" data-osend1="${esc(X.k)}|${p}" ${S.osending?"disabled":""}>${S.opopMsg?.busy&&S.opopMsg.p===p?"Sending…":"Send to "+esc(S.cour.names[p])}</button>`).join("")}</div>`:`<p style="margin:0">No courier is connected yet.</p>`}
     ${S.opopMsg?.err?`<div class="operr" role="alert"><b>${esc(S.cour.names[S.opopMsg.p]||"Courier")} did not take the order</b><span>${esc(S.opopMsg.err)}</span></div>`:""}
-    <button type="button" class="link" data-act="oCourSet" style="justify-self:start">Courier &amp; fraud API settings →</button></div></div>`}
+    ${canTab("courier")?`<button type="button" class="link" data-act="oCourSet" style="justify-self:start">Courier &amp; fraud API settings →</button>`:""}</div></div>`}
   if(!sel.length)return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Select orders first</h3><p class="muted" style="margin:0">Tick the boxes on the left of the orders, then press ${X.kind==="assign"?"Assign":"Status"} again.</p></div></div>`;
   if(X.kind==="assign")return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Assign ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${(S.staff||[]).map(u=>`<button type="button" class="obtn ok" data-obassign="${u.id}">${esc(u.name)}</button>`).join("")}<button type="button" class="obtn ghost" data-obassign="">Nobody</button></div></div></div>`;
   return `<div class="omodal opopm"><div class="omodal-card opopc">${close}<h3>Set ${sel.length} order${sel.length===1?"":"s"} to</h3><div class="opbtns">${STATUSES.map(s=>`<button type="button" class="obtn ost st-${stc(s)}" data-obstatus="${s}">${OI[OST_IC[s]]}${stL(s)}</button>`).join("")}</div><small class="muted">Customers get the status SMS if it is turned on (Admin → SMS).</small></div></div>`}
@@ -5878,7 +5878,7 @@ function phoneStats(){if(S._psAt===S.allOrders)return S._ps;const m={};for(const
 /* courier settings, staff names and incomplete orders: loaded once when the Orders page opens */
 function oLoadExtras(force){if(S.mode!=="live"||(S.oxLoad&&!force))return;S.oxLoad=1;
   Promise.allSettled([obApi("courcfg",{}),obApi("staffnames",{}),obApi("inclist",{})]).then(([c,u,i])=>{if(c.value)S.cour=c.value;if(u.value)S.staff=u.value.staff||[];if(i.value)S.inc=i.value.list||[];if(["admin-orders","admin-courier"].includes(route().name))refresh()})}
-function fraudOn(){const c=S.cour&&S.cour.cfg;return !!c&&(c.bdcourier&&c.bdcourier.keySet||S.cour.ready.steadfast)}
+function fraudOn(){if(!S.cour)return false;if(!S.cour.cfg)return !!S.cour.fraud;const c=S.cour.cfg;return !!(c.bdcourier&&c.bdcourier.keySet||S.cour.ready.steadfast)}
 function fraudCell(ph,st){const f=(S.fraud||{})[ph];
   const own=st&&st.n?`<small class="frown" title="Orders from this number in this shop">This shop: ${st.n} order${st.n===1?"":"s"}${st.del?` · ${st.del} delivered`:""}${st.bad?` · ${st.bad} cancelled/returned`:""}</small>`:"";
   if(!ph)return `<small class="muted">No valid number</small>`;
@@ -5930,7 +5930,7 @@ function incList(F){const q=F.q.trim().toLowerCase(),L=(S.inc||[]).filter(x=>!q|
      <td class="oinfo"><small>${dtStr(x.at)}</small>${x.ip?`<small class="mono">IP ${esc(x.ip)}</small>`:""}${(phoneStats()[x.phone]||{}).n?`<small class="orepeat">Ordered before · ${phoneStats()[x.phone].n}</small>`:""}</td>
      <td class="oacts"><button type="button" class="btn sm" data-incmake="${i}">Make order</button><button type="button" class="ico del" data-incdel="${esc(x.phone)}" title="Remove">🗑</button></td></tr>`).join("")
    :`<tr><td colspan="5" class="muted">No incomplete checkouts${q?" for this search":""}.</td></tr>`}</tbody></table></div>`}
-function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading courier settings…</p>`;
+function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading courier settings…</p>`;if(!C.cfg)return "";
   const c=C.cfg,T=S.courTest||{},sec=(p,k,l,h="")=>`<label class="f">${l}<input class="in" type="password" autocomplete="new-password" data-cf="${p}.${k}" placeholder="${c[p][k+"Set"]?"Saved · leave empty to keep":""}">${h?`<span class="h">${h}</span>`:""}</label>`,
     txt=(p,k,l,h="")=>`<label class="f">${l}<input class="in" data-cf="${p}.${k}" value="${esc(c[p][k]||"")}" autocomplete="off">${h?`<span class="h">${h}</span>`:""}</label>`,
     sw=(p,k,l)=>`<label class="row" style="gap:8px;font-weight:600"><input type="checkbox" data-cf="${p}.${k}" ${c[p][k]?"checked":""}> ${l}</label>`,
@@ -6241,11 +6241,11 @@ document.addEventListener("click",async e=>{
   else if(d.act==="perms"){try{const pm=await window.claude?.use?.("permissions");if(!pm)throw 0;await pm.manage();toast("Reopen the page to load the store")}catch(err){toast("Open the page's menu and choose Permissions, then allow the database")}}
   else if(d.ofilter){S.adminOrderFilter=d.ofilter;refresh()}
   else if(d.otab){S.of.s=d.otab;S.of.page=1;S.of.sel={};if(d.otab==="Incomplete")obApi("inclist",{}).then(r=>{S.inc=r.list||[];refresh()}).catch(()=>{});refresh()}
-  else if(d.act==="oCourSet"){S.opop=null;S.courTest={};go("admin-courier");window.scrollTo({top:0})}
+  else if(d.act==="oCourSet"){if(S.perms&&!S.owner){toast("Only the shop owner can open Courier & fraud API");return}S.opop=null;S.courTest={};go("admin-courier");window.scrollTo({top:0})}
   else if(d.opop){S.opop={kind:d.opop};refresh()}
   else if(d.act==="oPopX"){S.opop=null;refresh()}
   else if(d.oitems){S.opop={kind:"items",k:d.oitems};refresh()}
-  else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast("Connect a courier first");go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};S.opopMsg=null;refresh()}
+  else if(d.ocour){if(!Object.values((S.cour&&S.cour.ready)||{}).some(Boolean)){toast(canTab("courier")?"Connect a courier first":"No courier is connected. Ask the shop owner.");if(canTab("courier"))go("admin-courier");return}S.opop={kind:"courier",k:d.ocour};S.opopMsg=null;refresh()}
   else if(d.ostmenu)ostMenu(el);
   else if(d.orecv){const o=oFind(d.orecv);if(o&&confirm(`Has the returned parcel ${o.id} reached you?\nIts products go back into stock.`)){await setOrderStatus(o._doc,o.id,"Returned");toast(`${o.id}: return received, stock updated`)}}
   else if(d.ostpick){const [id,doc,st]=d.ostpick.split("|");ostClose();const o=(S.allOrders||[]).find(x=>x.id===id&&x._doc===doc);if(!o||o.status!==st)setOrderStatus(doc,id,st)}
@@ -6259,7 +6259,7 @@ document.addEventListener("click",async e=>{
   else if(d.courtest){const p=d.courtest;try{await obApi("courcfg",{save:1,cfg:courCollect()});const r=await obApi("courcfg",{test:p});S.cour=r;(S.courTest=S.courTest||{})[p]=r.test}catch(e){(S.courTest=S.courTest||{})[p]={ok:false,error:e.message}}refresh()}
   else if(d.act==="oCourSync"){S.osync=1;refresh();try{const r=await obApi("coursync",{});toast(`Checked ${r.checked} parcel(s)${r.moved.length?": "+r.moved.join(", "):". Nothing changed."}`);if(r.moved.length)setTimeout(()=>location.reload(),1200)}catch(e){toast(e.message||"Couldn't check")}S.osync=0;oLoadExtras(1);refresh()}
   else if(d.osend){const i=d.osend.lastIndexOf("|"),k=d.osend.slice(0,i),p=d.osend.slice(i+1),o=oFind(k);if(o&&confirm(`Send ${o.id} to ${S.cour.names[p]}?\n${o.name} · ${o.phone}\n${o.paid||(o.pay!=="cod"&&o.trx)?"Paid: nothing to collect":"Collect "+fmt(o.total)}`))await oSend(k,p)}
-  else if(d.obulksend){const p=d.obulksend;if(!((S.cour&&S.cour.ready)||{})[p]){toast(`Connect ${({steadfast:"Steadfast",pathao:"Pathao",carrybee:"CarryBee"})[p]} first (Courier & fraud API)`);go("admin-courier");return}
+  else if(d.obulksend){const p=d.obulksend;if(!((S.cour&&S.cour.ready)||{})[p]){toast(`Connect ${({steadfast:"Steadfast",pathao:"Pathao",carrybee:"CarryBee"})[p]} first (Courier & fraud API)`);(canTab("courier")&&go("admin-courier"));return}
     if(!ordersFiltered().some(o=>S.of.sel[oKey(o)])){S.opop={kind:"assign-none"};toast("Select orders first");S.opop=null;return}const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]&&!o.cid&&![...OBAD,"Delivered"].includes(o.status));
     if(!L.length){toast("None of the selected orders can be sent (already sent, cancelled or delivered)");return}
     if(!confirm(`Send ${L.length} order(s) to ${S.cour.names[p]}?`))return;let n=0;for(const o of L){toast(`Sending ${o.id}…`);if(await oSend(oKey(o),p,true))n++}S.of.sel={};toast(`${n} of ${L.length} sent to ${S.cour.names[p]}`);refresh()}

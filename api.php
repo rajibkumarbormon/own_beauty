@@ -142,8 +142,11 @@ try {
       ob_json(['staff' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => trim((string)$r['name']) ?: ((string)$r['username'] ?: (string)$r['email'])], $rows), 'me' => $me ? (int)$me['id'] : 0]);
     }
     if ($a === 'courcfg') {
-      if (!empty($in['save'])) { if (!$isOwner && !$can('settings')) ob_json(['error' => 'Only the shop owner can change courier keys.'], 403); $c = ob_cour_save((array)($in['cfg'] ?? [])); } else $c = ob_cour_cfg();
+      if ((!empty($in['save']) || !empty($in['test'])) && !$isOwner) ob_json(['error' => 'Only the shop owner can open Courier & fraud API.'], 403);
+      if (!empty($in['save'])) $c = ob_cour_save((array)($in['cfg'] ?? [])); else $c = ob_cour_cfg();
       $ready = []; foreach (OB_COUR_NAMES as $k => $n) $ready[$k] = ob_cour_ready($c, $k);
+      // staff: only which couriers are connected and whether fraud check works (for the Orders page), never the settings
+      if (!$isOwner) ob_json(['ready' => $ready, 'names' => OB_COUR_NAMES, 'fraud' => $ready['steadfast'] || trim((string)($c['bdcourier']['key'] ?? '')) !== '', 'owner' => false]);
       $test = null;
       if (!empty($in['test']) && isset(OB_COUR_NAMES[$in['test']])) {   // check the keys without booking anything
         $p = (string)$in['test'];
@@ -155,7 +158,7 @@ try {
         else { [$code, $j, $raw] = ob_jhttp('GET', ob_carrybee_base($c) . '/api/v2/stores', ob_cour_headers($c, $p)); $st = $j['data']['stores'] ?? null;
           $test = is_array($st) ? ['ok' => true, 'info' => 'Connected. Stores: ' . implode(', ', array_map(fn($x) => ($x['id'] ?? '?') . ' = ' . ($x['name'] ?? ''), array_slice($st, 0, 6)))] : ['ok' => false, 'error' => ob_cour_err($code, $j, $raw)]; }
       }
-      ob_json(['cfg' => ob_cour_public($c), 'ready' => $ready, 'names' => OB_COUR_NAMES, 'sync' => json_decode((string)(ob_meta_get('cour_sync') ?? ''), true) ?: null, 'test' => $test, 'log' => json_decode((string)(ob_meta_get('cour_log') ?? ''), true) ?: []]);
+      ob_json(['owner' => true, 'cfg' => ob_cour_public($c), 'ready' => $ready, 'names' => OB_COUR_NAMES, 'sync' => json_decode((string)(ob_meta_get('cour_sync') ?? ''), true) ?: null, 'test' => $test, 'log' => json_decode((string)(ob_meta_get('cour_log') ?? ''), true) ?: []]);
     }
     if ($a === 'coursend') {   // book one order with a courier
       $p = $str('courier', 20); $id = $str('id', 40); $doc = $str('doc', 80);
