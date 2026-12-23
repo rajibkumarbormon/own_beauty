@@ -212,17 +212,18 @@ try {
       elseif (!empty($in['save'])) {
         $n = (array)($in['cfg'] ?? []);
         foreach (['on','otpRegister','otpReset','orderCustomer','adminAlert','paid','review'] as $k) $c[$k] = !empty($n[$k]);
-        $c['provider'] = in_array($n['provider'] ?? '', ['bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
-        foreach (['sender' => 40, 'url' => 600, 'okText' => 60, 'adminNumbers' => 200] as $k => $len) $c[$k] = mb_substr(trim((string)($n[$k] ?? '')), 0, $len);
+        $c['provider'] = in_array($n['provider'] ?? '', ['barta','bulksmsbd','smsnetbd','greenweb','custom'], true) ? $n['provider'] : 'bulksmsbd';
+        foreach (['user' => 100, 'sender' => 40, 'url' => 600, 'okText' => 60, 'adminNumbers' => 200] as $k => $len) $c[$k] = mb_substr(trim((string)($n[$k] ?? '')), 0, $len);
         $c['method'] = ($n['method'] ?? '') === 'POST' ? 'POST' : 'GET';
         if (trim((string)($n['key'] ?? '')) !== '') $c['key'] = trim((string)$n['key']);
-        if (!empty($n['clearKey'])) $c['key'] = '';
+        if ((string)($n['pass'] ?? '') !== '') $c['pass'] = (string)$n['pass'];
+        if (!empty($n['clearKey'])) { $c['key'] = ''; $c['pass'] = ''; }
         foreach (array_keys(OB_SMS_DEFAULT['status']) as $st) $c['status'][$st] = !empty($n['status'][$st]);
         foreach (array_keys(OB_SMS_DEFAULT['tpl']) as $k) { $t = trim((string)($n['tpl'][$k] ?? '')); $c['tpl'][$k] = $t !== '' ? mb_substr($t, 0, 480) : OB_SMS_DEFAULT['tpl'][$k]; }
         if (strpos($c['tpl']['otp'], '{code}') === false) ob_json(['error' => 'The OTP message must contain {code}.'], 422);
         ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
       }
-      $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = '';
+      $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = ''; $pub['hasPass'] = $c['pass'] !== ''; $pub['pass'] = '';
       ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: [],
         'month' => (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0), 'lastMonth' => (int)(ob_meta_get('sms_n_' . date('Ym', strtotime('first day of last month'))) ?? 0)]);
     }

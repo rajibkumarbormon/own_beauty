@@ -4,7 +4,7 @@
 if (!defined('OB')) { http_response_code(404); exit; }
 
 const OB_SMS_DEFAULT = [
-  'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
+  'on' => false, 'provider' => 'bulksmsbd', 'key' => '', 'user' => '', 'pass' => '', 'sender' => '', 'url' => '', 'method' => 'GET', 'okText' => '',
   'otpRegister' => false, 'otpReset' => true, 'orderCustomer' => true, 'adminAlert' => false, 'adminNumbers' => '', 'paid' => false, 'review' => false,
   'status' => ['Pending' => false, 'Confirmed' => true, 'On Hold' => false, 'Packaging' => false, 'Shipped' => true, 'Delivered' => true, 'Cancelled' => true, 'Returning' => false, 'Returned' => false],
   'tpl' => [
@@ -62,7 +62,12 @@ function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force =
   if (!$c['on'] && !$force) return $skip('Not sent: SMS master switch is off (Admin → SMS → Gateway)');
   $n88 = ob_sms_number($phone); if (!$n88) return $skip('Not sent: not a valid Bangladeshi mobile number');
   if (!$c['key'] && $c['provider'] !== 'custom') return $skip('Not sent: API key is missing');
+  if ($c['provider'] === 'barta' && ($c['user'] === '' || $c['pass'] === '' || $c['sender'] === '')) return $skip('Not sent: Barta needs a username, password and Sender ID (Admin → SMS → Gateway)');
   switch ($c['provider']) {
+    case 'barta':   // Barta Gateway (Digicon): JSON body + X-api-key header; answers {"status":"Success"}
+      $r = ob_http('POST', 'https://barta.digicontechnologies.com/api/send/message', json_encode(['username' => $c['user'], 'password' => $c['pass'], 'smsType' => 'TRANSACTIONAL', 'senderCli' => $c['sender'], 'message' => $msg, 'recipients' => [$n88]], JSON_UNESCAPED_UNICODE),
+        ['Content-Type: application/json', 'Accept: application/json', 'X-api-key: ' . $c['key']], 15);
+      $j = json_decode($r['body'], true); $ok = $r['code'] >= 200 && $r['code'] < 300 && is_array($j) && is_string($j['status'] ?? null) && strcasecmp(trim($j['status']), 'success') === 0; break;
     case 'bulksmsbd':
       $r = ob_http('GET', 'http://bulksmsbd.net/api/smsapi?' . http_build_query(['api_key' => $c['key'], 'type' => 'text', 'number' => $n88, 'senderid' => $c['sender'], 'message' => $msg]));
       $j = json_decode($r['body'], true); $ok = isset($j['response_code']) && (int)$j['response_code'] === 202; break;
@@ -91,6 +96,7 @@ function ob_sms_balance(array $c): string {
     case 'bulksmsbd': $r = ob_http('GET', 'http://bulksmsbd.net/api/getBalanceApi?api_key=' . rawurlencode($c['key'])); break;
     case 'smsnetbd': $r = ob_http('GET', 'https://api.sms.net.bd/user/balance/?api_key=' . rawurlencode($c['key'])); break;
     case 'greenweb': $r = ob_http('GET', 'https://api.greenweb.com.bd/g_api.php?token=' . rawurlencode($c['key']) . '&balance'); break;
+    case 'barta': return 'Barta has no balance check here. See your balance in the Barta panel.';
     default: return 'Balance check is not available for a custom gateway.';
   }
   return $r['err'] ?: trim(strip_tags($r['body'])) ?: ('HTTP ' . $r['code']);
