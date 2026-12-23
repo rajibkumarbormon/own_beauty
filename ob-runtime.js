@@ -42,5 +42,6 @@
     return Promise.resolve(null);
   }};
   window.OB_HOSTED=true;
+  window.obMe=me;
   window.obCall=function(a,body){return call(a,{},body)};
 })();

@@ -3874,7 +3874,7 @@ async function initDb(){
   if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
   try{S.uid=await userApi?.id()}catch(e){}
   try{S.admin=!!(await userApi?.canEdit())}catch(e){}
-  try{const me=await obApi("me");S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
+  try{const me=await(window.obMe?window.obMe():obApi("me"));S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
   S.adminKnown=true;if(route().name.startsWith("admin"))render();
   if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
   try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
@@ -3889,7 +3889,7 @@ async function initDb(){
     db.doc("orders/"+S.uid).onSnapshot(d=>{S.myOrders=d.exists?((d.data()||{}).list||[]):[];const r=route().name;if(["account","track","done"].includes(r))render()},()=>{});
   }
   if(S.admin){
-    db.collection("orders").onSnapshot(snap=>{S.allOrders=snap.docs.flatMap(d=>((d.data()||{}).list||[]).map(o=>({...o,_doc:d.id})));if(route().name.startsWith("admin"))render()},()=>{});
+    db.collection("orders").onSnapshot(snap=>{S.allOrders=snap.docs.flatMap(d=>((d.data()||{}).list||[]).map(o=>({...o,_doc:d.id})));S.loaded.orders=true;if(route().name.startsWith("admin"))render()},()=>{if(S.loaded.orders)return;S.loaded.orders=true;if(route().name.startsWith("admin"))render()});
     db.collection("messages").onSnapshot(snap=>{S.messages=snap.docs.flatMap(d=>((d.data()||{}).list||[]).map(m=>({...m,_doc:d.id})));if(route().name.startsWith("admin"))render()},()=>{});
     try{assetsApi=await window.claude.use("assets")}catch(e){}
   }
@@ -5297,6 +5297,9 @@ function adminShell(tab,body){
     body=`<div class="panel stack"><h3 style="margin:0">No access</h3><p class="muted" style="margin:0">Your account cannot open this page. Ask the shop owner to give you access in Users &amp; admins.</p></div>`}
   if(!S.admin&&!S.adminKnown&&S.mode==="loading")return `<div class="adm adm-wait" aria-busy="true" aria-label="Opening the admin"><div class="adm-top"><span class="sk" style="width:180px;height:34px"></span><span class="sk" style="width:120px;height:34px;margin-left:auto"></span></div><div class="adm-body"><nav class="adm-side">${"<span class=\"sk\"></span>".repeat(9)}</nav><div class="adm-main"><span class="sk" style="height:56px"></span><span class="sk" style="height:220px"></span><span class="sk" style="height:160px"></span></div></div></div>`;
   if(!S.admin)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Admin only</h2><p class="muted">This area is for the store owner and editors.</p><a class="btn" href="/login.php" style="margin-top:8px">Log in</a></div></div>`;
+  /* right after a refresh the data is still on its way: show grey placeholders, not zeros or a "not connected" warning */
+  if(canTab(tab)&&!tab.startsWith("inv-")&&(S.mode==="loading"||(S.mode==="live"&&!S.loaded.orders&&["dashboard","reports","orders"].includes(tab))))
+    body=`<div class="adm-wait stack" aria-busy="true" aria-label="Loading"><span class="sk" style="height:90px"></span><span class="sk" style="height:220px"></span><span class="sk" style="height:160px"></span></div>`;
   const pend=liveOrders().filter(o=>o.status==="Pending").length;
   const cur=(ANAV.flatMap(g=>g[1]).find(x=>x[0]===tab)||["","Admin"])[1];
   const link=([k,l])=>`<a href="#admin-${k}" class="${k===tab?"on":""}">${ADM_IC[k]||""}<span>${l}</span>${k==="orders"&&pend?`<span class="cnt">${pend}</span>`:""}</a>`;
@@ -5309,7 +5312,7 @@ function adminShell(tab,body){
     <a class="adm-logo" href="#admin-dashboard"><img src="/logo.png" alt=""><span><b>Own Beauty BD</b><small>Store admin</small></span></a>
     <span class="adm-cur">${esc(cur)}</span>
     <span class="adm-acts"><button type="button" class="adm-a" data-act="theme" title="Light or dark mode">${isDark()?IC.sun:IC.moon}<span>${isDark()?"Light":"Dark"}</span></button><a class="adm-a" href="/" target="_blank" rel="noopener" title="View shop (opens in a new tab)">${IC.bag}<span>View shop</span></a><a class="adm-a hl" href="/update.php" title="Update website">${IC.ret}<span>Update website</span></a><a class="adm-a" href="/login.php?logout=1" title="Log out">${IC.user}<span>Log out</span></a></span></header>
-   ${S.mode!=="live"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
+   ${S.mode==="demo"?`<div class="notice warn" style="margin:12px 16px 0">The store database isn't connected in this view, so changes here can't be saved.</div>`:""}
    <div class="adm-body"><nav class="adm-side ${S.admNav?"open":""}" aria-label="Admin sections"><div class="adm-sidehead"><b>Menu</b><button type="button" class="close" data-act="admNav" aria-label="Close menu">✕</button></div>${nav}</nav>
     <button type="button" class="adm-scrim" data-act="admNav" aria-label="Close menu" ${S.admNav?"":"hidden"}></button>
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
