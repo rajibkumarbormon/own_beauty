@@ -11,6 +11,7 @@ const OB_COUR_DEFAULT = [
   'carrybee' => ['on' => false, 'clientId' => '', 'clientSecret' => '', 'context' => '', 'storeId' => '', 'sandbox' => false],
   'bdcourier' => ['key' => ''],
   'weight' => 500, 'note' => '', 'autoSync' => true,
+  'sfScore' => false,   // Steadfast fraud check (customer score); off = Steadfast is never asked, sending parcels still works
 ];
 const OB_COUR_SECRET = ['key', 'secret', 'clientSecret', 'pass'];
 const OB_COUR_NAMES = ['steadfast' => 'Steadfast', 'pathao' => 'Pathao', 'carrybee' => 'CarryBee'];
@@ -222,8 +223,13 @@ function ob_fraud(string $phone, bool $fresh = false, bool $auto = false): array
   if (!preg_match('/^01[3-9]\d{8}$/', $ph)) return ['ok' => false, 'error' => 'Not a valid mobile number'];
   $key = 'fraud_' . $ph; $old = json_decode((string)(ob_meta_get($key) ?? ''), true);
   $old = is_array($old) && !empty($old['ok']) ? $old : null;
+  $c = ob_cour_cfg();
+  if (empty($c['sfScore'])) {   // switched off: no search, and no saved Steadfast score either
+    if ($c['bdcourier']['key'] === '') return ['ok' => false, 'error' => 'The Steadfast fraud check is switched off.'];
+    if ($old && ($old['source'] ?? '') === 'Steadfast') $old = null;
+  }
   if (!$fresh && $old && ($old['at'] ?? 0) > time() - (($old['source'] ?? '') === 'Steadfast' ? 604800 : 43200)) return $old + ['cached' => true];
-  $c = ob_cour_cfg(); $out = ['ok' => false, 'phone' => $ph, 'at' => time(), 'parts' => []];
+  $out = ['ok' => false, 'phone' => $ph, 'at' => time(), 'parts' => []];
   if ($c['bdcourier']['key'] !== '') {   // bdcourier.com: Pathao, Steadfast, RedX, Paperfly, CarryBee … together
     [$code, $j, $raw] = ob_jhttp('POST', 'https://bdcourier.com/api/courier-check?phone=' . $ph, ['Authorization' => 'Bearer ' . $c['bdcourier']['key']], '{}');
     $d = $j['courierData'] ?? $j['data'] ?? null;
@@ -236,7 +242,7 @@ function ob_fraud(string $phone, bool $fresh = false, bool $auto = false): array
       $out['ok'] = true;
     } else $out['error'] = 'BD Courier: ' . ob_cour_err($code, $j, $raw);
   }
-  $sf = !$out['ok'] && ob_cour_ready($c, 'steadfast');
+  $sf = !$out['ok'] && !empty($c['sfScore']) && ob_cour_ready($c, 'steadfast');
   if ($sf && $auto) return $old ? $old + ['cached' => true] : ['ok' => false, 'idle' => true];
   if ($sf && ($wait = (int)(ob_meta_get('sf_pause') ?? 0) - time()) > 0) {
     $out['error'] = trim(($out['error'] ?? '') . ' Steadfast search limit reached. Try again in ' . max(1, (int)ceil($wait / 60)) . ' minutes.');

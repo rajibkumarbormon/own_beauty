@@ -5885,7 +5885,7 @@ function phoneStats(){if(S._psAt===S.allOrders)return S._ps;const m={};for(const
 /* courier settings, staff names and incomplete orders: loaded once when the Orders page opens */
 function oLoadExtras(force){if(S.mode!=="live"||(S.oxLoad&&!force))return;S.oxLoad=1;
   Promise.allSettled([obApi("courcfg",{}),obApi("staffnames",{}),obApi("inclist",{})]).then(([c,u,i])=>{if(c.value)S.cour=c.value;if(u.value)S.staff=u.value.staff||[];if(i.value)S.inc=i.value.list||[];if(["admin-orders","admin-courier"].includes(route().name))refresh()})}
-function fraudOn(){if(!S.cour)return false;if(!S.cour.cfg)return !!S.cour.fraud;const c=S.cour.cfg;return !!(c.bdcourier&&c.bdcourier.keySet||S.cour.ready.steadfast)}
+function fraudOn(){if(!S.cour)return false;if(!S.cour.cfg)return !!S.cour.fraud;const c=S.cour.cfg;return !!(c.bdcourier&&c.bdcourier.keySet||c.sfScore&&S.cour.ready.steadfast)}
 /* a customer's record: this shop's own orders first, then the courier's score (Steadfast, or all couriers with a BD Courier key) */
 const FBAND={none:"no finished parcels",low:"1–5 parcels",medium:"6–20 parcels",high:"21–200 parcels",very_high:"200+ parcels"};
 const frCls=r=>r===null?"new":r>=80?"good":r>=50?"mid":"bad";
@@ -5894,7 +5894,7 @@ function frSize(f){return f.total!=null?`${f.success} of ${f.total} delivered`:f
 const frName=f=>f&&f.source&&f.source!=="Steadfast"?"All couriers":"Steadfast";
 function fraudCell(ph,st){if(!ph)return `<small class="muted">No valid number</small>`;
   const f=(S.fraud||{})[ph],s=st&&st.n?st:{n:0,del:0,bad:0},done=s.del+s.bad,own=done?Math.round(s.del*100/done):null,r=frScore(f);
-  const cour=!fraudOn()?`<button type="button" class="frre" data-act="oCourSet">Connect Steadfast score</button>`
+  const cour=!fraudOn()?""
     :!f||f.loading?`<span class="frsf"><small>Steadfast</small> Checking…</span>`
     :f.idle?`<span class="frsf"><small>Steadfast</small> <button type="button" class="frre" data-ofraud="${ph}">Check score</button></span>`
     :!f.ok?`<span class="frsf" title="${esc(f.error||"")}"><small>Steadfast</small> Couldn't check <button type="button" class="frre" data-ofraud="${ph}">Try again</button></span>`
@@ -5905,12 +5905,12 @@ function fraudCell(ph,st){if(!ph)return `<small class="muted">No valid number</s
 function histPop(ph,close){const L=liveOrders().filter(o=>normPh(o.phone)===ph).sort((a,b)=>String(b.date).localeCompare(String(a.date))),s=phoneStats()[ph]||{n:0,del:0,bad:0},done=s.del+s.bad,own=done?Math.round(s.del*100/done):null;
   const f=(S.fraud||{})[ph],r=frScore(f),got=L.filter(o=>o.status==="Delivered").reduce((a,o)=>a+num(o.total),0);
   const names=[...new Set(L.map(o=>o.name).filter(Boolean))].slice(0,3).join(", ");
-  const cour=!fraudOn()?`<p class="muted" style="margin:0">Add your Steadfast keys in Courier &amp; fraud API to see the score.</p>`:!f||f.loading||f.idle?`<p class="muted" style="margin:0">Checking…</p>`
+  const cour=!fraudOn()?"":!f||f.loading||f.idle?`<p class="muted" style="margin:0">Checking…</p>`
     :!f.ok?`<div class="operr"><b>Couldn't check</b><span>${esc(f.error||"")}</span></div>`
     :`<b class="ohnum fr-${frCls(r)}">${r===null?"New":r+"%"}</b><small class="muted">${r===null?"No finished parcels yet":`delivered · ${esc(frSize(f))}`}${f.cancelRatio!=null?`<br>${f.cancelRatio}% cancelled`:""}</small>${f.reports?`<small class="fr-bad"><b>${num(f.reports)} complaint${f.reports===1?"":"s"} by other shops</b></small>`:""}${f.at?`<small class="muted">Checked ${dtStr(f.at*1000)}</small>`:""}${f.note?`<small class="fr-bad">${esc(f.note)}</small>`:""}${(f.parts||[]).length>1?f.parts.map(x=>`<small>${esc(x.name)}: ${num(x.ok)} of ${num(x.total)}</small>`).join(""):""}`;
   return `<div class="omodal opopm"><div class="omodal-card opopc ohistc">${close}<h3>Order history · ${esc(ph)}</h3>${names?`<p class="muted" style="margin:0">${esc(names)}</p>`:""}
     <div class="ohsum"><div><small>This shop</small><b class="ohnum fr-${frCls(own)}">${own===null?"New":own+"%"}</b><small class="muted">${s.n} order${s.n===1?"":"s"} · ${s.del} delivered · ${s.bad} cancelled/returned${s.n-done?` · ${s.n-done} in progress`:""}<br>Delivered value ${fmt(got)}</small></div>
-     <div><small>${frName(f)}</small>${cour}${fraudOn()&&f&&!f.loading&&!f.idle?`<button type="button" class="frre" data-ofraudf="${ph}">Check again</button>`:""}</div></div>
+     ${fraudOn()?`<div><small>${frName(f)}</small>${cour}${f&&!f.loading&&!f.idle?`<button type="button" class="frre" data-ofraudf="${ph}">Check again</button>`:""}</div>`:""}</div>
     <div class="ohlist">${L.map(o=>`<div class="ohrow"><div><button type="button" class="oidl" data-oview="${esc(oKey(o))}">#${esc(o.id)}</button><small class="muted">${dtStr(o.date)} · ${(o.items||[]).length} product${(o.items||[]).length===1?"":"s"}</small>${o.courier||o.trk?`<small>${esc(o.courier||"Courier")}${o.trk?" · "+esc(o.trk):""}${o.cstatus?" · "+esc(String(o.cstatus).replace(/_/g," ")):""}</small>`:""}</div><div class="ohr"><b class="num">${fmt(o.total)}</b><span class="ostat st-${stc(o.status||"Pending")}">${esc(stL(o.status||"Pending"))}</span></div></div>`).join("")||`<p class="muted">No orders from this number.</p>`}</div></div></div>`}
 function oAutoFraud(pg){if(!fraudOn())return;S.fraud=S.fraud||{};const want=pg.map(o=>normPh(o.phone)).filter(k=>k&&!S.fraud[k]);
   [...new Set(want)].forEach(k=>oFraud(k,false,true,true))}
@@ -5966,7 +5966,8 @@ function courierSettings(){const C=S.cour;if(!C)return `<p class="muted">Loading
    ${box("pathao","Pathao","merchant.pathao.com → <b>Developer API</b> → Generate credentials. Username and password are your Pathao merchant login. Press Test connection to see your Store ID.",`<div class="grid2">${txt("pathao","clientId","Client ID")}${sec("pathao","clientSecret","Client secret")}${txt("pathao","user","Merchant email")}${sec("pathao","pass","Merchant password")}${txt("pathao","storeId","Store ID")}</div>${sw("pathao","sandbox","Sandbox (test) account")}`)}
    ${box("carrybee","CarryBee","merchant.carrybee.com → <b>API Credentials</b>: Client ID, Client Secret and Client Context. Press Test connection to see your Store ID.",`<div class="grid2">${txt("carrybee","clientId","Client ID")}${sec("carrybee","clientSecret","Client secret")}${txt("carrybee","context","Client context")}${txt("carrybee","storeId","Store ID")}</div>${sw("carrybee","sandbox","Sandbox (test) account")}`)}
    <div class="panel stack cset"><div class="row between"><h3 style="margin:0">Customer courier score</h3><span class="pill ${fraudOn()?"st-Delivered":""}">${fraudOn()?"On":"Off"}</span></div>
-     <p class="muted" style="margin:0">Shows how often a mobile number receives its parcels, next to its order history in your shop, before you confirm a COD order. With a <b>bdcourier.com</b> API key it covers all couriers (Pathao, Steadfast, RedX, Paperfly, CarryBee…). Without it, your Steadfast keys show Steadfast's own success % (Steadfast gives a percentage and a parcel range, not each order). Steadfast allows a limited number of searches, so its score is checked only when you open a customer's history, and kept for 7 days.</p>
+     <p class="muted" style="margin:0">Shows how often a mobile number receives its parcels, next to its order history in your shop, before you confirm a COD order. With a <b>bdcourier.com</b> API key it covers all couriers (Pathao, Steadfast, RedX, Paperfly, CarryBee…). Without it, switch on the Steadfast fraud check below and your Steadfast keys show Steadfast's own success % (Steadfast gives a percentage and a parcel range, not each order). Steadfast allows a limited number of searches, so its score is checked only when you open a customer's history, and kept for 7 days.</p>
+     <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" data-cf="sfScore" ${c.sfScore?"checked":""}> Steadfast fraud check (sending parcels works even when this is off)</label>
      ${sec("bdcourier","key","bdcourier.com API key","optional")}
      <div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="courSave">Save</button></div></div>
    <div class="panel stack cset"><h3 style="margin:0">Parcel details</h3>

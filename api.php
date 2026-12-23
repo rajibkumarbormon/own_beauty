@@ -146,7 +146,7 @@ try {
       if (!empty($in['save'])) $c = ob_cour_save((array)($in['cfg'] ?? [])); else $c = ob_cour_cfg();
       $ready = []; foreach (OB_COUR_NAMES as $k => $n) $ready[$k] = ob_cour_ready($c, $k);
       // staff: only which couriers are connected and whether fraud check works (for the Orders page), never the settings
-      if (!$isOwner) ob_json(['ready' => $ready, 'names' => OB_COUR_NAMES, 'fraud' => $ready['steadfast'] || trim((string)($c['bdcourier']['key'] ?? '')) !== '', 'owner' => false]);
+      if (!$isOwner) ob_json(['ready' => $ready, 'names' => OB_COUR_NAMES, 'fraud' => ($ready['steadfast'] && !empty($c['sfScore'])) || trim((string)($c['bdcourier']['key'] ?? '')) !== '', 'owner' => false]);
       $test = null;
       if (!empty($in['test']) && isset(OB_COUR_NAMES[$in['test']])) {   // check the keys without booking anything
         $p = (string)$in['test'];
