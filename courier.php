@@ -238,10 +238,17 @@ function ob_fraud(string $phone, bool $fresh = false): array {
       $out = ['ok' => true, 'phone' => $ph, 'at' => time(), 'source' => 'Steadfast', 'total' => (int)$d['total_parcels'], 'success' => (int)($d['delivered_parcels'] ?? 0),
         'cancel' => (int)($d['cancelled_parcels'] ?? 0), 'risk' => (string)($d['risk_level'] ?? ''), 'reports' => (int)($d['merchant_reports'] ?? 0), 'parts' => []];
       $out['parts'][] = ['name' => 'Steadfast', 'total' => $out['total'], 'ok' => $out['success'], 'bad' => $out['cancel']];
+    } elseif (is_array($d) && $code >= 200 && $code < 300 && (array_key_exists('delivery_ratio', $d) || isset($d['volume_band']))) {
+      // since autumn 2026 Steadfast gives percentages and a size band, no parcel counts; an empty ratio = no finished parcels yet
+      $pc = fn($v) => is_numeric($v) ? max(0, min(100, (int)round((float)$v))) : null;
+      $rep = $d['total_reports'] ?? $d['fraud_reports'] ?? 0;
+      $out = ['ok' => true, 'phone' => $ph, 'at' => time(), 'source' => 'Steadfast', 'total' => null, 'success' => null, 'cancel' => null, 'parts' => [],
+        'ratio' => $pc($d['delivery_ratio'] ?? null), 'cancelRatio' => $pc($d['cancellation_ratio'] ?? null), 'band' => is_string($d['volume_band'] ?? null) ? $d['volume_band'] : '',
+        'range' => is_scalar($d['volume_range'] ?? null) ? (string)$d['volume_range'] : '', 'reports' => is_array($rep) ? count($rep) : (int)$rep];
     } else $out['error'] = trim(($out['error'] ?? '') . ' Steadfast: ' . ob_cour_err($code, is_array($j) ? $j : null, $raw));
   }
   if (!$out['ok'] && empty($out['error'])) $out['error'] = 'Add a BD Courier key or your Steadfast keys in Courier settings to check couriers.';
-  if ($out['ok']) { $out['ratio'] = $out['total'] ? round($out['success'] * 100 / $out['total']) : null; ob_meta_set($key, json_encode($out)); }
+  if ($out['ok']) { if ($out['total'] !== null) $out['ratio'] = $out['total'] ? round($out['success'] * 100 / $out['total']) : null; ob_meta_set($key, json_encode($out)); }
   return $out;
 }
 
