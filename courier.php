@@ -213,11 +213,16 @@ function ob_cour_sync(int $max = 40, int $budget = 50): array {
 }
 
 /** Fraud check: how this mobile number did with couriers (all shops), kept for 12 hours. */
-function ob_fraud(string $phone, bool $fresh = false): array {
+/**
+ * A customer's courier record. Steadfast allows only a limited number of searches, so its score is kept for 7 days and
+ * $auto (the Orders list filling itself) never asks Steadfast: only opening a customer's history does. After a 429 it waits 30 minutes.
+ */
+function ob_fraud(string $phone, bool $fresh = false, bool $auto = false): array {
   $ph = ob_cour_phone($phone);
   if (!preg_match('/^01[3-9]\d{8}$/', $ph)) return ['ok' => false, 'error' => 'Not a valid mobile number'];
   $key = 'fraud_' . $ph; $old = json_decode((string)(ob_meta_get($key) ?? ''), true);
-  if (!$fresh && is_array($old) && ($old['at'] ?? 0) > time() - 43200) return $old + ['cached' => true];
+  $old = is_array($old) && !empty($old['ok']) ? $old : null;
+  if (!$fresh && $old && ($old['at'] ?? 0) > time() - (($old['source'] ?? '') === 'Steadfast' ? 604800 : 43200)) return $old + ['cached' => true];
   $c = ob_cour_cfg(); $out = ['ok' => false, 'phone' => $ph, 'at' => time(), 'parts' => []];
   if ($c['bdcourier']['key'] !== '') {   // bdcourier.com: Pathao, Steadfast, RedX, Paperfly, CarryBee … together
     [$code, $j, $raw] = ob_jhttp('POST', 'https://bdcourier.com/api/courier-check?phone=' . $ph, ['Authorization' => 'Bearer ' . $c['bdcourier']['key']], '{}');
@@ -231,8 +236,13 @@ function ob_fraud(string $phone, bool $fresh = false): array {
       $out['ok'] = true;
     } else $out['error'] = 'BD Courier: ' . ob_cour_err($code, $j, $raw);
   }
-  if (!$out['ok'] && ob_cour_ready($c, 'steadfast')) {   // Steadfast's own score (its parcels only)
+  $sf = !$out['ok'] && ob_cour_ready($c, 'steadfast');
+  if ($sf && $auto) return $old ? $old + ['cached' => true] : ['ok' => false, 'idle' => true];
+  if ($sf && ($wait = (int)(ob_meta_get('sf_pause') ?? 0) - time()) > 0) {
+    $out['error'] = trim(($out['error'] ?? '') . ' Steadfast search limit reached. Try again in ' . max(1, (int)ceil($wait / 60)) . ' minutes.');
+  } elseif ($sf) {   // Steadfast's own score (its parcels only)
     [$code, $j, $raw] = ob_jhttp('GET', 'https://portal.packzy.com/api/v1/fraud_check/score/' . $ph, ob_cour_headers($c, 'steadfast'));
+    if ($code === 429) ob_meta_set('sf_pause', (string)(time() + 1800));
     $d = isset($j['data']) && is_array($j['data']) ? $j['data'] : $j;
     if (is_array($d) && isset($d['total_parcels'])) {
       $out = ['ok' => true, 'phone' => $ph, 'at' => time(), 'source' => 'Steadfast', 'total' => (int)$d['total_parcels'], 'success' => (int)($d['delivered_parcels'] ?? 0),
@@ -245,9 +255,11 @@ function ob_fraud(string $phone, bool $fresh = false): array {
       $out = ['ok' => true, 'phone' => $ph, 'at' => time(), 'source' => 'Steadfast', 'total' => null, 'success' => null, 'cancel' => null, 'parts' => [],
         'ratio' => $pc($d['delivery_ratio'] ?? null), 'cancelRatio' => $pc($d['cancellation_ratio'] ?? null), 'band' => is_string($d['volume_band'] ?? null) ? $d['volume_band'] : '',
         'range' => is_scalar($d['volume_range'] ?? null) ? (string)$d['volume_range'] : '', 'reports' => is_array($rep) ? count($rep) : (int)$rep];
-    } else $out['error'] = trim(($out['error'] ?? '') . ' Steadfast: ' . ob_cour_err($code, is_array($j) ? $j : null, $raw));
+    } elseif ($code === 429) $out['error'] = trim(($out['error'] ?? '') . ' Steadfast search limit reached: your account has used all its searches for now. Try again later.');
+    else $out['error'] = trim(($out['error'] ?? '') . ' Steadfast: ' . ob_cour_err($code, is_array($j) ? $j : null, $raw));
   }
   if (!$out['ok'] && empty($out['error'])) $out['error'] = 'Add a BD Courier key or your Steadfast keys in Courier settings to check couriers.';
+  if (!$out['ok'] && $old) return $old + ['cached' => true, 'note' => $out['error']];   // an older score is better than none
   if ($out['ok']) { if ($out['total'] !== null) $out['ratio'] = $out['total'] ? round($out['success'] * 100 / $out['total']) : null; ob_meta_set($key, json_encode($out)); }
   return $out;
 }

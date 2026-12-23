@@ -182,7 +182,7 @@ try {
       ob_json(['ok' => true, 'raw' => $r['raw'], 'order' => $hit]);
     }
     if ($a === 'coursync') ob_json(['ok' => true] + ob_cour_sync(25, 40));
-    if ($a === 'fraud') ob_json(ob_fraud($str('phone', 20), !empty($in['fresh'])));
+    if ($a === 'fraud') ob_json(ob_fraud($str('phone', 20), !empty($in['fresh']), !empty($in['auto'])));
     if ($a === 'inclist') ob_json(['list' => ob_inc_list()]);
     if ($a === 'incdel') { $ph = ob_cour_phone($str('phone', 20)); ob_inc_save(array_filter(ob_inc_list(), fn($x) => ($x['phone'] ?? '') !== $ph)); ob_json(['ok' => true, 'list' => ob_inc_list()]); }
   }
