@@ -64,8 +64,8 @@ function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force =
   if (!$c['key'] && $c['provider'] !== 'custom') return $skip('Not sent: API key is missing');
   if ($c['provider'] === 'barta' && ($c['user'] === '' || $c['pass'] === '' || $c['sender'] === '')) return $skip('Not sent: Barta needs a username, password and Sender ID (Admin → SMS → Gateway)');
   switch ($c['provider']) {
-    case 'barta':   // Barta Gateway (Digicon): JSON body + X-api-key header; answers {"status":"Success"}
-      $r = ob_http('POST', 'https://barta.digicontechnologies.com/api/send/message', json_encode(['username' => $c['user'], 'password' => $c['pass'], 'smsType' => 'TRANSACTIONAL', 'senderCli' => $c['sender'], 'message' => $msg, 'recipients' => [$n88]], JSON_UNESCAPED_UNICODE),
+    case 'barta':   // Barta Gateway (Digicon): JSON body + X-api-key header; recipients must be a plain string (their guide shows a list, the server refuses it); answers {"status":"Success"}
+      $r = ob_http('POST', 'https://barta.digicontechnologies.com/api/send/message', json_encode(['username' => $c['user'], 'password' => $c['pass'], 'smsType' => 'TRANSACTIONAL', 'senderCli' => $c['sender'], 'message' => $msg, 'recipients' => $n88], JSON_UNESCAPED_UNICODE),
         ['Content-Type: application/json', 'Accept: application/json', 'X-api-key: ' . $c['key']], 15);
       $j = json_decode($r['body'], true); $ok = $r['code'] >= 200 && $r['code'] < 300 && is_array($j) && is_string($j['status'] ?? null) && strcasecmp(trim($j['status']), 'success') === 0; break;
     case 'bulksmsbd':
