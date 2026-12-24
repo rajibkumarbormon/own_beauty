@@ -91,7 +91,8 @@ try {
     // after answering, keep wholesale prices and stock fresh when a sync is due (the visitor does not wait for it).
     // Wholesale sync lives in the inventory app (the inventory/ folder of this site, Admin → Inventory).
     ob_json_then(['uid' => $uid, 'admin' => $admin, 'perms' => $admin ? $perm['shop'] : [], 'invPerms' => $admin ? $perm['inv'] : [], 'owner' => $isOwner, 'user' => ob_public_user($me), 'otp' => ['register' => $sc['on'] && $sc['otpRegister'], 'reset' => $sc['on'] && $sc['otpReset']]],
-      function () { session_write_close(); $d = __DIR__ . '/inventory'; if (is_file($d . '/wholesale.php')) { require_once $d . '/wholesale.php'; ws_maybe_sync(); } }); }
+      function () { session_write_close(); $d = __DIR__ . '/inventory'; if (is_file($d . '/wholesale.php')) { require_once $d . '/wholesale.php'; ws_maybe_sync(); }
+        require_once __DIR__ . '/courier.php'; ob_cour_maybe_sync(); }); }
 
   // ---- one-time codes by SMS ----
   if ($a === 'otpsend' || $a === 'otpreset') {

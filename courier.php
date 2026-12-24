@@ -183,6 +183,7 @@ function ob_order_patch(string $doc, string $id, callable $mut, string $by = 'ad
   }
   if (!$hit) return null;
   ob_put('orders', $doc, $after);
+  $GLOBALS['OB_SMS_FROM'] = microtime(true);
   try { ob_after_orders($before, $after, true); } catch (Throwable $e) { error_log('Own Beauty BD order patch: ' . $e->getMessage()); }
   return $hit;
 }
@@ -193,9 +194,17 @@ function ob_order_find(string $id): ?array {
   return null;
 }
 
+/** Visitors keep this going: about every 10 minutes the couriers are asked, so the "delivered" SMS does not wait for the hourly check (uptime.php). */
+function ob_cour_maybe_sync(): void {
+  if ((int)(ob_meta_get('cour_try') ?? 0) > time() - 600) return;
+  $c = ob_cour_cfg(); if (empty($c['autoSync'])) return;
+  foreach (array_keys(OB_COUR_NAMES) as $p) if (ob_cour_ready($c, $p)) { ob_cour_sync(30, 25); return; }
+}
+
 /** Ask the couriers about every parcel still on the way, and move delivered or returned ones. */
 function ob_cour_sync(int $max = 40, int $budget = 50): array {
   $c = ob_cour_cfg(); $t0 = time(); $n = 0; $moved = [];
+  ob_meta_set('cour_try', (string)$t0);
   $rows = [];
   foreach (ob_pdo()->query("SELECT id, data FROM ob_docs WHERE col='orders'") as $r)
     foreach ((json_decode($r['data'], true)['list'] ?? []) as $o)

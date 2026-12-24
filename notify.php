@@ -33,21 +33,25 @@ function ob_capi_cfg(): array { return ob_cfg('capi_cfg', OB_CAPI_DEFAULT); }
 function ob_store(): array { return ob_get('config', 'store') ?: []; }
 
 function ob_http(string $method, string $url, $body = null, array $headers = [], int $timeout = 8): array {
-  $ch = curl_init($url);
-  $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_HTTPHEADER => $headers, CURLOPT_USERAGENT => 'OwnBeauty/1.0'];
+  static $ch = null;   // one line stays open, so several SMS in a row do not connect again each time
+  if ($ch) curl_reset($ch); else $ch = curl_init();
+  $opt = [CURLOPT_URL => $url, CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_HTTPHEADER => $headers, CURLOPT_USERAGENT => 'OwnBeauty/1.0'];
   if ($method === 'POST') { $opt[CURLOPT_POST] = true; $opt[CURLOPT_POSTFIELDS] = is_array($body) ? http_build_query($body) : (string)$body; }
   curl_setopt_array($ch, $opt);
-  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
+  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch);
+  if ($res === false && !curl_getinfo($ch, CURLINFO_PRETRANSFER_TIME)) {   // could not even connect, so nothing was sent: one more try at once
+    $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch);
+  }
   return ['code' => $code, 'body' => $res === false ? '' : (string)$res, 'err' => $err];
 }
 function ob_sms_number(string $p, bool $with88 = true): string { $p = ob_norm_phone($p); return $p ? ($with88 ? '88' . $p : $p) : ''; }
 
 const OB_SMS_TYPE = ['test' => 1, 'otp' => 1, 'order' => 1, 'status' => 1, 'paid' => 1, 'review' => 1, 'admin' => 1, 'custom' => 1];
 // every SMS (sent, failed or skipped) goes into the log shown in Admin → SMS → History; codes are never stored
-function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false): void {
+function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false, array $more = []): void {
   if ($type === 'otp') $msg = preg_replace('/\b\d{4,8}\b/', '••••••', $msg);
   $log = json_decode((string)ob_meta_get('sms_log'), true) ?: [];
-  array_unshift($log, ['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped]);
+  array_unshift($log, ['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped] + $more);
   ob_meta_set('sms_log', json_encode(array_slice($log, 0, 400), JSON_UNESCAPED_UNICODE));
   if ($ok) { $k = 'sms_n_' . date('Ym'); ob_meta_set($k, (string)((int)(ob_meta_get($k) ?? 0) + max(1, ob_sms_parts($msg)))); }
 }
@@ -58,36 +62,42 @@ function ob_sms_parts(string $m): int { $u = preg_match('/[^\x00-\x7F]/', $m); $
 function ob_sms_send(string $phone, string $msg, ?array $c = null, bool $force = false, string $type = 'custom', string $ref = ''): array {
   $c = $c ?: ob_sms_cfg();
   $msg = trim((string)preg_replace('/[ \t]{2,}/', ' ', $msg));
+  // one curly quote, long dash or ৳ turns an English SMS into the 70-letter kind (more parts, slower and dearer): use the plain sign
+  $plain = strtr($msg, ['‘' => "'", '’' => "'", '“' => '"', '”' => '"', '–' => '-', '—' => '-', '…' => '...', '৳' => 'Tk ', "\u{00A0}" => ' ']);
+  if (!preg_match('/[^\x00-\x7F]/', $plain)) $msg = (string)preg_replace('/ {2,}/', ' ', $plain);
   $skip = function (string $why) use ($phone, $msg, $type, $ref) { ob_sms_log(ob_sms_number($phone, false) ?: $phone, $msg, false, $why, $type, $ref, true); return [false, $why]; };
   if (!$c['on'] && !$force) return $skip('Not sent: SMS master switch is off (Admin → SMS → Gateway)');
   $n88 = ob_sms_number($phone); if (!$n88) return $skip('Not sent: not a valid Bangladeshi mobile number');
   if (!$c['key'] && $c['provider'] !== 'custom') return $skip('Not sent: API key is missing');
   if ($c['provider'] === 'barta' && ($c['user'] === '' || $c['pass'] === '' || $c['sender'] === '')) return $skip('Not sent: Barta needs a username, password and Sender ID (Admin → SMS → Gateway)');
+  $t0 = microtime(true);
   switch ($c['provider']) {
     case 'barta':   // Barta Gateway (Digicon): JSON body + X-api-key header; recipients must be a plain string (their guide shows a list, the server refuses it); answers {"status":"Success"}
       $r = ob_http('POST', 'https://barta.digicontechnologies.com/api/send/message', json_encode(['username' => $c['user'], 'password' => $c['pass'], 'smsType' => 'TRANSACTIONAL', 'senderCli' => $c['sender'], 'message' => $msg, 'recipients' => $n88], JSON_UNESCAPED_UNICODE),
         ['Content-Type: application/json', 'Accept: application/json', 'X-api-key: ' . $c['key']], 15);
       $j = json_decode($r['body'], true); $ok = $r['code'] >= 200 && $r['code'] < 300 && is_array($j) && is_string($j['status'] ?? null) && strcasecmp(trim($j['status']), 'success') === 0; break;
     case 'bulksmsbd':
-      $r = ob_http('GET', 'http://bulksmsbd.net/api/smsapi?' . http_build_query(['api_key' => $c['key'], 'type' => 'text', 'number' => $n88, 'senderid' => $c['sender'], 'message' => $msg]));
+      $r = ob_http('GET', 'http://bulksmsbd.net/api/smsapi?' . http_build_query(['api_key' => $c['key'], 'type' => 'text', 'number' => $n88, 'senderid' => $c['sender'], 'message' => $msg]), null, [], 15);
       $j = json_decode($r['body'], true); $ok = isset($j['response_code']) && (int)$j['response_code'] === 202; break;
     case 'smsnetbd':
       $q = ['api_key' => $c['key'], 'msg' => $msg, 'to' => $n88]; if ($c['sender']) $q['sender_id'] = $c['sender'];
-      $r = ob_http('POST', 'https://api.sms.net.bd/sendsms', $q);
+      $r = ob_http('POST', 'https://api.sms.net.bd/sendsms', $q, [], 15);
       $j = json_decode($r['body'], true); $ok = isset($j['error']) && (int)$j['error'] === 0; break;
     case 'greenweb':
-      $r = ob_http('POST', 'https://api.greenweb.com.bd/api.php', ['token' => $c['key'], 'to' => $n88, 'message' => $msg]);
+      $r = ob_http('POST', 'https://api.greenweb.com.bd/api.php', ['token' => $c['key'], 'to' => $n88, 'message' => $msg], [], 15);
       $ok = stripos($r['body'], 'Ok:') !== false; break;
     default: // custom gateway: {number} {number88} {message} {apikey} {sender}
       $map = ['{number}' => ob_sms_number($phone, false), '{number88}' => $n88, '{message}' => rawurlencode($msg), '{apikey}' => rawurlencode($c['key']), '{sender}' => rawurlencode($c['sender'])];
       $url = strtr($c['url'], $map);
       if (!preg_match('#^https?://#i', $url)) return [false, 'Custom gateway URL must start with http:// or https://'];
-      if ($c['method'] === 'POST') { [$base, $qs] = array_pad(explode('?', $url, 2), 2, ''); $r = ob_http('POST', $base, $qs); }
-      else $r = ob_http('GET', $url);
+      if ($c['method'] === 'POST') { [$base, $qs] = array_pad(explode('?', $url, 2), 2, ''); $r = ob_http('POST', $base, $qs, [], 15); }
+      else $r = ob_http('GET', $url, null, [], 15);
       $ok = $r['code'] >= 200 && $r['code'] < 300 && ($c['okText'] === '' || stripos($r['body'], $c['okText']) !== false);
   }
   $info = $r['err'] ?: ('HTTP ' . $r['code'] . ' ' . trim(strip_tags($r['body'])));
-  ob_sms_log(ob_sms_number($phone, false), $msg, $ok, $info, $type, $ref);
+  // how long the SMS company took to take it (ms), and how long after the order or the button press that was (w)
+  $end = microtime(true); $from = (float)($GLOBALS['OB_SMS_FROM'] ?? $_SERVER['REQUEST_TIME_FLOAT'] ?? $t0);
+  ob_sms_log(ob_sms_number($phone, false), $msg, $ok, $info, $type, $ref, false, ['ms' => (int)round(($end - $t0) * 1000), 'w' => (int)round(($end - $from) * 1000)]);
   return [$ok, $info];
 }
 function ob_sms_balance(array $c): string {
@@ -168,7 +178,11 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
     if (!isset($old[$o['id']])) {
       if (!empty($o['phone'])) { require_once __DIR__ . '/courier.php'; ob_inc_drop((string)$o['phone']); }
       // limits stop anyone from using fake orders to send many SMS
-      if (!$byAdmin && (ob_rate_hit('neword' . ob_ip(), 3, 3600) || (!empty($o['phone']) && ob_rate_hit('neword' . ob_norm_phone($o['phone']), 3, 3600)))) continue;
+      // (many customers of one mobile company share an address, so that limit is wider than the one for a number)
+      if (!$byAdmin && (ob_rate_hit('neword' . ob_ip(), 15, 3600) || (!empty($o['phone']) && ob_rate_hit('neword' . ob_norm_phone($o['phone']), 3, 3600)))) {
+        if ($sms['orderCustomer'] && !empty($o['phone'])) ob_sms_log(ob_sms_number($o['phone'], false), ob_fill($sms['tpl']['order'], $v), false, 'Not sent: too many orders from this number or address in one hour', 'order', $o['id'], true);
+        continue;
+      }
       if ($sms['orderCustomer'] && !empty($o['phone'])) ob_sms_send($o['phone'], ob_fill($sms['tpl']['order'], $v), $sms, false, 'order', $o['id']);
       if ($sms['adminAlert']) foreach (preg_split('/[\s,]+/', $sms['adminNumbers']) as $n) if (trim($n) !== '') ob_sms_send($n, ob_fill($sms['tpl']['admin'], $v), $sms, false, 'admin', $o['id']);
       $items = $o['items'] ?? [];
@@ -196,6 +210,7 @@ function ob_after_orders(?array $before, array $after, bool $byAdmin = false): v
 // send the answer to the browser first, then do slow work (SMS, Meta) without making the customer wait
 function ob_json_then(array $x, callable $after): void {
   ignore_user_abort(true);
+  if (session_status() === PHP_SESSION_ACTIVE) session_write_close();   // else the next click of the same person waits until the SMS is out
   http_response_code(200); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
   $out = json_encode($x, JSON_UNESCAPED_UNICODE); header('Content-Length: ' . strlen($out)); header('Connection: close');
   echo $out; @ob_end_flush(); @flush();
