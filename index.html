@@ -663,6 +663,7 @@ section.s{padding-block:22px}
 .abr-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 76px}.abr-row:last-child{border:0}.abr-row .md-choose{margin:0}
 .abr-pic{display:grid;place-items:center;height:54px;padding:6px;border-radius:10px;background:#fff;color:#7A6571;box-shadow:inset 0 0 0 1px var(--line)}.abr-pic img{width:100%;height:42px;object-fit:contain}.abr-n{display:grid;min-width:0}
 @media (max-width:600px){.abr-row{grid-template-columns:84px minmax(0,1fr)}.abr-row>.row{grid-column:1/-1}}
+.abr-lk{grid-column:1/-1;display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:var(--bg,#F7F2F4);font-size:14px}.abr-lk label{font-weight:600}.abr-lk .in{flex:1;min-width:180px}.abr-err{margin:0;color:#C22A4C}.abr-opts{display:flex;flex-wrap:wrap;gap:8px}.abr-opts button{width:128px;height:64px;padding:8px;border:0;border-radius:10px;background:#fff linear-gradient(#0000,#0000);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.abr-opts button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #E5436A}.abr-opts img{width:100%;height:100%;object-fit:contain;background:#D9CFD4}
 /* footer */
 footer{margin-top:20px;background:var(--soft);border-top:1px solid var(--line)}
 .fcols{display:grid;grid-template-columns:1.5fr repeat(3,1fr) 1.3fr 1.3fr;gap:24px;padding-block:34px}
@@ -5873,16 +5874,46 @@ V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p
 const abrLogo=b=>hd().brandLogos[brKey(b)]?"/_blob/"+hd().brandLogos[brKey(b)]:(_blMap[brKey(b)]||(brandLogo(b),_blMap[brKey(b)]||""));
 function abrRows(){const A=S.abr,q=brKey(A.q),L=S._abl.filter(x=>(!q||brKey(x.b).includes(q))&&(!A.no||!abrLogo(x.b)));
   return L.map(x=>{const k=brKey(x.b),lg=abrLogo(x.b);return `<div class="abr-row"><span class="abr-pic">${lg?`<img src="${lg}" alt="" loading="lazy">`:`<small>No logo</small>`}</span><span class="abr-n"><b>${esc(x.b)}</b><small class="muted">${brCount(x.n)}</small></span>
-    <span class="row">${k?mediaBtn("brand:"+k):""}${hd().brandLogos[k]?`<button class="rm" type="button" data-abrrm="${k}">Remove</button>`:""}</span></div>`}).join("")||`<p class="muted">No brands match.</p>`}
+    <span class="row">${k&&assetsApi?`<button type="button" class="btn sm" data-abrlk="${k}" aria-expanded="${A.link===k}">Logo from link</button>`:""}${k?mediaBtn("brand:"+k):""}${hd().brandLogos[k]?`<button class="rm" type="button" data-abrrm="${k}">Remove</button>`:""}</span>${A.link===k?abrLinkBox(x):""}</div>`}).join("")||`<p class="muted">No brands match.</p>`}
+function abrLinkBox(x){const A=S.abr;return `<form class="abr-lk" data-abrform="${brKey(x.b)}"><label for="abrLk">Website or logo picture address for ${esc(x.b)}</label>
+   <span class="row"><input class="in" id="abrLk" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(A.url||"")}" ${A.busy?"disabled":""}><button class="btn sm" ${A.busy?"disabled":""}>${A.busy?"Working…":"Get logo"}</button></span>
+   ${A.err?`<p class="abr-err" role="alert">${esc(A.err)}</p>`:""}${A.pics?`<p style="margin:0">${A.sure?"Saved the first one. Not the right logo? Pick another:":`This page does not clearly name ${esc(x.b)}. Pick the right logo, or paste another link:`}</p><span class="abr-opts">${A.pics.map((p,i)=>`<button type="button" data-abrpick="${i}" aria-pressed="${A.sel===i}" aria-label="Use picture ${i+1}" ${A.busy?"disabled":""}><img src="${esc(p)}" alt=""></button>`).join("")}</span>`:""}</form>`}
+// every logo gets the same treatment: empty edges cut off, at most 480 x 200, WebP. All-white logos are turned dark, because the logo boxes are white.
+async function logoFit(src,name){const im=new Image();im.src=src;try{await im.decode()}catch(e){throw new Error("That picture could not be opened")}
+  const svg=/^data:image\/svg/.test(src);let w=im.naturalWidth||600,h=im.naturalHeight||300;const k0=svg?1200/Math.max(w,h):Math.min(1,1600/Math.max(w,h));w=Math.max(1,Math.round(w*k0));h=Math.max(1,Math.round(h*k0));
+  const mk=(a,b)=>{const c=document.createElement("canvas");c.width=a;c.height=b;return c},c=mk(w,h),g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0,w,h);const D=g.getImageData(0,0,w,h),d=D.data;
+  const clear=d[3]<20,R=d[0],G=d[1],B=d[2];let x0=w,y0=h,x1=-1,y1=-1,seen=0,light=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<20||(!clear&&Math.abs(d[i]-R)+Math.abs(d[i+1]-G)+Math.abs(d[i+2]-B)<30))continue;seen++;if(d[i]>225&&d[i+1]>225&&d[i+2]>225)light++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(!seen)throw new Error("There is no logo in that picture");
+  if(clear&&light>seen*.97){for(let i=0;i<d.length;i+=4){d[i]=36;d[i+1]=16;d[i+2]=25}g.putImageData(D,0,0)}
+  if(!clear&&(R+G+B)<690){x0=0;y0=0;x1=w-1;y1=h-1}/* a coloured background is part of the logo */
+  const cw=x1-x0+1,ch=y1-y0+1;if(cw<48&&ch<48)throw new Error("That picture is too small for a logo");
+  const k=Math.min(1,480/cw,200/ch);let S0=c,sx=x0,sy=y0,sw=cw,sh=ch;const tw=Math.max(1,Math.round(cw*k)),th=Math.max(1,Math.round(ch*k));
+  while(sw/2>tw){const n=mk(Math.ceil(sw/2),Math.ceil(sh/2));n.getContext("2d").drawImage(S0,sx,sy,sw,sh,0,0,n.width,n.height);S0=n;sx=sy=0;sw=n.width;sh=n.height}/* halve step by step: keeps thin letters sharp */
+  const o=mk(tw,th),q=o.getContext("2d");q.imageSmoothingQuality="high";q.drawImage(S0,sx,sy,sw,sh,0,0,tw,th);
+  const b=await new Promise(z=>o.toBlob(z,"image/webp",.9));if(!b)throw new Error("That picture could not be compressed");if(src.startsWith("blob:"))URL.revokeObjectURL(src);
+  return new File([b],slug(name||"brand")+"-logo."+(b.type==="image/webp"?"webp":"png"),{type:b.type})}
+// saves only this logo: other changes on the page still wait for the Save button
+async function abrPut(k,name,src){if(!db||S.mode!=="live"||!S.homeOk)throw new Error("Your saved settings are still loading. Try again in a moment.");
+  const id=(await assetsApi.upload(await logoFit(src,name))).id,H=JSON.parse(JSON.stringify(S.home||{}));H.brandLogos={...(H.brandLogos&&!Array.isArray(H.brandLogos)?H.brandLogos:{}),[k]:id};
+  await db.doc("config/home").set(H);S.home=H;hd().brandLogos[k]=id;if(S.md)S.md.asked=false}
+const abrDraw=()=>{if(route().name==="admin-brands")refresh()};
+async function abrGet(k){const A=S.abr,x=S._abl.find(z=>brKey(z.b)===k);if(!x||A.busy)return;A.url=($("abrLk")||{}).value||"";A.err="";A.pics=null;if(!A.url.trim()){A.err="Paste a link first.";abrDraw();return}
+  A.busy=true;abrDraw();try{const r=await obApi("logofind",{url:A.url,brand:x.b});A.pics=r.pics;A.sure=r.sure;A.sel=-1;if(r.sure){await abrPut(k,x.b,r.pics[0]);A.sel=0;if(r.pics.length<2){A.link="";A.pics=null;A.url=""}toast(x.b+" logo saved")}}catch(e){A.err=e.message||"That did not work. Try another link.";if(A.sel!==0)A.sure=false}
+  A.busy=false;abrDraw()}
+async function abrPick(i){const A=S.abr,k=A.link,x=S._abl.find(z=>brKey(z.b)===k);if(!x||A.busy||!A.pics)return;A.busy=true;A.err="";abrDraw();try{await abrPut(k,x.b,A.pics[i]);A.link="";A.pics=null;A.url="";toast(x.b+" logo saved")}catch(e){A.err=e.message||"Couldn't save"}A.busy=false;abrDraw()}
+document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("[data-abrform]");if(f){e.preventDefault();e.stopImmediatePropagation();abrGet(f.dataset.abrform)}},true);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-abrlk],[data-abrpick]");if(!t)return;const A=S.abr;if(t.dataset.abrpick!==undefined){abrPick(+t.dataset.abrpick);return}if(A.busy)return;A.link=A.link===t.dataset.abrlk?"":t.dataset.abrlk;A.url="";A.err="";A.pics=null;refresh();if(A.link)$("abrLk")&&$("abrLk").focus()});
 V["admin-brands"]=()=>{hd();const A=S.abr||(S.abr={q:"",no:false,msg:""}),L=S._abl=brandList().sort((a,b)=>b.n-a.n),have=L.filter(x=>abrLogo(x.b)).length;
-  return adminShell("brands",`<div class="panel stack"><p style="margin:0"><b>${have} of ${L.length} brands have a logo.</b> <span class="muted">A brand without a logo shows one of its product photos instead.</span></p>
-    <p class="muted" style="font-size:14px;margin:0">Add many at once: name each file after the brand (anua.png, some-by-mi.png), then choose them all together. Each logo goes to the brand with the same name. PNG with a white or clear background looks best.</p>
-    <div class="row"><label class="btn md-up">+ Upload logos<input id="abrUp" type="file" accept="image/png,image/jpeg,image/webp" multiple ${assetsApi?"":"disabled"}></label></div>${A.msg?`<p style="margin:0;font-size:14px" role="status">${esc(A.msg)}</p>`:""}
+  return adminShell("brands",`<div class="panel stack"><p style="margin:0"><b>${have} of ${L.length} brands have a logo.</b> <span class="muted">A brand without a logo shows its name instead.</span></p>
+    <p class="muted" style="font-size:14px;margin:0"><b style="color:var(--ink)">From a link:</b> press “Logo from link” next to a brand and paste the brand’s website, or the address of the logo picture. It is found, cut to size, compressed and saved for you.</p>
+    <p class="muted" style="font-size:14px;margin:0"><b style="color:var(--ink)">Many files at once:</b> name each file after the brand (anua.png, some-by-mi.png), then choose them all together. Each one is cut to size and compressed too.</p>
+    <div class="row"><label class="btn md-up">+ Upload logos<input id="abrUp" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple ${assetsApi?"":"disabled"}></label></div>${A.msg?`<p style="margin:0;font-size:14px" role="status">${esc(A.msg)}</p>`:""}
     <div class="row"><input class="in" id="abrQ" type="search" placeholder="Search brands" aria-label="Search brands" value="${esc(A.q)}" style="flex:1;min-width:180px"><label class="row" style="font-weight:600"><input type="checkbox" id="abrNo" ${A.no?"checked":""}> Only without a logo</label></div></div>
    <div class="panel" id="abrList">${abrRows()}</div>${saveBar("Save brand logos")}`)};
 async function abrUpload(files){const A=S.abr,by={};S._abl.forEach(x=>by[brKey(x.b)]=x.b);const miss=[],bad=[];let n=0;
   for(let i=0;i<files.length;i++){const f=files[i],k=brKey(f.name.replace(/\.[^.]+$/,"").replace(/[-_ ]*logo$/i,""));if(!by[k]){miss.push(f.name);continue}
-    toast(`Uploading ${i+1} of ${files.length}…`);try{hd().brandLogos[k]=(await assetsApi.upload(f)).id;n++}catch(e){bad.push(f.name+" ("+(e.message||"failed")+")")}}
+    toast(`Uploading ${i+1} of ${files.length}…`);try{hd().brandLogos[k]=(await assetsApi.upload(await logoFit(URL.createObjectURL(f),S.abr&&by[k]))).id;n++}catch(e){bad.push(f.name+" ("+(e.message||"failed")+")")}}
   if(S.md)S.md.asked=false;
   A.msg=`${n} logo${n===1?"":"s"} added.${n?" Press Save brand logos to show them in the shop.":""}${miss.length?` No brand has this name: ${miss.join(", ")}.`:""}${bad.length?` Not uploaded: ${bad.join(", ")}.`:""}`;
   if(route().name==="admin-brands")refresh()}
@@ -6883,7 +6914,7 @@ document.querySelectorAll("i.si[data-ic]").forEach(el=>{el.outerHTML=IC[el.datas
 lang=store("lang")||"en";
 S.mode="loading";S.catalog=[];
 render();
-fetch("/brands.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){BRANDLOGO=m;render()}}).catch(()=>{});
+fetch("/brands.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){BRANDLOGO=m;render()}}).catch(()=>{});
 fetch("/pics.json").then(r=>r.ok?r.json():{}).then(m=>{if(m&&typeof m==="object"){PICS=m;render()}}).catch(()=>{});
 fetch("/products.json").then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;S.catalog=list;if(S.mode!=="live"){S.products=list;render()}}).catch(()=>{});
 initDb();

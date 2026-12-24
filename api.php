@@ -449,6 +449,16 @@ try {
     ob_json(ob_photopack(25, !empty($in['run'])));
   }
 
+  if ($a === 'logofind') {              // Admin → Brands: find the brand's logo on a website; the page then trims, shrinks and uploads it
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('design')) $deny();
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_OB'] ?? '') !== '1') ob_json(['error' => 'bad request'], 400);
+    @set_time_limit(90);
+    require __DIR__ . '/importer.php';
+    try { ob_json(['ok' => true] + imp_logo((string)($in['url'] ?? ''), mb_substr((string)($in['brand'] ?? ''), 0, 80))); }
+    catch (Throwable $e) { ob_json(['error' => $e->getMessage()], 422); }
+  }
+
   if ($a === 'import' || $a === 'importimg') {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if (!$can('products')) $deny();
