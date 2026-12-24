@@ -425,13 +425,19 @@ try {
     ob_json(['id' => $id, 'url' => "/_blob/$id"]);
   }
 
-  if ($a === 'media' || $a === 'mediadel') {   // Admin → Media: every uploaded picture and where it is used
+  if ($a === 'media' || $a === 'mediadel' || $a === 'mediaswap') {   // Admin → Media: every uploaded picture and where it is used
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if (!$can('products', 'design', 'settings', 'coupons')) $deny();
     if (!$post) ob_json(['error' => 'bad request'], 400);
     require __DIR__ . '/media-lib.php';
     if ($a === 'media') ob_json(['ok' => true, 'items' => ob_media_list(), 'maxMb' => MAX_UPLOAD_MB]);
-    ob_json(['ok' => true] + ob_media_delete((array)($in['ids'] ?? [])));
+    // exchange a picture everywhere, or take it out everywhere and delete it: only with access to every place that changes
+    $may = fn(string $c, string $id) => $c === 'products' ? $can('products') : $can(...$colPerm($c, $id));
+    if ($a === 'mediaswap') $r = ob_media_replace((string)($in['id'] ?? ''), (string)($in['to'] ?? ''), $may, !empty($in['del']));
+    elseif (!empty($in['force'])) $r = ob_media_replace((string)($in['id'] ?? ''), '', $may, true);
+    else $r = ob_media_delete((array)($in['ids'] ?? []));
+    if (isset($r['error'])) ob_json($r, 422);
+    ob_json(['ok' => true] + $r);
   }
 
   if ($a === 'photopack') {             // install the product photo packs from this shop's GitHub repository

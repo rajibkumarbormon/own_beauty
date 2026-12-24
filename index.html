@@ -2852,6 +2852,10 @@ button.md-pic{cursor:pointer}button.md-pic:hover,button.md-pic:focus-visible{box
 .md-use,.md-sel{height:24px;line-height:24px}.md-sel{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--muted)}.md-sel input{margin:0;width:18px;height:18px;accent-color:#E5436A}
 .md-up{position:relative;overflow:hidden;cursor:pointer}.md-up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.md-up:focus-within{outline:2px solid #E5436A;outline-offset:2px}.md-choose{justify-self:start;margin-top:6px}
 .md-pop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:#2B1824AA}.md-box{display:flex;flex-direction:column;gap:12px;width:min(860px,100%);max-height:min(88vh,760px);padding:18px;border-radius:20px;background:var(--surface);color:var(--ink)}
+.md-view{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;overflow-y:auto}.md-view a{display:block;align-self:start}.md-view img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.md-uses{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.md-uses li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.md-uses span{min-width:0;overflow-wrap:anywhere}
+.md-swap{display:flex;align-items:center;justify-content:center;gap:16px}.md-swap figure{margin:0;text-align:center;font-size:13px;min-width:0}.md-swap img{width:min(220px,32vw);aspect-ratio:1;object-fit:contain}button.md-pic{border:0;background:none;width:100%}
+@media (max-width:600px){.md-view{grid-template-columns:1fr}.md-view img{max-height:180px}}
 .md-scroll{overflow-y:auto;min-height:160px;padding:2px}.md-pop .md-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .imp-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
 .imp-img{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;opacity:.45;transition:opacity .2s,box-shadow .2s}
@@ -5535,7 +5539,7 @@ function mdState(){return S.md||(S.md={items:null,q:"",show:"all",page:1,sel:new
 async function mediaLoad(){const M=mdState();M.err="";try{const r=await obApi("media",{});M.items=r.items;M.maxMb=r.maxMb;const have=new Set(r.items.map(x=>x.id));M.sel.forEach(id=>have.has(id)||M.sel.delete(id))}
   catch(e){M.err=e.message==="permission-denied"?"Please log in to the admin again.":"Couldn't load the pictures: "+(e.message||"network error")}mediaDraw();mpDraw()}
 V["admin-media"]=()=>{const M=mdState();if(!M.asked){M.asked=true;setTimeout(mediaLoad,0)}
-  return adminShell("media",`<div class="panel stack"><p class="muted" style="font-size:14px;margin:0">Every picture uploaded to the shop. Upload once, then use it anywhere with the "Choose from Media" button. Pictures that are in use cannot be deleted. Ready-made product photos from the photo packs are not listed here.</p>
+  return adminShell("media",`<div class="panel stack"><p class="muted" style="font-size:14px;margin:0">Every picture uploaded to the shop. Upload once, then use it anywhere with the "Choose from Media" button. Press a picture to see which products use it, exchange it everywhere, or delete it for ever. Ready-made product photos from the photo packs are not listed here.</p>
     <div class="row"><label class="btn md-up">+ Upload pictures<input id="mdUp" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><span class="muted" id="mdBusy" role="status" style="font-size:13px"></span></div>
     <div class="row"><input class="in" id="mdQ" type="search" placeholder="Search by file or product name" aria-label="Search pictures" value="${esc(M.q)}" style="flex:1;min-width:180px"><select class="in" id="mdShow" aria-label="Show" style="width:auto">${[["all","All pictures"],["used","In use"],["free","Not used"]].map(([v,l])=>`<option value="${v}" ${M.show===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
    <div id="mdList" class="stack">${mediaList()}</div>`)};
@@ -5547,10 +5551,10 @@ function mediaList(){const M=mdState();
   return `<div class="row between"><small class="muted">${L.length} picture${L.length===1?"":"s"} · ${mdSize(L.reduce((a,x)=>a+x.size,0))}</small>
     ${n?`<div class="row">${M.ask?`<b>Delete ${n} picture${n===1?"":"s"} for ever?</b><button class="btn sm" type="button" data-act="mdDelYes">Yes, delete</button><button class="btn ghost sm" type="button" data-act="mdDelNo">Cancel</button>`
       :`<button class="btn ghost sm" type="button" data-act="mdClear">Clear selection</button><button class="btn sm" type="button" data-act="mdDelAsk">Delete ${n} selected</button>`}</div>`:""}</div>
-   ${L.length?`<div class="md-grid">${L.slice((M.page-1)*MD_PER,M.page*MD_PER).map(x=>`<div class="md-card ${M.sel.has(x.id)?"on":""}"><a class="md-pic" href="/_blob/${x.id}" target="_blank" rel="noopener" aria-label="Open ${esc(mdName(x))}"><img src="/_blob/${x.id}" alt="" loading="lazy"></a>
+   ${L.length?`<div class="md-grid">${L.slice((M.page-1)*MD_PER,M.page*MD_PER).map(x=>`<div class="md-card ${M.sel.has(x.id)?"on":""}"><button type="button" class="md-pic" data-act="mdOpen" data-id="${x.id}" aria-label="Manage ${esc(mdName(x))}"><img src="/_blob/${x.id}" alt="" loading="lazy"></button>
      <div class="md-info"><b title="${esc(mdName(x))}">${esc(mdName(x))}</b><small class="muted">${x.ext.toUpperCase()} · ${mdSize(x.size)}</small>
       ${x.use.length?`<small class="md-use" title="${esc(x.use.join("\n"))}">Used: ${esc(x.use[0])}${x.use.length>1?` +${x.use.length-1}`:""}</small>`:`<label class="md-sel"><input type="checkbox" data-mdsel="${x.id}" ${M.sel.has(x.id)?"checked":""}> Not used · select</label>`}
-      <button class="btn ghost sm" type="button" data-act="mdCopy" data-id="${x.id}">Copy link</button></div></div>`).join("")}</div>${pagerHtml(M.page,pages,`data-act="mdPage" data-n`)}`
+      <button class="btn ghost sm" type="button" data-act="mdOpen" data-id="${x.id}">Manage</button></div></div>`).join("")}</div>${pagerHtml(M.page,pages,`data-act="mdPage" data-n`)}`
     :`<div class="panel"><p class="muted">${M.items.length?"No pictures match.":"No pictures uploaded yet."}</p></div>`}`}
 function mediaDraw(){const el=$("mdList");if(el)el.innerHTML=mediaList();const b=$("mdBusy");if(b)b.textContent=mdState().busy}
 /* uploads one after another; returns the ids that were saved */
@@ -5566,6 +5570,7 @@ async function mediaAct(a,d){const M=mdState();
   else if(a==="DelAsk"||a==="DelNo"){M.ask=a==="DelAsk";mediaDraw()}
   else if(a==="DelYes"){const ids=[...M.sel];M.ask=false;M.sel.clear();
     try{const r=await obApi("mediadel",{ids});toast(`${r.deleted.length} deleted`+(r.used?`, ${r.used} kept (now in use)`:"")+(r.failed?`, ${r.failed} could not be deleted`:""))}catch(e){toast("Couldn't delete: "+(e.message||""))}mediaLoad()}
+  else if(a==="Open")mvOpen(d.id);
   else if(a==="Copy"){const u=location.origin+"/_blob/"+d.id;try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(e){prompt("Copy this link",u)}}}
 document.addEventListener("input",e=>{if(e.target.id==="mdQ"){const M=mdState();M.q=e.target.value;M.page=1;mediaDraw()}});
 /* the "Choose from Media" window lives outside the page view, so a half-filled product form behind it stays as it is */
@@ -5578,12 +5583,42 @@ function mpOpen(to){mpClose();const back=document.activeElement,el=document.crea
   el.querySelector("[type=search]").addEventListener("input",e=>{MP.q=e.target.value;MP.n=MD_PER;mpDraw()});
   el.querySelector("[type=file]").addEventListener("change",async e=>{const f=[...e.target.files],me=MP;e.target.value="";const ids=await mediaUpload(f);if(ids[0]&&MP===me)mpChoose(ids[0])});
   el.querySelector("[type=search]").focus();mdState().asked=true;mpDraw();mediaLoad()}
+/* one picture: where it is used, exchange it everywhere, delete it for ever */
+const mdFind=id=>(mdState().items||[]).find(x=>x.id===id);
+/* products that would have no photo left (the shop hides those) */
+const mdLast=x=>x.prods.filter(p=>{const q=P(p.id);return q&&!PICS[p.id]&&![q.img,...(q.imgs||[])].some(v=>v&&v!==x.id)});
+function mvOpen(id,to){const x=mdFind(id);if(!x)return;mpClose();const back=document.activeElement,el=document.createElement("div");el.className="md-pop";
+  MP={view:id,to2:to||"",el,back,ask:false,busy:false};document.body.appendChild(el);document.body.classList.add("noscroll");
+  el.addEventListener("click",e=>{const b=e.target.closest("button,a"),a=b&&b.dataset.mv;if(MP&&MP.busy)return;if(e.target===el||a==="x")mpClose();else if(a==="copy")mediaAct("Copy",{id});else if(a==="swap")mpOpen("swap:"+id);
+    else if(a==="ask"||a==="no"){MP.ask=a==="ask";mvDraw()}else if(a==="back")mvOpen(id);else if(a==="edit")mpClose();else if(a==="del")mvDo("mediadel",{id,force:1},id,"");else if(a==="go")mvDo("mediaswap",{id,to,del:el.querySelector("#mvDel").checked?1:0},id,to)});
+  mvDraw()}
+function mvDraw(){const x=mdFind(MP.view),other=x.use.filter(u=>!u.startsWith("Product: ")),last=mdLast(x),names=L=>L.slice(0,3).map(p=>esc(p.n)).join(", ")+(L.length>3?` and ${L.length-3} more`:"");
+  const places=x.prods.length+other.length,cnt=`${places} place${places===1?"":"s"}`;
+  MP.el.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="Picture"><div class="row between"><h3 style="margin:0">${MP.to2?"Exchange picture":esc(mdName(x))}</h3><button class="close" type="button" data-mv="x" aria-label="Close">✕</button></div>
+   ${MP.to2?`<div class="md-swap"><figure><img src="/_blob/${x.id}" alt=""><figcaption>Now</figcaption></figure><b aria-hidden="true">→</b><figure><img src="/_blob/${MP.to2}" alt=""><figcaption>New</figcaption></figure></div>
+     <p style="margin:0">The new picture will show in ${cnt}${x.prods.length?": "+names(x.prods):""}.</p><label class="row" style="font-weight:600"><input type="checkbox" id="mvDel"> Also delete the old picture for ever</label>
+     <div class="row"><button class="btn" type="button" data-mv="go">Exchange</button><button class="btn ghost" type="button" data-mv="back">Cancel</button></div>`
+   :`<div class="md-view"><a href="/_blob/${x.id}" target="_blank" rel="noopener" title="Open full size"><img src="/_blob/${x.id}" alt=""></a><div class="stack" style="min-width:0;align-content:start"><small class="muted">${x.ext.toUpperCase()} · ${mdSize(x.size)}</small>
+     <b>${places?`Used in ${cnt}`:"Not used anywhere"}</b>${places?`<ul class="md-uses">${x.prods.map(p=>`<li><span>${esc(p.n)}</span>${canTab("products")?`<button class="btn ghost sm" type="button" data-mv="edit" data-editp="${esc(p.id)}">Edit</button>`:""}</li>`).join("")}${other.map(u=>`<li><span>${esc(u)}</span></li>`).join("")}</ul>`:""}</div></div>
+     ${MP.ask?`<div class="notice warn stack" style="gap:8px"><b>Delete this picture for ever? This cannot be undone.</b>${places?`<span>It will also be taken out of ${cnt}.</span>`:""}${last.length?`<span>No photo will be left for ${names(last)}, so the shop will hide ${last.length===1?"it":"them"} until you add one.</span>`:""}</div>
+       <div class="row"><button class="btn" type="button" data-mv="del">Yes, delete for ever</button><button class="btn ghost" type="button" data-mv="no">Cancel</button></div>`
+     :`<div class="row">${places?`<button class="btn" type="button" data-mv="swap">Exchange picture</button>`:""}<button class="btn ghost" type="button" data-mv="copy">Copy link</button><button class="btn ghost" type="button" data-mv="ask">Delete for ever</button></div>`}`}</div>`;
+  MP.el.querySelector(MP.ask?"[data-mv=no]":".close").focus()}
+async function mvDo(act,body,from,to){const me=MP;me.busy=true;me.el.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{const r=await obApi(act,body);[S.hd,S.pd,S.adminEdit].forEach(o=>mdPatch(o,from,to));mdState().sel.delete(from);   // forms open in this tab must not save the old picture again
+    if(window.obTouched)["products","config","pages"].forEach(window.obTouched);
+    toast(act==="mediadel"?(r.deleted?"Picture deleted for ever":"Taken out everywhere, but the file could not be deleted"):`Picture exchanged in ${r.changed} place${r.changed===1?"":"s"}`+(body.del?(r.deleted?", old one deleted":", but the old file could not be deleted"):""));
+    if(MP===me)mpClose();mediaLoad()}
+  catch(e){me.busy=false;me.el.querySelectorAll("button").forEach(b=>b.disabled=false);toast("Couldn't do it: "+(e.message||"network error"))}}
+function mdPatch(o,from,to){if(!o||typeof o!=="object")return;
+  if(Array.isArray(o))for(let i=o.length-1;i>=0;i--){if(o[i]===from){if(to&&!o.includes(to))o[i]=to;else o.splice(i,1)}else mdPatch(o[i],from,to)}
+  else for(const k in o)o[k]===from?o[k]=to:mdPatch(o[k],from,to)}
 function mpClose(){if(!MP)return;const m=MP;MP=null;m.el.remove();document.body.classList.remove("noscroll");if(m.back&&m.back.isConnected)m.back.focus({preventScroll:true})}
-function mpDraw(){if(!MP)return;const M=mdState(),L=(M.items||[]).filter(x=>mdMatch(x,MP.q));
+function mpDraw(){if(!MP||MP.view)return;const M=mdState(),L=(M.items||[]).filter(x=>mdMatch(x,MP.q));
   MP.el.querySelector(".md-scroll").innerHTML=M.busy?`<p class="muted">${esc(M.busy)}</p>`:M.err?`<p class="aierr">${esc(M.err)}</p>`:!M.items?`<p class="muted">Loading…</p>`
    :L.length?`<div class="md-grid">${L.slice(0,MP.n).map(x=>`<button type="button" class="md-card md-pic" data-mpid="${x.id}" title="${esc(mdName(x))}" aria-label="${esc(mdName(x))}"><img src="/_blob/${x.id}" alt="" loading="lazy"></button>`).join("")}</div>${L.length>MP.n?`<button class="btn ghost" type="button" data-mpmore style="margin-top:12px">Show more</button>`:""}`
    :`<p class="muted">${M.items.length?"No pictures match.":"No pictures yet. Upload one above."}</p>`}
-function mpChoose(id){const [k,i]=MP.to.split(":");mpClose();
+function mpChoose(id){const [k,i]=MP.to.split(":");if(k==="swap"){if(id===i){toast("That is the same picture. Choose another one.");return}mvOpen(i,id);return}mpClose();
   if(k==="product"){if(!S.adminEdit)return;S.adminEdit.img=id;const f=$("pf_img"),rm=$("pf_rmimg"),b=$("pf_pick");if(f)f.value="";if(rm)rm.checked=false;   // no redraw: the other boxes keep what was typed
     if(b)b.innerHTML=`<div class="row"><img src="/_blob/${id}" alt="" style="height:70px;border-radius:10px"><span class="muted" style="font-size:13px">Chosen from Media. Remember to save.</span></div>`;return}
   if(k==="page"){if(!S.pd)return;S.pd.img=id}
@@ -5591,7 +5626,7 @@ function mpChoose(id){const [k,i]=MP.to.split(":");mpClose();
   else{const x=(k==="slide"?hd().slides:hd().cats)[+i];if(!x)return;x.img=id}
   toast("Picture chosen. Remember to save.");refresh()}
 document.addEventListener("keydown",e=>{if(!MP)return;if(e.key==="Escape"){mpClose();return}
-  if(e.key==="Tab"){const F=[...MP.el.querySelectorAll("button,input")],a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  if(e.key==="Tab"){const F=[...MP.el.querySelectorAll("button,input,a[href]")],a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 async function loadUsers(){try{const r=await obApi("users",{});S.users=r.users;S.usersMe=r.me;S.usersOwner=!!r.owner;S.uperms=r.perms||{};S.permList=r.permList}catch(e){S.users=[];toast(e.message)}if(route().name==="admin-users")refresh()}
 V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   const U=S.users,staff=U.filter(u=>u.role!=="customer"),cust=U.filter(u=>u.role==="customer"),me=U.find(u=>u.id===S.usersMe),q=(S.uq||"").toLowerCase();

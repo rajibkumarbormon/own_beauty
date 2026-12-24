@@ -42,6 +42,7 @@
     return Promise.resolve(null);
   }};
   window.OB_HOSTED=true;
+  window.obTouched=touched;   /* something was changed on the server: load that collection again now */
   window.obMe=me;
   window.obCall=function(a,body){return call(a,{},body)};
 })();
