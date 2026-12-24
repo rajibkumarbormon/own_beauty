@@ -18,7 +18,7 @@ function ob_media_usage(array $files, array &$prods = []): array {
     if (preg_match_all('/(?<![a-f0-9])[a-f0-9]{32}(?![a-f0-9])/', $text, $m))
       foreach (array_unique($m[0]) as $id) if (isset($files[$id])) $use[$id][$label] = 1;
   };
-  $home = ['slides' => 'Hero slider', 'promo' => 'Sale banner', 'cats' => 'Categories'];
+  $home = ['slides' => 'Hero slider', 'promo' => 'Sale banner', 'cats' => 'Categories', 'brandLogos' => 'Brand logos'];
   foreach (ob_pdo()->query("SELECT col, id, data FROM ob_docs WHERE col<>'media'") as $r) {
     if (!preg_match('/[a-f0-9]{32}/', $r['data'])) continue;
     $d = json_decode($r['data'], true) ?: [];

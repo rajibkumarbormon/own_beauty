@@ -631,9 +631,39 @@ section.s{padding-block:22px}
 .socials a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .socials a:hover{color:#E5436A;border-color:#E5436A}.socials svg{width:17px;height:17px}
 /* brand page */
-.brandgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.bcell{height:96px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;align-content:center;gap:6px;text-decoration:none;color:#1E1A1C;padding:8px}
-.bcell img{max-height:40px;max-width:130px;object-fit:contain}.bcell small{color:#7A6B71;font-size:11px}.bcell:hover{border-color:#E5436A}
+/* brands page */
+.bz-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 32px;margin-bottom:26px}.bz-head .pagetitle{margin:6px 0 4px}.bz-head p{margin:0;color:var(--muted)}
+.bz-find{display:flex;align-items:center;gap:10px;flex:0 1 380px;padding:0 16px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}.bz-find:focus-within{box-shadow:inset 0 0 0 2px #E5436A}.bz-find svg{flex:none;width:19px;height:19px;color:#E5436A}
+.bz-find input{flex:1;min-width:0;border:0;background:none;padding:13px 0;font:inherit;font-size:16px;color:inherit;outline:0}
+.bz-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:30px;margin-bottom:36px}
+.bz-shelf{display:flex;flex-direction:column;align-items:center;min-width:0;text-decoration:none;color:var(--ink)}
+.bz-stand{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;padding:22px 8% 0;background:linear-gradient(#FFF7F9,#FCE3EA);border-bottom:12px solid #A8235A;box-shadow:0 12px 14px -10px #A8235A66}
+.bz-stand{isolation:isolate}.bz-stand i{mix-blend-mode:multiply;flex:0 1 38%;min-width:0;margin:0 -3%;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.bz-stand i:nth-child(2){flex-basis:46%;z-index:1}.bz-stand img{display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:bottom}
+.bz-shelf:first-child .bz-stand,.bz-shelf:nth-child(4) .bz-stand{border-radius:22px 0 0 4px}.bz-shelf:nth-child(3n) .bz-stand{border-radius:0 22px 4px 0}
+.bz-shelf:hover .bz-stand i:nth-child(1){transform:translateX(-7%)}.bz-shelf:hover .bz-stand i:nth-child(3){transform:translateX(7%)}
+.bz-tag{position:relative;z-index:2;display:flex;align-items:center;gap:14px;max-width:88%;margin-top:-20px;padding:10px 16px;border-radius:6px;background:#fff;color:#2B1824;box-shadow:0 8px 18px -8px #2B182466}
+.bz-tag img{flex:none;width:92px;height:38px;object-fit:contain}.bz-tag>span{min-width:0;display:grid}.bz-tag b{font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bz-tag small{color:#7A6571;font-size:12.5px}
+.bz-shelf:focus-visible,.bz-tile:focus-visible{outline:3px solid #E5436A;outline-offset:3px}
+.bz-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 14px}.bz-cats::-webkit-scrollbar{display:none}
+.bz-cats button{flex:none;border:0;border-radius:99px;padding:9px 16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}.bz-cats button[aria-pressed=true]{background:#A8235A;color:#fff;box-shadow:none}
+.bz-rail{display:flex;justify-content:space-between;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding:6px 0;border-block:1px solid var(--line)}.bz-rail::-webkit-scrollbar{display:none}
+.bz-rail button{flex:1 0 auto;min-width:34px;height:36px;padding:0 6px;border:0;border-radius:8px;background:none;font:inherit;font-weight:700;color:#A8235A;cursor:pointer}.bz-rail button:hover:not(:disabled){background:#FFE4EC}.bz-rail button:disabled{color:var(--muted);opacity:.4;cursor:default}
+[data-theme="dark"] .bz-rail button:not(:disabled){color:#FF8FAA}[data-theme="dark"] .bz-rail button:hover:not(:disabled){background:#3A2430}
+.bz-sec{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 20px;padding:22px 0;scroll-margin-top:170px}.bz-sec+.bz-sec{border-top:1px solid var(--line)}
+.bz-sec h2{position:sticky;top:180px;align-self:start;margin:0;font-size:60px;line-height:1;font-weight:700;color:#E5436A}.bz-sec#br-0-9 h2{font-size:34px}
+.bz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:20px 14px}
+.bz-tile{display:grid;align-content:start;min-width:0;text-decoration:none;color:var(--ink);content-visibility:auto;contain-intrinsic-size:160px 160px}
+.bz-plate{display:grid;place-items:center;height:104px;margin-bottom:9px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #F1DCE4;transition:box-shadow .2s}.bz-plate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.bz-plate.pic{padding:6px}.bz-plate svg{height:90px;width:auto}
+.bz-tile:hover .bz-plate{box-shadow:inset 0 0 0 2.5px #E5436A}.bz-tile b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.bz-tile small{color:var(--muted);font-size:13px}
+.bz-none{padding:48px 0;text-align:center}.bz-none p{margin:0 0 6px}.bz-none .btn{margin-top:10px}
+@media (max-width:760px){.bz-find{flex:1 1 100%}.bz-head{margin-bottom:20px}
+ .bz-shelves{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 22px;padding:0 16px 14px;scrollbar-width:none}.bz-shelves::-webkit-scrollbar{display:none}.bz-shelf{flex:0 0 76%;scroll-snap-align:center}
+ .bz-shelf .bz-stand{border-radius:0!important}.bz-shelf:first-child .bz-stand{border-radius:22px 0 0 4px!important}.bz-shelf:last-child .bz-stand{border-radius:0 22px 4px 0!important}
+ .bz-sec{grid-template-columns:1fr;gap:12px;padding:18px 0;scroll-margin-top:130px}.bz-sec h2{position:static;font-size:40px}.bz-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}.bz-plate{height:80px;padding:10px}.bz-tile b{font-size:13.5px}.bz-tile small{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.bz-shelf:hover .bz-stand i{transform:none!important}}
+.abr-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 76px}.abr-row:last-child{border:0}.abr-row .md-choose{margin:0}
+.abr-pic{display:grid;place-items:center;height:54px;padding:6px;border-radius:10px;background:#fff;color:#7A6571;box-shadow:inset 0 0 0 1px var(--line)}.abr-pic img{width:100%;height:42px;object-fit:contain}.abr-n{display:grid;min-width:0}
+@media (max-width:600px){.abr-row{grid-template-columns:84px minmax(0,1fr)}.abr-row>.row{grid-column:1/-1}}
 /* footer */
 footer{margin-top:20px;background:var(--soft);border-top:1px solid var(--line)}
 .fcols{display:grid;grid-template-columns:1.5fr repeat(3,1fr) 1.3fr 1.3fr;gap:24px;padding-block:34px}
@@ -3795,6 +3825,11 @@ let _prSrc=null,_prV=false;const picsReady=()=>{if(_prSrc!==PICS){_prSrc=PICS;_p
 const inShop=x=>!picsReady()||!!hasPic(x);
 const shopProducts=()=>S.products.filter(inShop);
 let BRANDLOGO={};
+/* brand logos: found by name without caring about capitals, spaces or signs ("CeraVe" = "Cerave"). A logo chosen in Admin → Brands wins over the built-in ones. */
+const brKey=b=>String(b||"").normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g,"");
+let _blSrc=null,_blMap={};
+function brandLogo(b){if(_blSrc!==BRANDLOGO){_blSrc=BRANDLOGO;_blMap={};for(const k in BRANDLOGO)if(/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[k]))_blMap[brKey(k)]="/"+BRANDLOGO[k]}
+  const k=brKey(b),own=((S.home||{}).brandLogos||{})[k];return typeof own==="string"&&/^[a-f0-9]{32}$/.test(own)?"/_blob/"+own:_blMap[k]||""}
 /* product type, variants */
 const TYPES=[["Lip Balm",/lip balm|lip sleeping|lip mask|lip moistur/],["Sunscreen",/sun lotion|sunscreen|sun serum|sun cream|sun stick|sun essence|sun gel|sun aqua|relief sun|spf ?50|sunblock|\buv\b/],["Pimple Patch",/patch/],
  ["Shampoo",/shampoo/],["Conditioner",/conditioner/],["Hair Mask",/hair mask|hair treatment|hair pack/],["Hair Oil",/hair oil|hair serum|hair growth|scalp|hair tonic|hair ampoule|exosome brush|recovery oil/],
@@ -4639,10 +4674,34 @@ const guideCard=g=>`<a class="guide" href="#guide-${g.id}"><span class="gimg">${
 V.guide=a=>{const g=GUIDES.find(x=>x.id===a);if(!g)return V.edit();const rel=shopProducts().filter(p=>typeOf(p)===g.type).slice(0,4);
   return `<div class="wrap" style="max-width:860px"><div class="crumbs"><a href="#home">${t("home")}</a> / <a href="#edit">Own Beauty BD Edit</a> / ${esc(g.tag)}</div><span class="htag">${esc(g.tag)}</span><h1 class="pagetitle">${esc(g.title)}</h1>
    <div class="prose" style="max-width:none">${g.body.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${rel.length?`<section class="s">${shead("Shop the guide","","#type-"+slug(g.type))}${gridHtml(rel)}</section>`:""}</div>`};
-V.brands=()=>{const sp=shopProducts(),cnt={};sp.forEach(p=>{cnt[p.b]=(cnt[p.b]||0)+1});
-  const okLogo=b=>BRANDLOGO[b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[b]);
-  return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / Brands</div><h1 class="pagetitle">All brands</h1>
-   <div class="brandgrid">${Object.keys(cnt).sort((a,b)=>a.localeCompare(b)).map(b=>`<a class="bcell" href="#brand-${slug(b)}">${okLogo(b)?`<img src="/${BRANDLOGO[b]}" alt="${esc(b)}">`:`<b>${esc(b)}</b>`}<small>${cnt[b]} products</small></a>`).join("")}</div></div>`};
+/* brands page: the most stocked brands stand on shop shelves with their own products, then every brand from A to Z */
+const brLetter=b=>{const c=b.normalize("NFD").replace(/^[^A-Za-z0-9]+/,"").charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:"0-9"};
+function brandList(){const m={};shopProducts().forEach(p=>{if(!p.b)return;const x=m[p.b]||(m[p.b]={b:p.b,ps:[],cats:new Set()});x.ps.push(p);x.cats.add(p.c)});
+  return Object.values(m).map(x=>({...x,n:collapse(x.ps).length})).sort((a,b)=>brKey(a.b).localeCompare(brKey(b.b)))}
+/* the brand's best sellers with a photo; products that are in stock come first */
+const brandPics=(x,n)=>x.ps.filter(hasPic).sort((a,b)=>(num(b.stock)>0)-(num(a.stock)>0)||num(b.sold)-num(a.sold)).filter((p,i,L)=>L.findIndex(q=>q.img===p.img)===i).slice(0,n);
+const brCount=n=>`${n} product${n===1?"":"s"}`;
+function brandTile(x){const lg=brandLogo(x.b),pic=lg?null:brandPics(x,1)[0];
+  return `<a class="bz-tile" href="#brand-${slug(x.b)}"><span class="bz-plate ${lg?"":"pic"}">${lg?`<img src="${lg}" alt="${esc(x.b)} logo" loading="lazy">`:pic?imgOf0(pic):""}</span><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></a>`}
+function brandAZ(){const F=S.brf,q=brKey(F.q),L=S._brl.filter(x=>(!q||brKey(x.b).includes(q))&&(!F.cat||x.cats.has(F.cat)));
+  if(!L.length)return `<div class="bz-none"><p><b>No brand matches${F.q?` “${esc(F.q)}”`:""}.</b></p><p class="muted">Check the spelling, or show every brand again.</p><button class="btn sm" type="button" data-brall>Show all brands</button></div>`;
+  const G={};L.forEach(x=>(G[brLetter(x.b)]=G[brLetter(x.b)]||[]).push(x));const all=["0-9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  return `<nav class="bz-rail" aria-label="Jump to a letter">${all.map(l=>`<button type="button" data-brl="${l}" ${G[l]?"":"disabled"}>${l}</button>`).join("")}</nav>
+   ${all.filter(l=>G[l]).map(l=>`<section class="bz-sec" id="br-${l}" aria-label="Brands: ${l}"><h2>${l}</h2><div class="bz-grid">${G[l].map(brandTile).join("")}</div></section>`).join("")}`}
+function brandDraw(){const el=$("brAZ");if(!el)return;el.innerHTML=brandAZ();const on=!!(S.brf.q.trim()||S.brf.cat);$("brTop").hidden=on;document.querySelectorAll("[data-brcat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.brcat===S.brf.cat))}
+V.brands=()=>{const F=S.brf||(S.brf={q:"",cat:""}),L=S._brl=brandList(),on=!!(F.q.trim()||F.cat);
+  const top=[...L].filter(x=>brandPics(x,3).length===3).sort((a,b)=>(brandLogo(b.b)?1:0)-(brandLogo(a.b)?1:0)||b.n-a.n).slice(0,6).sort((a,b)=>b.n-a.n);
+  return `<div class="wrap bz"><div class="crumbs"><a href="#home">${t("home")}</a> / Brands</div>
+   <div class="bz-head"><div><h1 class="pagetitle">Shop by brand</h1><p>${L.length?`${L.length} brands on our shelves, every one of them original.`:""}</p></div>
+    <label class="bz-find">${IC.search||""}<input id="brQ" type="search" placeholder="Find a brand, e.g. Anua" aria-label="Find a brand" value="${esc(F.q)}" autocomplete="off"></label></div>
+   <div id="brTop" ${on?"hidden":""}>${top.length>2?`<div class="bz-shelves">${top.map(x=>`<a class="bz-shelf" href="#brand-${slug(x.b)}"><span class="bz-stand">${brandPics(x,3).map(p=>`<i>${imgOf0(p)}</i>`).join("")}</span><span class="bz-tag">${brandLogo(x.b)?`<img src="${brandLogo(x.b)}" alt="">`:""}<span><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></span></span></a>`).join("")}</div>`:""}</div>
+   <div class="bz-cats" role="group" aria-label="Show brands that sell">${["",...CATS.filter(c=>L.some(x=>x.cats.has(c)))].map(c=>`<button type="button" data-brcat="${esc(c)}" aria-pressed="${F.cat===c}">${c?esc(catName(c)):"All brands"}</button>`).join("")}</div>
+   <div id="brAZ">${brandAZ()}</div></div>`};
+document.addEventListener("input",e=>{if(e.target.id==="brQ"){S.brf.q=e.target.value;brandDraw()}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-brcat],[data-brl],[data-brall]");if(!b||!S.brf)return;const d=b.dataset;
+  if(d.brcat!==undefined){S.brf.cat=d.brcat;brandDraw()}
+  else if(d.brl)$("br-"+d.brl)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  else{S.brf={q:"",cat:""};$("brQ").value="";brandDraw();$("brQ").focus()}});
 V.bestsellers=()=>{const H=homeCfg(),ps=shopProducts();const ids=H.best.ids.map(P).filter(p=>p&&inShop(p));return shopView(H.best.title||"Best sellers",ids.length?ids:ps)};
 V.new=()=>{const H=homeCfg(),ps=shopProducts();const ids=H.newArr.ids.map(P).filter(p=>p&&inShop(p));return shopView("New arrivals",ids.length?ids:ps.filter(p=>p.id[0]==="e").slice(0,40))};
 
@@ -4730,7 +4789,7 @@ function catShowcase(){const items=catItems();if(!items.length)return "";
   const i=(S.catI||0)%items.length,x=items[i],[g1,g2]=CAT_GRAD[x.c]||["#FDE7EC","#F7C6D2"],fg=(CATCOL[x.c]||["","#E5436A"])[1];
   const all=collapse(x.list),prods=all.slice().sort((a,b)=>off(b)-off(a)).slice(0,4),from=Math.min(...x.list.map(p=>num(p.p)));
   const bc={},bk={};x.list.forEach(p=>{const k=String(p.b).toLowerCase();if(!bk[k])bk[k]=p.b;bc[bk[k]]=(bc[bk[k]]||0)+1});const brandsTop=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
-  const okLogo=b=>BRANDLOGO[b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[b]);
+  const okLogo=b=>!!brandLogo(b);
   const name=x.c==="Offers"?(lang==="bn"?"অফার":"Offers"):catName(x.c),href=x.c==="Offers"?"#offers":"#cat-"+slug(x.c);
   return `<section class="s wrap" id="catShow">${shead("Shop by category","Browse everything for your skin, hair and body.")}
    <div class="cshow" style="--g1:${g1};--g2:${g2};--fg:${fg}">
@@ -4738,7 +4797,7 @@ function catShowcase(){const items=catItems();if(!items.length)return "";
     <div class="cstage" key="${i}">
      <div class="cinfo"><span class="cbig">${ICONS[x.c]}</span><h3>${esc(name)}</h3><p>${esc(CAT_COPY[x.c]||"")}</p>
       <div class="cstats"><div><b class="num">${all.length}</b><small>products</small></div><div><b class="num">${fmt(from)}</b><small>starting from</small></div><div><b class="num">${Object.keys(bc).length}</b><small>brands</small></div></div>
-      <div class="cbrands">${brandsTop.map(b=>`<a href="#brand-${slug(b)}" class="cbr">${okLogo(b)?`<img src="/${BRANDLOGO[b]}" alt="${esc(b)}">`:esc(b)}</a>`).join("")}</div>
+      <div class="cbrands">${brandsTop.map(b=>`<a href="#brand-${slug(b)}" class="cbr">${okLogo(b)?`<img src="${brandLogo(b)}" alt="${esc(b)}">`:esc(b)}</a>`).join("")}</div>
       <a class="btn" href="${href}">Explore ${esc(name)} ${IC.arrow}</a></div>
      <div class="cprods">${prods.map((p,k)=>`<div class="cprod" style="--d:${k*70}ms"><a class="cpimg" href="#product-${esc(p.id)}">${imgOf(p)}${off(p)?`<i>-${off(p)}%</i>`:""}</a>
        <small>${esc(p.b)}</small><a class="cpn" href="#product-${esc(p.id)}">${esc(p.n)}</a><div class="cpb"><b class="num">${fmt(p.p)}</b><button type="button" class="cpadd" data-add="${esc(p.id)}" aria-label="Add ${esc(p.n)} to cart">${IC.bag}</button></div></div>`).join("")}</div>
@@ -4763,16 +4822,16 @@ const ROUTINE=[["cleanse","Cleanse","Wash off oil, dust and sunscreen.",["AM","P
  ["moist","Moisturise","Lock in hydration and repair the barrier.",["AM","PM"],["Moisturizer"]],
  ["protect","Protect","SPF 50 every morning, even on cloudy days.",["AM"],["Sunscreen"]]];
 function brFeat(b,n,sp){const ps=collapse(sp.filter(p=>p.b===b&&hasPic(p))).sort((a,c)=>off(c)-off(a)).slice(0,3);
-  return eager(`<div class="brf-in"><a class="brf-logo" href="#brand-${slug(b)}"><img src="/${BRANDLOGO[b]}" alt="${esc(b)}"></a>
+  return eager(`<div class="brf-in"><a class="brf-logo" href="#brand-${slug(b)}"><img src="${brandLogo(b)}" alt="${esc(b)}"></a>
    <div class="brf-meta"><small>Featured brand</small><b>${esc(b)}</b><span>${n} product${n>1?"s":""} · 100% authentic</span></div>
    <div class="brf-ps">${ps.map(p=>`<a href="#product-${esc(p.id)}" aria-label="${esc(p.n)}"><span>${imgOf(p)}</span><em class="num">${fmt(p.p)}</em></a>`).join("")}</div>
    <a class="brf-go" href="#brand-${slug(b)}">Shop ${esc(b)} ${IC.arrow}</a></div>`)}
 function brandSlider(){
   const sp=shopProducts(),cnt={};collapse(sp).forEach(p=>{if(p.b)cnt[p.b]=(cnt[p.b]||0)+1});
-  const okLogo=b=>BRANDLOGO[b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[b]);
+  const okLogo=b=>!!brandLogo(b);
   const all=Object.entries(cnt).sort((a,b)=>(okLogo(b[0])?1:0)-(okLogo(a[0])?1:0)||b[1]-a[1]);if(!all.length)return "";
   const fw=SXraw("brands","featured").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);const top=all.slice(0,24),feat=fw.length?fw.map(n=>all.find(([b])=>b.toLowerCase()===n&&okLogo(b))).filter(Boolean):all.filter(([b])=>okLogo(b)).slice(0,8);S._br=feat;const fi=(S.brI||0)%Math.max(1,feat.length);
-  const pill=([b,n],dup)=>okLogo(b)?`<a class="brp" href="#brand-${slug(b)}" aria-label="${esc(b)}"${dup?' tabindex="-1"':""}><img src="/${BRANDLOGO[b]}" alt="${esc(b)}"><small>${n}</small></a>`
+  const pill=([b,n],dup)=>okLogo(b)?`<a class="brp" href="#brand-${slug(b)}" aria-label="${esc(b)}"${dup?' tabindex="-1"':""}><img src="${brandLogo(b)}" alt="${esc(b)}"><small>${n}</small></a>`
     :`<a class="brp txt" href="#brand-${slug(b)}"${dup?' tabindex="-1"':""}><b>${esc(b)}</b><small>${n}</small></a>`;
   const r1=top.filter((_,k)=>k%2===0),r2=top.filter((_,k)=>k%2===1);
   const row=(r,rev)=>`<div class="br-row ${rev?"rev":""}"><div class="br-track" style="--t:${Math.max(28,r.length*4)}s">${r.map(x=>pill(x,0)).join("")}<span aria-hidden="true" style="display:contents">${r.map(x=>pill(x,1)).join("")}</span></div></div>`;
@@ -4969,7 +5028,7 @@ V.product=id=>{
   const size=(String(x.n).match(/\(([\d.]+\s?(?:ml|g|pcs|patches|sheets?|ea))\)/i)||[])[1]||"";
   const sbx=subOf(x),useTxt=x.use||(/nipple cream/i.test(x.n)?"Apply a small amount to clean nipples after each feed. Smooth it on gently. Reapply as often as needed.":"")||USE_BY[sbx]||USE_BY["_"+x.c]||"Follow the instructions on the pack.",patch=x.c!=="Supplements"&&!USE_NOPATCH.includes(sbx);
   const steps=String(useTxt).split(/(?<=\.)\s+(?=[A-Z])/).filter(Boolean).slice(0,6);
-  const okLogo=BRANDLOGO[x.b]&&/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[x.b]);
+  const okLogo=!!brandLogo(x.b);
   const hi=[["Best for",x.k?(CONCERN_LABEL[x.k]||x.k):"All skin types",CONCERN_ICONS[x.k]||IC.leaf],["Product type",typeOf(x),IC.tag],size?["Size",size,IC.bag]:null,keyIngs[0]?["Key ingredient",cap(keyIngs[0]),IC.spark]:["Origin","Authentic import",IC.shield]].filter(Boolean);
   tabBody.use=`<ol class="pd-steps">${steps.map((st,i)=>`<li><span class="num">${i+1}</span><p>${esc(st)}</p></li>`).join("")}</ol>${patch?`<p class="pd-note">${IC.shield}<span>Patch test on your inner arm 24 hours before first use.</span></p>`:""}`;
   tabBody.ing=`${keyIngs.length?`<div class="pd-ings">${keyIngs.map(g=>`<span>${IC.leaf}${esc(cap(g))}</span>`).join("")}</div>`:""}<p class="pd-txt">${esc(x.ing||"Full ingredient list printed on the pack.")}</p>`;
@@ -4984,7 +5043,7 @@ V.product=id=>{
     ${x.imgs&&x.imgs.length>1?`<div class="pd-thumbs">${x.imgs.slice(0,10).map((g,i)=>`<button type="button" class="${(pd.gi||0)===i?"on":""}" data-pgi="${i}" aria-label="Photo ${i+1}"><img src="${esc(bsrc(g,x))}" alt="${esc(x.n)} photo ${i+1}" loading="lazy"${/^(https|m):/.test(g)?` onerror="this.parentNode.hidden=true"`:""}></button>`).join("")}</div>`:""}
     <div class="pd-trust">${[[IC.truck,"Fast delivery","Across Bangladesh"],[IC.cash,"Cash on delivery","bKash · Nagad too"],[IC.ret,"Easy returns","If it's not right"]].map(([i,a,b])=>`<div>${i}<span><b>${a}</b>${b}</span></div>`).join("")}</div></div>
    <div class="pd-info">
-    <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="/${BRANDLOGO[x.b]}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
+    <a class="pd-brand" href="#brand-${slug(x.b)}">${okLogo?`<img src="${brandLogo(x.b)}" alt="">`:""}<span>${esc(x.b)}</span>${IC.arrow}</a>
     <h1>${esc(x.n)}</h1>
     <div class="pd-meta">${r.n?`<span class="stars">${starStr(r.avg)}</span><b>${r.avg.toFixed(1)}</b> <button type="button" class="link" data-torev="1">${r.n} ${r.n===1?"review":t("reviews")}</button>`:`<span class="stars pd-e">★★★★★</span><button type="button" class="link" data-torev="1">Be the first to review</button>`}<button type="button" class="pd-wrv" data-wrev="${esc(x.id)}">${IC.chat} Write a review</button>${num(x.sold)?`<span>· ${num(x.sold)} sold</span>`:""}</div>
     <div class="pd-price"><div><b class="num">${fmt(x.p)}</b>${x.o>x.p?`<s class="num">${fmt(x.o)}</s>`:""}</div>${x.o>x.p?`<span class="pd-save">You save ${fmt(x.o-x.p)} (${off(x)}%)</span>`:""}<small>Price includes VAT · Delivery calculated at checkout</small></div>
@@ -5287,7 +5346,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"],["media","Media"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"],["brands","Brands"],["media","Media"]]],
  ["Inventory",[["inv-dashboard","Overview"],["inv-stock","Stock & prices"],["inv-scan","Scan barcode"],["inv-purchases","Purchases"],["inv-suppliers","Suppliers"],["inv-wholesale","Wholesale sync"],["inv-customers","VIP & win-back"],["inv-messages","Customer SMS"],["inv-reorder","Re-order reminders"],["inv-reviews","Review requests"],["inv-report","Stock reports"],["inv-history","Stock history"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"],["courier","Courier & fraud API"]]]];
@@ -5295,7 +5354,7 @@ const ATABS=ANAV.flatMap(g=>g[1]);
 /* Inventory pages (the inventory app in /inventory/, shown inside this admin): which inventory access each one needs */
 const INVPERM={stock:"stock",scan:"stock",purchases:"purchases",suppliers:"purchases",wholesale:"wholesale",customers:"customers",messages:"customers",reorder:"reorder",reviews:"reorder",report:"reports",history:["reports","stock"],orders:"orders"};
 /* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
-const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",media:["products","design","settings","coupons"],messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
+const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",brands:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",media:["products","design","settings","coupons"],messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
 const canTab=k=>{if(k==="courier")return !S.perms||!!S.owner;if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||[].concat(TABPERM[k]).some(x=>S.perms.includes(x))};
 const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
  stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
@@ -5331,7 +5390,7 @@ function adminShell(tab,body){
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
 const ADM_IC={"inv-dashboard":IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"),"inv-stock":IC_("M4 6h16M4 12h16M4 18h10M18 16v4M16 18h4"),"inv-scan":IC_("M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"),"inv-purchases":IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),"inv-suppliers":IC_("M3 10l9-6 9 6v10H3zM9 20v-6h6v6"),"inv-wholesale":IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),"inv-customers":IC_("M12 3l2.7 5.5 6 .9-4.4 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9z"),"inv-messages":IC_("M4 5h16v11H8l-4 4zM8 10h8"),"inv-reorder":IC_("M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 8v4l3 2"),"inv-reviews":IC_("M4 5h16v11H8l-4 4zM12 7.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"),"inv-report":IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),"inv-history":IC_("M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"),courier:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
- products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),media:IC_("M4 4h16v16H4zM4 16l4.5-4.5L13 16l2.5-2.5L20 18M15 9h.01"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
+ products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),brands:IC_("M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4"),media:IC_("M4 4h16v16H4zM4 16l4.5-4.5L13 16l2.5-2.5L20 18M15 9h.01"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
 function IC_(d){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -5362,7 +5421,8 @@ function normHome(h){h=h||{};const o=(k)=>({...DH[k],...(h[k]&&typeof h[k]==="ob
   const hs=h.sec&&typeof h.sec==="object"?h.sec:{};r.sec={};for(const k of SECKEYS){const v=hs[k]&&typeof hs[k]==="object"?hs[k]:{};r.sec[k]={...v,on:v.on!==false,ids:Array.isArray(v.ids)?v.ids.filter(x=>typeof x==="string"):[]}}
   const hc=Array.isArray(h.cats)?h.cats.filter(x=>x&&typeof x.id==="string"&&x.id.trim()):[];
   r.cats=(hc.length?hc:BASE_CATS.map(id=>({id}))).map(x=>({id:x.id.trim().slice(0,40),name:typeof x.name==="string"?x.name:"",on:x.on!==false,img:okImg(x.img)?x.img:"",seoTitle:typeof x.seoTitle==="string"?x.seoTitle.slice(0,70):"",seoDesc:typeof x.seoDesc==="string"?x.seoDesc.slice(0,170):"",intro:typeof x.intro==="string"?x.intro.slice(0,600):""}));
-  const ord=Array.isArray(h.order)?h.order.filter(k=>SECKEYS.includes(k)):[];r.order=[...new Set(ord.concat(SECKEYS))];return r}
+  const ord=Array.isArray(h.order)?h.order.filter(k=>SECKEYS.includes(k)):[];r.order=[...new Set(ord.concat(SECKEYS))];
+  r.brandLogos={};const bl=h.brandLogos;if(bl&&typeof bl==="object"&&!Array.isArray(bl))for(const k in bl)if(/^[a-z0-9]+$/.test(k)&&/^[a-f0-9]{32}$/.test(bl[k]))r.brandLogos[k]=bl[k];return r}
 const secDef=(k,f)=>{const d=SECDEF.find(x=>x[0]===k);const fd=d&&d[2].find(x=>x[0]===f);return fd?fd[2]:""};
 const SXraw=(k,f)=>{const v=((S._H||homeCfg()).sec[k]||{})[f];return typeof v==="string"&&v.trim()?v.trim():secDef(k,f)};
 const SX=(k,f)=>esc(SXraw(k,f));
@@ -5623,6 +5683,7 @@ function mpChoose(id){const [k,i]=MP.to.split(":");if(k==="swap"){if(id===i){toa
     if(b)b.innerHTML=`<div class="row"><img src="/_blob/${id}" alt="" style="height:70px;border-radius:10px"><span class="muted" style="font-size:13px">Chosen from Media. Remember to save.</span></div>`;return}
   if(k==="page"){if(!S.pd)return;S.pd.img=id}
   else if(k==="promo")hd().promo.img=id;
+  else if(k==="brand")hd().brandLogos[i]=id;
   else{const x=(k==="slide"?hd().slides:hd().cats)[+i];if(!x)return;x.img=id}
   toast("Picture chosen. Remember to save.");refresh()}
 document.addEventListener("keydown",e=>{if(!MP)return;if(e.key==="Escape"){mpClose();return}
@@ -5810,6 +5871,26 @@ V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p
       <div class="row"><label class="row" style="font-weight:600"><input type="checkbox" data-hd="cats.${i}.on" ${x.on?"checked":""}> Show in "Shop by category"</label><span class="muted" style="font-size:13px">${cnt[x.id]||0} products</span>${x.img?`<button class="rm" type="button" data-catimgrm="${i}">Remove picture</button>`:""}</div></div>
      <div class="row" style="flex-wrap:nowrap;align-self:start"><button class="pk-b" type="button" data-catmv="${i}:-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="pk-b" type="button" data-catmv="${i}:1" ${i<C.length-1?"":"disabled"} aria-label="Move down">↓</button><button class="rm" type="button" data-catdel="${i}">Remove</button></div></div>`).join("")}
    ${saveBar("Save categories")}`)};
+/* Admin → Catalog → Brands: the logo of each brand */
+const abrLogo=b=>hd().brandLogos[brKey(b)]?"/_blob/"+hd().brandLogos[brKey(b)]:(_blMap[brKey(b)]||(brandLogo(b),_blMap[brKey(b)]||""));
+function abrRows(){const A=S.abr,q=brKey(A.q),L=S._abl.filter(x=>(!q||brKey(x.b).includes(q))&&(!A.no||!abrLogo(x.b)));
+  return L.map(x=>{const k=brKey(x.b),lg=abrLogo(x.b);return `<div class="abr-row"><span class="abr-pic">${lg?`<img src="${lg}" alt="" loading="lazy">`:`<small>No logo</small>`}</span><span class="abr-n"><b>${esc(x.b)}</b><small class="muted">${brCount(x.n)}</small></span>
+    <span class="row">${k?mediaBtn("brand:"+k):""}${hd().brandLogos[k]?`<button class="rm" type="button" data-abrrm="${k}">Remove</button>`:""}</span></div>`}).join("")||`<p class="muted">No brands match.</p>`}
+V["admin-brands"]=()=>{hd();const A=S.abr||(S.abr={q:"",no:false,msg:""}),L=S._abl=brandList().sort((a,b)=>b.n-a.n),have=L.filter(x=>abrLogo(x.b)).length;
+  return adminShell("brands",`<div class="panel stack"><p style="margin:0"><b>${have} of ${L.length} brands have a logo.</b> <span class="muted">A brand without a logo shows one of its product photos instead.</span></p>
+    <p class="muted" style="font-size:14px;margin:0">Add many at once: name each file after the brand (anua.png, some-by-mi.png), then choose them all together. Each logo goes to the brand with the same name. PNG with a white or clear background looks best.</p>
+    <div class="row"><label class="btn md-up">+ Upload logos<input id="abrUp" type="file" accept="image/png,image/jpeg,image/webp" multiple ${assetsApi?"":"disabled"}></label></div>${A.msg?`<p style="margin:0;font-size:14px" role="status">${esc(A.msg)}</p>`:""}
+    <div class="row"><input class="in" id="abrQ" type="search" placeholder="Search brands" aria-label="Search brands" value="${esc(A.q)}" style="flex:1;min-width:180px"><label class="row" style="font-weight:600"><input type="checkbox" id="abrNo" ${A.no?"checked":""}> Only without a logo</label></div></div>
+   <div class="panel" id="abrList">${abrRows()}</div>${saveBar("Save brand logos")}`)};
+async function abrUpload(files){const A=S.abr,by={};S._abl.forEach(x=>by[brKey(x.b)]=x.b);const miss=[],bad=[];let n=0;
+  for(let i=0;i<files.length;i++){const f=files[i],k=brKey(f.name.replace(/\.[^.]+$/,"").replace(/[-_ ]*logo$/i,""));if(!by[k]){miss.push(f.name);continue}
+    toast(`Uploading ${i+1} of ${files.length}…`);try{hd().brandLogos[k]=(await assetsApi.upload(f)).id;n++}catch(e){bad.push(f.name+" ("+(e.message||"failed")+")")}}
+  if(S.md)S.md.asked=false;
+  A.msg=`${n} logo${n===1?"":"s"} added.${n?" Press Save brand logos to show them in the shop.":""}${miss.length?` No brand has this name: ${miss.join(", ")}.`:""}${bad.length?` Not uploaded: ${bad.join(", ")}.`:""}`;
+  if(route().name==="admin-brands")refresh()}
+document.addEventListener("input",e=>{if(e.target.id==="abrQ"){S.abr.q=e.target.value;$("abrList").innerHTML=abrRows()}});
+document.addEventListener("change",e=>{if(e.target.id==="abrNo"){S.abr.no=e.target.checked;$("abrList").innerHTML=abrRows()}else if(e.target.id==="abrUp"){const L=[...e.target.files];e.target.value="";if(L.length&&assetsApi)abrUpload(L)}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-abrrm]");if(b){delete hd().brandLogos[b.dataset.abrrm];refresh()}});
 V["admin-sections"]=()=>{const H=hd();
   return adminShell("sections",`<div class="panel stack"><h3>Home page sections</h3><p class="muted" style="font-size:14px">Turn each section on or off, change its order with the arrows, and edit its words and products. Leave a box empty to use the default text shown in grey.</p></div>
    ${H.order.map((k,i)=>{const d=SECDEF.find(x=>x[0]===k);if(!d)return "";const v=H.sec[k];
