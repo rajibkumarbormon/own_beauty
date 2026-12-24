@@ -420,7 +420,18 @@ try {
     $id = bin2hex(random_bytes(16));
     if (!is_dir(__DIR__ . '/uploads')) mkdir(__DIR__ . '/uploads', 0755, true);
     if (!move_uploaded_file($f['tmp_name'], __DIR__ . "/uploads/$id.$ext")) ob_json(['error' => 'could not save'], 500);
+    $name = trim(preg_replace('/[\x00-\x1F\x7F]+/', '', mb_scrub(basename((string)$f['name']), 'UTF-8')));
+    if ($name !== '') try { ob_put('media', $id, ['name' => mb_substr($name, 0, 120)]); } catch (Throwable $e) {}   // only used to show and search the picture in Admin → Media
     ob_json(['id' => $id, 'url' => "/_blob/$id"]);
+  }
+
+  if ($a === 'media' || $a === 'mediadel') {   // Admin → Media: every uploaded picture and where it is used
+    if (!$admin) ob_json(['error' => 'permission-denied'], 403);
+    if (!$can('products', 'design', 'settings', 'coupons')) $deny();
+    if (!$post) ob_json(['error' => 'bad request'], 400);
+    require __DIR__ . '/media-lib.php';
+    if ($a === 'media') ob_json(['ok' => true, 'items' => ob_media_list(), 'maxMb' => MAX_UPLOAD_MB]);
+    ob_json(['ok' => true] + ob_media_delete((array)($in['ids'] ?? [])));
   }
 
   if ($a === 'photopack') {             // install the product photo packs from this shop's GitHub repository

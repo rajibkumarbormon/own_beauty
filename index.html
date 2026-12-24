@@ -2844,6 +2844,15 @@ button.adm-a{font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html{background:var(--bg)}
 body.admin-mode,html:has(body.admin-mode){background:#F7F2F4}
 :root[data-theme="dark"]:has(body.admin-mode),:root[data-theme="dark"] body.admin-mode{background:#1A1117}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.md-card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:inherit}
+.md-card.on{box-shadow:inset 0 0 0 3px #E5436A}.md-pic{display:block;aspect-ratio:1;padding:6px}.md-pic img{display:block;width:100%;height:100%;object-fit:contain}
+button.md-pic{cursor:pointer}button.md-pic:hover,button.md-pic:focus-visible{box-shadow:inset 0 0 0 3px #E5436A}
+.md-info{display:grid;gap:4px;padding:8px 10px 10px;font-size:13px}.md-info b,.md-use{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.md-use{color:var(--ok);font-weight:600}
+.md-use,.md-sel{height:24px;line-height:24px}.md-sel{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--muted)}.md-sel input{margin:0;width:18px;height:18px;accent-color:#E5436A}
+.md-up{position:relative;overflow:hidden;cursor:pointer}.md-up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.md-up:focus-within{outline:2px solid #E5436A;outline-offset:2px}.md-choose{justify-self:start;margin-top:6px}
+.md-pop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:#2B1824AA}.md-box{display:flex;flex-direction:column;gap:12px;width:min(860px,100%);max-height:min(88vh,760px);padding:18px;border-radius:20px;background:var(--surface);color:var(--ink)}
+.md-scroll{overflow-y:auto;min-height:160px;padding:2px}.md-pop .md-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .imp-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
 .imp-img{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;opacity:.45;transition:opacity .2s,box-shadow .2s}
 .imp-img.on{opacity:1;box-shadow:inset 0 0 0 3px #E5436A}.imp-img img{width:100%;height:100%;object-fit:contain}.imp-img input{position:absolute;left:8px;top:8px;width:20px;height:20px;accent-color:#E5436A}
@@ -3881,7 +3890,7 @@ async function initDb(){
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
     err=>{clearTimeout(timer);S.why="The store database refused the connection ("+(err&&err.code||"unknown")+"). Please refresh the page.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;render()});
   db.collection("coupons").onSnapshot(snap=>{S.coupons=docsToArr(snap)},()=>{});
-  db.doc("config/home").onSnapshot(d=>{S.home=d.exists?(d.data()||{}):{};applyCats();const r=route().name;if(r!=="product")render()},()=>{});
+  db.doc("config/home").onSnapshot(d=>{S.home=d.exists?(d.data()||{}):{};if(!S.homeOk){S.homeOk=true;S.hd=null}/* a form opened before this arrived holds the defaults: saving it would wipe the saved settings */applyCats();const r=route().name;if(r!=="product")render()},()=>{});
   db.collection("pages").onSnapshot(snap=>{S.pages=docsToArr(snap);chrome();const r=route().name;if(r==="page"||r.startsWith("admin"))render()},()=>{});
   db.doc("config/store").onSnapshot(d=>{S.settings={...DEFAULT_SETTINGS,...(d.exists?d.data():{})};chrome()},()=>{});
   db.collection("reviews").onSnapshot(snap=>{const r={};snap.docs.forEach(d=>{const items=(d.data()||{}).items||{};for(const pid in items){(r[pid]=r[pid]||[]).push({...items[pid],uid:d.id})}});S.reviews=r;if(route().name==="product")render();else if($("reviewsSec")){const t=document.createElement("div");t.innerHTML=reviewsSection(homeCfg());if(t.firstElementChild)$("reviewsSec").replaceWith(t.firstElementChild)}},()=>{});
@@ -5274,7 +5283,7 @@ for(const k in PAGES)V[k]=()=>{const [title,body]=PAGES[k];
   <div class="stack"><h1 class="pagetitle" style="margin-top:0">${title}</h1><div class="prose" style="max-width:none">${body()}</div></div></div></div>`};
 
 /* ---------- admin ---------- */
-const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"]]],
+const ANAV=[["Overview",[["dashboard","Dashboard"],["reports","Sales reports"]]],["Sales",[["orders","Orders"],["coupons","Coupons"],["sms","SMS management"]]],["Catalog",[["products","Products"],["import","Import from link"],["categories","Categories"],["media","Media"]]],
  ["Inventory",[["inv-dashboard","Overview"],["inv-stock","Stock & prices"],["inv-scan","Scan barcode"],["inv-purchases","Purchases"],["inv-suppliers","Suppliers"],["inv-wholesale","Wholesale sync"],["inv-customers","VIP & win-back"],["inv-messages","Customer SMS"],["inv-reorder","Re-order reminders"],["inv-reviews","Review requests"],["inv-report","Stock reports"],["inv-history","Stock history"]]],
  ["Home page",[["sections","All sections"],["slider","Hero slider"],["quiz","Skin quiz"],["flash","Flash sale"],["featured","Bestsellers & new"],["testimonials","Customer reviews"]]],["Pages",[["pages","Custom pages"]]],
  ["Customers",[["users","Users & admins"],["messages","Messages"]]],["Settings",[["store","Store settings"],["chat","WhatsApp & Messenger"],["tracking","Website Tracking Setup"],["courier","Courier & fraud API"]]]];
@@ -5282,8 +5291,8 @@ const ATABS=ANAV.flatMap(g=>g[1]);
 /* Inventory pages (the inventory app in /inventory/, shown inside this admin): which inventory access each one needs */
 const INVPERM={stock:"stock",scan:"stock",purchases:"purchases",suppliers:"purchases",wholesale:"wholesale",customers:"customers",messages:"customers",reorder:"reorder",reviews:"reorder",report:"reports",history:["reports","stock"],orders:"orders"};
 /* staff permissions: which admin pages need which access (set by the owner in Users & admins) */
-const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
-const canTab=k=>{if(k==="courier")return !S.perms||!!S.owner;if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||S.perms.includes(TABPERM[k])};
+const TABPERM={dashboard:"dashboard",reports:"dashboard",orders:"orders",coupons:"coupons",sms:"sms",products:"products",inventory:"products",import:"products",categories:"design",sections:"design",slider:"design",quiz:"design",flash:"design",featured:"design",testimonials:"design",pages:"design",media:["products","design","settings","coupons"],messages:"customers",store:"settings",chat:"settings",tracking:"settings",courier:"orders"};
+const canTab=k=>{if(k==="courier")return !S.perms||!!S.owner;if(k.startsWith("inv-")){const ip=S.invPerms,need=INVPERM[k.slice(4)];if(!ip)return true;if(!ip.length)return false;return !need||[].concat(need).some(x=>ip.includes(x))}return !S.perms||!TABPERM[k]||[].concat(TABPERM[k]).some(x=>S.perms.includes(x))};
 const PM_PRE={full:["Full access",{shop:"all",inv:"all"}],orders:["Order manager",{shop:["dashboard","orders","customers"],inv:["orders","customers","reorder"]}],
  stock:["Stock keeper",{shop:["products"],inv:["stock","purchases","wholesale","reports"]}],marketing:["Marketing",{shop:["coupons","sms","design","customers"],inv:["customers","reorder"]}],
  content:["Product & website editor",{shop:["products","design"],inv:[]}]};
@@ -5318,7 +5327,7 @@ function adminShell(tab,body){
     <div class="adm-main"><h1 class="adm-h">${esc(cur)}</h1><div class="stack" style="min-width:0">${body}</div></div></div></div>`;
 }
 const ADM_IC={"inv-dashboard":IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"),"inv-stock":IC_("M4 6h16M4 12h16M4 18h10M18 16v4M16 18h4"),"inv-scan":IC_("M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"),"inv-purchases":IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),"inv-suppliers":IC_("M3 10l9-6 9 6v10H3zM9 20v-6h6v6"),"inv-wholesale":IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),"inv-customers":IC_("M12 3l2.7 5.5 6 .9-4.4 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9z"),"inv-messages":IC_("M4 5h16v11H8l-4 4zM8 10h8"),"inv-reorder":IC_("M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 8v4l3 2"),"inv-reviews":IC_("M4 5h16v11H8l-4 4zM12 7.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"),"inv-report":IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),"inv-history":IC_("M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"),courier:IC_("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),inventory:IC_("M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"),wholesale:IC_("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),dashboard:IC_("M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"),reports:IC_("M4 20V10M10 20V4M16 20v-7M22 20H2"),orders:IC_("M6 4h12l1 4H5zM5 8h14v12H5zM9 12h6"),coupons:IC_("M3 9a3 3 0 0 0 0 6v4h18v-4a3 3 0 0 0 0-6V5H3zM14 5v14"),
- products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
+ products:IC_("M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"),import:IC_("M12 3v12M7 10l5 5 5-5M4 19h16"),users:IC_("M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"),sms:IC_("M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01"),tracking:IC_("M3 3v18h18M7 15l4-4 3 3 6-7"),categories:IC_("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),media:IC_("M4 4h16v16H4zM4 16l4.5-4.5L13 16l2.5-2.5L20 18M15 9h.01"),sections:IC_("M4 5h16M4 12h16M4 19h10"),slider:IC_("M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5"),quiz:IC_("M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01"),
  flash:IC_("M13 2 4 14h7l-1 8 9-12h-7z"),featured:IC_("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"),testimonials:IC_("M4 5h16v11H9l-5 4z"),pages:IC_("M6 3h9l4 4v14H6zM14 3v5h5"),messages:IC_("M3 6h18v12H3zM3 7l9 6 9-6"),
  store:IC_("M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"),chat:IC_("M5 19l1.5-4A8 8 0 1 1 9 18z")};
 function IC_(d){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -5357,6 +5366,7 @@ const homeCfg=()=>normHome(S.home);
 function hd(){if(!S.hd)S.hd=JSON.parse(JSON.stringify(homeCfg()));return S.hd}
 function setPath(o,path,v){const ks=path.split(".");let c=o;for(let i=0;i<ks.length-1;i++){c=c[ks[i]]}c[ks[ks.length-1]]=v}
 async function saveHome(msg){if(!db||S.mode!=="live"){toast("The store database isn't connected here");return}
+  if(!S.homeOk){toast("Your saved settings are still loading. Try again in a moment.");return}
   try{await db.doc("config/home").set(JSON.parse(JSON.stringify(hd())));S.home=JSON.parse(JSON.stringify(hd()));applyCats();toast(msg||"Saved")}catch(err){toast("Couldn't save: "+(err.code||err.message||""))}}
 const okImg=id=>typeof id==="string"&&/^[A-Za-z0-9_-]+$/.test(id);
 const safeLink=l=>/^#[A-Za-z0-9-]+$/.test(String(l||""))||/^https:\/\/[^\s"<>]+$/.test(String(l||""))?l:"#shop";
@@ -5417,7 +5427,7 @@ V["admin-pages"]=()=>{const d=S.pd;
    <details class="seobox"><summary>Google search (SEO)</summary><div class="stack" style="margin-top:10px"><label class="f">SEO title <span class="h">shown as the blue link on Google, about 60 letters. Empty = page title</span><input class="in" data-pd="seoTitle" maxlength="70" value="${esc(d.seoTitle||"")}"></label><label class="f">Meta description <span class="h">the grey text under the link on Google, about 155 letters</span><textarea class="in" data-pd="seoDesc" rows="2" maxlength="170">${esc(d.seoDesc||"")}</textarea></label></div></details>
    <label class="f">Short intro<input class="in" data-pd="intro" value="${esc(d.intro||"")}" placeholder="One line under the title"></label>
    <label class="f">Page text <span class="h">optional. Leave a blank line between paragraphs.</span><textarea class="in" data-pd="body" rows="5">${esc(d.body||"")}</textarea></label>
-   <div class="grid2"><label class="f">Banner image ${assetsApi?"":`<span class="h">uploads need editor access</span>`}<input id="pd_img" type="file" accept="image/*" ${assetsApi?"":"disabled"}></label>
+   <div class="grid2"><label class="f">Banner image ${assetsApi?"":`<span class="h">uploads need editor access</span>`}<input id="pd_img" type="file" accept="image/*" ${assetsApi?"":"disabled"}>${mediaBtn("page")}</label>
     <div class="row">${okImg(d.img)?`<img src="/_blob/${d.img}" alt="" style="height:64px;border-radius:10px">`:""}<label class="row" style="font-weight:600"><input type="checkbox" data-pd="menu" ${d.menu?"checked":""}> Show in the top menu</label></div></div>
    <div><b>Products on this page</b>${picker("page")}</div>
    <div class="row"><button class="btn" type="submit">Save page</button><button class="btn ghost" type="button" data-act="cancelPage">Cancel</button></div></form>`:"";
@@ -5440,14 +5450,14 @@ V["admin-slider"]=()=>{const sl=hd().slides;
     <div class="grid2"><label class="f">Button text<input class="in" data-hd="slides.${i}.btn" value="${esc(x.btn||"")}"></label>
      <label class="f">Button goes to<select class="in" data-hd="slides.${i}.link">${LINKS.map(([v,l])=>`<option value="${esc(v)}" ${x.link===v?"selected":""}>${esc(l)}</option>`).join("")}${x.link&&!LINKS.some(l=>l[0]===x.link)?`<option selected value="${esc(x.link)}">${esc(x.link)}</option>`:""}</select></label></div>
     <label class="f">Or a web link <span class="h">starts with https://</span><input class="in" data-hd="slides.${i}.link" value="${esc(/^https/.test(x.link||"")?x.link:"")}" placeholder="https://"></label>
-    <div class="grid2"><label class="f">Image ${assetsApi?`<span class="h">JPG or PNG, about 1200×900</span>`:`<span class="h">uploads need editor access</span>`}<input type="file" accept="image/*" data-slideimg="${i}" ${assetsApi?"":"disabled"}></label>
+    <div class="grid2"><label class="f">Image ${assetsApi?`<span class="h">JPG or PNG, about 1200×900</span>`:`<span class="h">uploads need editor access</span>`}<input type="file" accept="image/*" data-slideimg="${i}" ${assetsApi?"":"disabled"}>${mediaBtn("slide:"+i)}</label>
      <div class="row"><label class="f">Background<input type="color" data-hd="slides.${i}.bg" value="${hex(x.bg||"#F7DCE7")}"></label>${okImg(x.img)?`<button class="rm" type="button" data-slideimgrm="${i}">Remove image</button>`:""}</div></div></div>`).join("")}
    <div class="panel stack"><h3>Sale banner (below skin concerns)</h3>
     <label class="row" style="font-weight:600"><input type="checkbox" data-hd="promo.on" ${hd().promo.on!==false?"checked":""}> Show the sale banner</label>
     <div class="grid2"><label class="f">Small label<input class="in" data-hd="promo.eyebrow" value="${esc(hd().promo.eyebrow||"")}"></label><label class="f">Title<input class="in" data-hd="promo.title" value="${esc(hd().promo.title||"")}"></label></div>
     <div class="grid2"><label class="f">Big offer text <span class="h">leave empty to use your biggest discount</span><input class="in" data-hd="promo.big" value="${esc(hd().promo.big||"")}" placeholder="Up to 40% off"></label><label class="f">Small text<input class="in" data-hd="promo.text" value="${esc(hd().promo.text||"")}"></label></div>
     <div class="grid2"><label class="f">Button text<input class="in" data-hd="promo.btn" value="${esc(hd().promo.btn||"")}"></label><label class="f">Button goes to<select class="in" data-hd="promo.link">${LINKS.map(([v,l])=>`<option value="${esc(v)}" ${hd().promo.link===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label></div>
-    <label class="f">Banner image <span class="h">optional. Without one, your most discounted products are shown.</span><input type="file" accept="image/*" data-promoimg="1" ${assetsApi?"":"disabled"}></label>${okImg(hd().promo.img)?`<div class="row"><img src="/_blob/${hd().promo.img}" alt="" style="height:70px;border-radius:10px"><button class="rm" type="button" data-act="promoImgRm">Remove image</button></div>`:""}</div>
+    <label class="f">Banner image <span class="h">optional. Without one, your most discounted products are shown.</span><input type="file" accept="image/*" data-promoimg="1" ${assetsApi?"":"disabled"}>${mediaBtn("promo")}</label>${okImg(hd().promo.img)?`<div class="row"><img src="/_blob/${hd().promo.img}" alt="" style="height:70px;border-radius:10px"><button class="rm" type="button" data-act="promoImgRm">Remove image</button></div>`:""}</div>
    ${saveBar("Save slider & banner")}`)};
 V["admin-quiz"]=()=>{const Q=hd().quiz;const GOALS=QUIZ[1].opts;
   const opts=types=>S.products.filter(p=>hasPic(p)&&types.includes(typeOf(p))).sort((a,b)=>a.b.localeCompare(b.b)||a.n.localeCompare(b.n));
@@ -5515,6 +5525,73 @@ async function impSave(){const I=S.imp,p=I.p;if(!p||I.busy)return;if(!p.name.tri
     else{const x=vars[0];const id=mk();await db.doc("products/"+id).set({...base,n:p.name.trim()+(x&&x.label?` (${x.label})`:""),p:num(x?x.price:p.price),o:num(x?x.old:p.old)||num(x?x.price:p.price),img:(x&&ids[x.img])||gallery[0]||""})}
     toast(`Saved ${Math.max(1,vars.length)} product${vars.length>1?"s":""} with ${gallery.length} photo${gallery.length===1?"":"s"}`);S.imp={url:"",p:null};go("admin-products")}
   catch(e){toast("Couldn't save: "+(e.message||""));I.busy="";refresh()}}
+/* ---------- media library: every uploaded picture in one place (Admin → Media), and "Choose from Media" next to each picture box ---------- */
+const MD_PER=48;
+const mdSize=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+const mdName=x=>x.name||x.use[0]||"Picture "+x.id.slice(0,8);
+const mdMatch=(x,q)=>{q=q.trim().toLowerCase();return !q||(x.name+" "+x.use.join(" ")+" "+x.id).toLowerCase().includes(q)};
+const mediaBtn=to=>assetsApi?`<button type="button" class="btn ghost sm md-choose" data-mediapick="${to}">Choose from Media</button>`:"";
+function mdState(){return S.md||(S.md={items:null,q:"",show:"all",page:1,sel:new Set(),ask:false,busy:"",err:""})}
+async function mediaLoad(){const M=mdState();M.err="";try{const r=await obApi("media",{});M.items=r.items;M.maxMb=r.maxMb;const have=new Set(r.items.map(x=>x.id));M.sel.forEach(id=>have.has(id)||M.sel.delete(id))}
+  catch(e){M.err=e.message==="permission-denied"?"Please log in to the admin again.":"Couldn't load the pictures: "+(e.message||"network error")}mediaDraw();mpDraw()}
+V["admin-media"]=()=>{const M=mdState();if(!M.asked){M.asked=true;setTimeout(mediaLoad,0)}
+  return adminShell("media",`<div class="panel stack"><p class="muted" style="font-size:14px;margin:0">Every picture uploaded to the shop. Upload once, then use it anywhere with the "Choose from Media" button. Pictures that are in use cannot be deleted. Ready-made product photos from the photo packs are not listed here.</p>
+    <div class="row"><label class="btn md-up">+ Upload pictures<input id="mdUp" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><span class="muted" id="mdBusy" role="status" style="font-size:13px"></span></div>
+    <div class="row"><input class="in" id="mdQ" type="search" placeholder="Search by file or product name" aria-label="Search pictures" value="${esc(M.q)}" style="flex:1;min-width:180px"><select class="in" id="mdShow" aria-label="Show" style="width:auto">${[["all","All pictures"],["used","In use"],["free","Not used"]].map(([v,l])=>`<option value="${v}" ${M.show===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+   <div id="mdList" class="stack">${mediaList()}</div>`)};
+function mediaList(){const M=mdState();
+  if(M.err)return `<div class="panel stack"><p class="aierr">${esc(M.err)}</p><div class="row"><button class="btn sm" type="button" data-act="mdReload">Try again</button></div></div>`;
+  if(!M.items)return `<div class="panel"><p class="muted">Loading…</p></div>`;
+  const L=M.items.filter(x=>mdMatch(x,M.q)&&(M.show==="all"||(M.show==="used")===!!x.use.length)),pages=Math.max(1,Math.ceil(L.length/MD_PER));M.page=Math.min(M.page,pages);
+  const n=M.sel.size;
+  return `<div class="row between"><small class="muted">${L.length} picture${L.length===1?"":"s"} · ${mdSize(L.reduce((a,x)=>a+x.size,0))}</small>
+    ${n?`<div class="row">${M.ask?`<b>Delete ${n} picture${n===1?"":"s"} for ever?</b><button class="btn sm" type="button" data-act="mdDelYes">Yes, delete</button><button class="btn ghost sm" type="button" data-act="mdDelNo">Cancel</button>`
+      :`<button class="btn ghost sm" type="button" data-act="mdClear">Clear selection</button><button class="btn sm" type="button" data-act="mdDelAsk">Delete ${n} selected</button>`}</div>`:""}</div>
+   ${L.length?`<div class="md-grid">${L.slice((M.page-1)*MD_PER,M.page*MD_PER).map(x=>`<div class="md-card ${M.sel.has(x.id)?"on":""}"><a class="md-pic" href="/_blob/${x.id}" target="_blank" rel="noopener" aria-label="Open ${esc(mdName(x))}"><img src="/_blob/${x.id}" alt="" loading="lazy"></a>
+     <div class="md-info"><b title="${esc(mdName(x))}">${esc(mdName(x))}</b><small class="muted">${x.ext.toUpperCase()} · ${mdSize(x.size)}</small>
+      ${x.use.length?`<small class="md-use" title="${esc(x.use.join("\n"))}">Used: ${esc(x.use[0])}${x.use.length>1?` +${x.use.length-1}`:""}</small>`:`<label class="md-sel"><input type="checkbox" data-mdsel="${x.id}" ${M.sel.has(x.id)?"checked":""}> Not used · select</label>`}
+      <button class="btn ghost sm" type="button" data-act="mdCopy" data-id="${x.id}">Copy link</button></div></div>`).join("")}</div>${pagerHtml(M.page,pages,`data-act="mdPage" data-n`)}`
+    :`<div class="panel"><p class="muted">${M.items.length?"No pictures match.":"No pictures uploaded yet."}</p></div>`}`}
+function mediaDraw(){const el=$("mdList");if(el)el.innerHTML=mediaList();const b=$("mdBusy");if(b)b.textContent=mdState().busy}
+/* uploads one after another; returns the ids that were saved */
+async function mediaUpload(files){const M=mdState(),ids=[],bad=[];if(!files.length||M.busy)return ids;if(!assetsApi){toast("Photo upload isn't available in this view");return ids}
+  for(let i=0;i<files.length;i++){const f=files[i];M.busy=`Uploading ${i+1} of ${files.length}…`;mediaDraw();mpDraw();
+    try{if(M.maxMb&&f.size>M.maxMb*1048576)throw new Error(`bigger than ${M.maxMb} MB`);ids.push((await assetsApi.upload(f)).id)}catch(e){bad.push(`${f.name}: ${e.message||"failed"}`)}}
+  M.busy="";await mediaLoad();
+  toast(bad.length?`${ids.length} uploaded, ${bad.length} not. ${bad[0]}`:`${ids.length} picture${ids.length===1?"":"s"} uploaded`);return ids}
+async function mediaAct(a,d){const M=mdState();
+  if(a==="Reload"){M.items=null;mediaDraw();mediaLoad()}
+  else if(a==="Page"){M.page=+d.n;mediaDraw();$("mdList").scrollIntoView({block:"start"})}
+  else if(a==="Clear"){M.sel.clear();M.ask=false;mediaDraw()}
+  else if(a==="DelAsk"||a==="DelNo"){M.ask=a==="DelAsk";mediaDraw()}
+  else if(a==="DelYes"){const ids=[...M.sel];M.ask=false;M.sel.clear();
+    try{const r=await obApi("mediadel",{ids});toast(`${r.deleted.length} deleted`+(r.used?`, ${r.used} kept (now in use)`:"")+(r.failed?`, ${r.failed} could not be deleted`:""))}catch(e){toast("Couldn't delete: "+(e.message||""))}mediaLoad()}
+  else if(a==="Copy"){const u=location.origin+"/_blob/"+d.id;try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(e){prompt("Copy this link",u)}}}
+document.addEventListener("input",e=>{if(e.target.id==="mdQ"){const M=mdState();M.q=e.target.value;M.page=1;mediaDraw()}});
+/* the "Choose from Media" window lives outside the page view, so a half-filled product form behind it stays as it is */
+let MP=null;
+function mpOpen(to){mpClose();const back=document.activeElement,el=document.createElement("div");el.className="md-pop";
+  el.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="Choose from Media"><div class="row between"><h3 style="margin:0">Choose from Media</h3><button class="close" type="button" data-mpx aria-label="Close">✕</button></div>
+   <div class="row"><input class="in" type="search" placeholder="Search by file or product name" aria-label="Search pictures" style="flex:1;min-width:160px"><label class="btn ghost md-up">+ Upload new<input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><div class="md-scroll"></div></div>`;
+  MP={to,el,back,q:"",n:MD_PER};document.body.appendChild(el);document.body.classList.add("noscroll");
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===el||b&&b.dataset.mpx!==undefined)mpClose();else if(b&&b.dataset.mpid)mpChoose(b.dataset.mpid);else if(b&&b.dataset.mpmore!==undefined){MP.n+=MD_PER;mpDraw()}});
+  el.querySelector("[type=search]").addEventListener("input",e=>{MP.q=e.target.value;MP.n=MD_PER;mpDraw()});
+  el.querySelector("[type=file]").addEventListener("change",async e=>{const f=[...e.target.files],me=MP;e.target.value="";const ids=await mediaUpload(f);if(ids[0]&&MP===me)mpChoose(ids[0])});
+  el.querySelector("[type=search]").focus();mdState().asked=true;mpDraw();mediaLoad()}
+function mpClose(){if(!MP)return;const m=MP;MP=null;m.el.remove();document.body.classList.remove("noscroll");if(m.back&&m.back.isConnected)m.back.focus({preventScroll:true})}
+function mpDraw(){if(!MP)return;const M=mdState(),L=(M.items||[]).filter(x=>mdMatch(x,MP.q));
+  MP.el.querySelector(".md-scroll").innerHTML=M.busy?`<p class="muted">${esc(M.busy)}</p>`:M.err?`<p class="aierr">${esc(M.err)}</p>`:!M.items?`<p class="muted">Loading…</p>`
+   :L.length?`<div class="md-grid">${L.slice(0,MP.n).map(x=>`<button type="button" class="md-card md-pic" data-mpid="${x.id}" title="${esc(mdName(x))}" aria-label="${esc(mdName(x))}"><img src="/_blob/${x.id}" alt="" loading="lazy"></button>`).join("")}</div>${L.length>MP.n?`<button class="btn ghost" type="button" data-mpmore style="margin-top:12px">Show more</button>`:""}`
+   :`<p class="muted">${M.items.length?"No pictures match.":"No pictures yet. Upload one above."}</p>`}
+function mpChoose(id){const [k,i]=MP.to.split(":");mpClose();
+  if(k==="product"){if(!S.adminEdit)return;S.adminEdit.img=id;const f=$("pf_img"),rm=$("pf_rmimg"),b=$("pf_pick");if(f)f.value="";if(rm)rm.checked=false;   // no redraw: the other boxes keep what was typed
+    if(b)b.innerHTML=`<div class="row"><img src="/_blob/${id}" alt="" style="height:70px;border-radius:10px"><span class="muted" style="font-size:13px">Chosen from Media. Remember to save.</span></div>`;return}
+  if(k==="page"){if(!S.pd)return;S.pd.img=id}
+  else if(k==="promo")hd().promo.img=id;
+  else{const x=(k==="slide"?hd().slides:hd().cats)[+i];if(!x)return;x.img=id}
+  toast("Picture chosen. Remember to save.");refresh()}
+document.addEventListener("keydown",e=>{if(!MP)return;if(e.key==="Escape"){mpClose();return}
+  if(e.key==="Tab"){const F=[...MP.el.querySelectorAll("button,input")],a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 async function loadUsers(){try{const r=await obApi("users",{});S.users=r.users;S.usersMe=r.me;S.usersOwner=!!r.owner;S.uperms=r.perms||{};S.permList=r.permList}catch(e){S.users=[];toast(e.message)}if(route().name==="admin-users")refresh()}
 V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   const U=S.users,staff=U.filter(u=>u.role!=="customer"),cust=U.filter(u=>u.role==="customer"),me=U.find(u=>u.id===S.usersMe),q=(S.uq||"").toLowerCase();
@@ -5693,7 +5770,7 @@ V["admin-categories"]=()=>{const C=hd().cats,cnt={};S.products.forEach(p=>{cnt[p
     <div class="row"><input class="in" id="cat_new" maxlength="40" placeholder="New category name, e.g. Fragrance" style="flex:1;min-width:200px"><button class="btn" type="button" data-act="catAdd">+ Add category</button></div></div>
    ${C.map((x,i)=>`<div class="panel catrow"><span class="catpic">${x.img?`<img src="/_blob/${x.img}" alt="">`:`<span>${ICONS[x.id]||IC.tag}</span>`}</span>
      <div class="stack" style="gap:8px;min-width:0"><div class="grid2"><label class="f">Name shown to customers<input class="in" data-hd="cats.${i}.name" value="${esc(x.name||"")}" placeholder="${esc(x.id)}"></label>
-       <label class="f">Picture <span class="h">square JPG or PNG. Empty = your products are shown</span><input type="file" accept="image/*" data-catimg="${i}" ${assetsApi?"":"disabled"}></label></div>
+       <label class="f">Picture <span class="h">square JPG or PNG. Empty = your products are shown</span><input type="file" accept="image/*" data-catimg="${i}" ${assetsApi?"":"disabled"}>${mediaBtn("cat:"+i)}</label></div>
       <details class="seobox"><summary>Google search (SEO) · ownbeauty.com.bd/category/${slug(x.id)}</summary><div class="grid2" style="margin-top:10px"><label class="f">SEO title<input class="in" data-hd="cats.${i}.seoTitle" maxlength="70" value="${esc(x.seoTitle||"")}" placeholder="${esc((x.name||x.id)+" Price in Bangladesh")}"></label><label class="f">Meta description<input class="in" data-hd="cats.${i}.seoDesc" maxlength="170" value="${esc(x.seoDesc||"")}" placeholder="About 155 letters for Google"></label></div><label class="f" style="margin-top:8px">Intro text on the category page <span class="h">empty = our ready-made text</span><textarea class="in" rows="3" data-hd="cats.${i}.intro" maxlength="600" placeholder="${esc(CAT_INTRO[x.id]||"")}">${esc(x.intro||"")}</textarea></label></details>
       <div class="row"><label class="row" style="font-weight:600"><input type="checkbox" data-hd="cats.${i}.on" ${x.on?"checked":""}> Show in "Shop by category"</label><span class="muted" style="font-size:13px">${cnt[x.id]||0} products</span>${x.img?`<button class="rm" type="button" data-catimgrm="${i}">Remove picture</button>`:""}</div></div>
      <div class="row" style="flex-wrap:nowrap;align-self:start"><button class="pk-b" type="button" data-catmv="${i}:-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="pk-b" type="button" data-catmv="${i}:1" ${i<C.length-1?"":"disabled"} aria-label="Move down">↓</button><button class="rm" type="button" data-catdel="${i}">Remove</button></div></div>`).join("")}
@@ -6141,7 +6218,7 @@ function productForm(p){
    ${variantEditor(p)}
    <div class="grid2"><label class="f">Pack shape (when no photo)<select class="in" id="pf_sh">${["tube","dropper","jar","bottle","pump","lip"].map(s=>`<option ${p.sh===s?"selected":""}>${s}</option>`).join("")}</select></label>
     <div class="row"><label class="f">Pack colour<input id="pf_col" type="color" value="${hex(p.col)}"></label><label class="f">Cap colour<input id="pf_cap" type="color" value="${hex(p.cap)}"></label><label class="row" style="font-weight:600"><input type="checkbox" id="pf_flash" ${p.flash?"checked":""}> Flash sale</label></div></div>
-   ${assetsApi?`<label class="f">Product photo <span class="h">${p.img?"A photo is set. Choose a new one to replace it.":"JPG or PNG, square works best"}</span><input id="pf_img" type="file" accept="image/*"></label>${p.img?`<label class="row"><input type="checkbox" id="pf_rmimg"> Remove photo</label>`:""}`:`<p class="muted" style="font-size:13px">Photo uploads are available to store editors.</p>`}
+   ${assetsApi?`<label class="f">Product photo <span class="h">${p.img?"A photo is set. Choose a new one to replace it.":"JPG or PNG, square works best"}</span><input id="pf_img" type="file" accept="image/*">${mediaBtn("product")}</label><div id="pf_pick"></div>${p.img?`<label class="row"><input type="checkbox" id="pf_rmimg"> Remove photo</label>`:""}`:`<p class="muted" style="font-size:13px">Photo uploads are available to store editors.</p>`}
    <div class="row"><button class="btn" type="submit">Save product</button>${p._new?"":`<button class="btn ghost" type="button" data-delp="${esc(p.id)}">Delete</button>`}<span id="delConfirm"></span></div></form>`;
 }
 V["admin-coupons"]=()=>adminShell("coupons",`<form class="panel stack" id="couponAdd"><h3>Add coupon</h3><div class="grid2">
@@ -6366,6 +6443,8 @@ document.addEventListener("click",async e=>{
   else if(d.act==="capiTest"){try{const r=await obApi("capitest",{});toast(r.ok?"Test event received by Meta":"Not received: "+String(r.info).slice(0,120))}catch(e){toast(e.message)}S.trk=null;loadTrack()}
   else if(d.act==="otpReg"){const ph=$("rgPhone").value.trim(),keep={n:$("rgName").value,e:$("rgEmail").value};try{await obApi("otpsend",{phone:ph,purpose:"register"});S.otpSent=ph;toast("Code sent by SMS");refresh();$("rgPhone").value=ph;$("rgName").value=keep.n;$("rgEmail").value=keep.e}catch(e){toast(e.message)}}
   else if(d.act==="otpRst"){const ph=$("rsPhone").value.trim();try{await obApi("otpsend",{phone:ph,purpose:"reset"});S.rsPhone=ph;S.otpSent=ph;toast("If this number has an account, a code was sent");refresh()}catch(e){toast(e.message)}}
+  else if(d.mediapick){e.preventDefault();mpOpen(d.mediapick)}
+  else if(d.act&&d.act.startsWith("md"))mediaAct(d.act.slice(2),d)
   else if(d.act==="impSave"){impSave()}
   else if(d.act==="impClear"){S.imp={url:"",p:null};refresh()}
   else if(d.act==="catAdd"){const v=($("cat_new").value||"").trim().slice(0,40);if(!v){toast("Type a category name first");return}const C=hd().cats;if(C.some(x=>x.id.toLowerCase()===v.toLowerCase())){toast("That category already exists");return}C.push({id:v,name:"",on:true,img:""});refresh();toast("Added. Remember to save.")}
@@ -6523,6 +6602,9 @@ document.addEventListener("change",async e=>{
   else if(d.repdate){S.rep[d.repdate]=el.value;S.rep.period="custom";refresh()}
   else if(el.id==="pf_vtype"){const c=$("vcolorWrap");if(c)c.hidden=el.value!=="color"}
   else if(el.id==="selfieIn"){const f=el.files&&el.files[0];if(f)selfiePick(f)}
+  else if(el.id==="mdUp"){const L=[...(el.files||[])];el.value="";mediaUpload(L)}
+  else if(el.id==="mdShow"){S.md.show=el.value;S.md.page=1;mediaDraw()}
+  else if(d.mdsel){el.checked?S.md.sel.add(d.mdsel):S.md.sel.delete(d.mdsel);S.md.ask=false;mediaDraw()}
   else if(d.catimg){const file=el.files&&el.files[0];if(!file||!assetsApi)return;try{toast("Uploading…");const up=await assetsApi.upload(file);hd().cats[+d.catimg].img=up.id;toast("Uploaded. Remember to save.");refresh()}catch(err){toast("Upload failed")}}
   else if(d.promoimg){const file=el.files&&el.files[0];if(!file||!assetsApi)return;try{toast("Uploading…");const up=await assetsApi.upload(file);hd().promo.img=up.id;toast("Uploaded. Remember to save.");refresh()}catch(err){toast("Upload failed")}}
   else if(d.slideimg!==undefined||el.id==="pd_img"){const file=el.files&&el.files[0];if(!file)return;if(!assetsApi){toast("Photo upload isn't available in this view");return}
