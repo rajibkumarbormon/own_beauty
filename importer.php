@@ -153,6 +153,12 @@ function imp_image(string $url, int $maxMb): string {
   $info = @getimagesizefromstring($data);
   $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'][$info[2] ?? 0] ?? null;
   if (!$ext) throw new Exception('That file is not a picture.');
+  // big photos: at most 1600 pixels, as JPG (pictures with a clear background and moving ones stay as they are)
+  if (strlen($data) > 300000 && $ext !== 'gif' && $info[0] * $info[1] <= 12000000 && ($im = @imagecreatefromstring($data))) {
+    $k = min(1, 1600 / max($info[0], $info[1])); $w = max(1, (int)round($info[0] * $k)); $h = max(1, (int)round($info[1] * $k)); $clear = false;
+    if ($ext !== 'jpg') for ($y = 0; $y < $info[1] && !$clear; $y += max(1, intdiv($info[1], 60))) for ($x = 0; $x < $info[0]; $x += max(1, intdiv($info[0], 60))) { $c = imagecolorsforindex($im, imagecolorat($im, $x, $y)); if ($c['alpha'] > 2) { $clear = true; break; } }
+    if (!$clear) { $o = imagecreatetruecolor($w, $h); imagecopyresampled($o, $im, 0, 0, 0, 0, $w, $h, $info[0], $info[1]); ob_start(); imagejpeg($o, null, 85); $j = (string)ob_get_clean(); if ($j !== '' && strlen($j) < strlen($data)) { $data = $j; $ext = 'jpg'; } }
+  }
   $id = bin2hex(random_bytes(16));
   $dir = __DIR__ . '/uploads';
   if (!is_dir($dir)) mkdir($dir, 0755, true);

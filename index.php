@@ -60,8 +60,9 @@ $html = (string)@file_get_contents(__DIR__ . '/index.html');
 // The page's big style and app code go in their own files, named by their content, so browsers keep them
 // for a year and only download them again after an update. If the files cannot be written, the page stays as it is.
 function ob_split_assets(string $html): string {
-  $a = strpos($html, '<style>'); $b = $a === false ? false : strpos($html, '</style>', $a);
-  $m = '<script src="/ob-runtime.js?v=seo1"></script>';
+  $a = strpos($html, "\n<style>\n"); $a = $a === false ? false : $a + 1;   // the page's own style, not the small one inside <noscript>
+  $b = $a === false ? false : strpos($html, '</style>', $a);
+  $m = '<script src="/ob-runtime.js?v=2"></script>';
   $c = strpos($html, $m); $c = $c === false ? false : strpos($html, '<script>', $c);
   $d = $c === false ? false : strpos($html, '</script>', $c);
   if ($a === false || $b === false || $c === false || $d === false || $c < $b) return $html;
@@ -82,6 +83,29 @@ function ob_split_assets(string $html): string {
 $html = ob_split_assets($html);
 require __DIR__ . '/seo.php';
 $st = seo_store();
+// The shop's product list and settings start loading together with the page (window.OB_PL, window.OB_BOOT), so the products
+// do not wait for the page, then the app, then the sign-in check. The list is a plain file named by its version: browsers and
+// Cloudflare keep it, and a changed product gives it a new name. ob-runtime.js asks the server once afterwards if anything is newer.
+function ob_boot(): string {
+  if (!$GLOBALS['seo_db'] || preg_match('#^/admin(/|$)#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH))) return '';
+  try {
+    $boot = [];
+    foreach (['config/home', 'config/store'] as $k) { [$c, $id] = explode('/', $k); $boot[$k] = ob_doc_out(ob_get($c, $id)); }
+    foreach (['pages', 'reviews'] as $c) { $x = ob_col_out($c); if (strlen((string)json_encode($x, JSON_UNESCAPED_UNICODE)) < 30000) $boot[$c] = $x; }
+    $js = 'window.OB_BOOT=' . json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+    $v = ob_meta_get('v_products') ?? '0'; $dir = __DIR__ . '/assets'; $n = 'list-' . substr(md5('1|' . $v), 0, 10) . '.js'; $f = "$dir/$n";
+    if (!is_file($f)) {
+      if (!is_dir($dir)) @mkdir($dir, 0755);
+      $body = json_encode(ob_col_out('products'), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); $tmp = "$f." . getmypid() . '.tmp';
+      if (@file_put_contents($tmp, $body) !== strlen($body) || !@rename($tmp, $f)) { @unlink($tmp); $n = ''; }
+      foreach ((array)glob("$dir/list-*") as $old) if ($old !== $f && @filemtime($old) < time() - 1800) @unlink($old);   // pages are kept 10 minutes at most
+    }
+    if ($n !== '') $js .= ';window.OB_PL=fetch("/assets/' . $n . '").then(function(r){if(!r.ok)throw new Error("list");return r.json()});OB_PL.catch(function(){})';
+    return "<script>$js</script>\n";
+  } catch (Throwable $e) { return ''; }   // the page then loads everything the usual way
+}
+// after the style sheet: the page's look comes first, then the list
+if (($obBoot = ob_boot()) !== '' && ($tp = strpos($html, '</head>')) !== false) $html = substr_replace($html, $obBoot, $tp, 0);
 $t = is_array($st['track'] ?? null) ? $st['track'] : [];
 require __DIR__ . '/seo-page.php';
 $v = function (string $k, string $re) use ($t): string { $x = trim((string)($t[$k] ?? '')); return preg_match($re, $x) ? $x : ''; };

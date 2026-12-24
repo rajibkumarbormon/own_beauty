@@ -3748,7 +3748,7 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
   <a href="#account" data-tab-r="account"><i class="si" data-ic="user"></i><span>Account</span></a>
 </nav>
 
-<script src="/ob-runtime.js?v=seo1"></script>
+<script src="/ob-runtime.js?v=2"></script>
 <script>
 /* ---------- data ---------- */
 const BASE_CATS=["Skincare","Sunscreen","Makeup","Hair care","Body care","Combo"];const CATS=BASE_CATS.slice();let CAT_CFG={};
@@ -3829,7 +3829,7 @@ let BRANDLOGO={};
 const brKey=b=>String(b||"").normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g,"");
 let _blSrc=null,_blMap={};
 function brandLogo(b){if(_blSrc!==BRANDLOGO){_blSrc=BRANDLOGO;_blMap={};for(const k in BRANDLOGO)if(/^brand\/[a-z0-9-]+\.png$/.test(BRANDLOGO[k]))_blMap[brKey(k)]="/"+BRANDLOGO[k]}
-  const k=brKey(b),own=((S.home||{}).brandLogos||{})[k];return typeof own==="string"&&/^[a-f0-9]{32}$/.test(own)?"/_blob/"+own:_blMap[k]||""}
+  const k=brKey(b),own=((S.home||{}).brandLogos||{})[k];return typeof own==="string"&&/^[a-f0-9]{32}$/.test(own)?"/_blob/"+own+".webp":_blMap[k]||""}
 /* product type, variants */
 const TYPES=[["Lip Balm",/lip balm|lip sleeping|lip mask|lip moistur/],["Sunscreen",/sun lotion|sunscreen|sun serum|sun cream|sun stick|sun essence|sun gel|sun aqua|relief sun|spf ?50|sunblock|\buv\b/],["Pimple Patch",/patch/],
  ["Shampoo",/shampoo/],["Conditioner",/conditioner/],["Hair Mask",/hair mask|hair treatment|hair pack/],["Hair Oil",/hair oil|hair serum|hair growth|scalp|hair tonic|hair ampoule|exosome brush|recovery oil/],
@@ -3885,7 +3885,7 @@ function variantChips(x,asLinks){
     return `<div class="vars">${g.map(m=>el(m,"sw","",`style="background:${m.color&&/^#[0-9a-fA-F]{6}$/.test(m.color)?m.color:shadeHex(m.shade)}"`)).join("")}<span class="varname">Shade: ${esc(cur?.shade||"")}</span></div>`}
   return `<div class="vars">${g.map(m=>el(m,"sz",esc(m.size||"Standard"))).join("")}</div>`;
 }
-const bsrc=(v,x)=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+(x&&x.id?mediaName(x):"")+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v};
+const bsrc=(v,x)=>{v=String(v);return /^m:[a-f0-9]{16}$/.test(v)?"/media/"+(x&&x.id?mediaName(x):"")+v.slice(2)+".webp":/^https:\/\/[^"<>\s]+$/.test(v)?v:"/_blob/"+v+".webp"};
 const okPImg=v=>typeof v==="string"&&(/^[A-Za-z0-9_-]+$/.test(v)||/^m:[a-f0-9]{16}$/.test(v)||/^https:\/\/[^"<>\s]+$/.test(v));
 const plainTxt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const alnum=t=>plainTxt(t).replace(/[^a-z0-9]/g,"");
@@ -3916,16 +3916,7 @@ let db=null,userApi=null,assetsApi=null,sampleApi=null;
 
 /* ---------- db wiring ---------- */
 const docsToArr=snap=>snap.docs.map(d=>({...d.data(),id:d.id}));
-async function initDb(){
-  const timer=setTimeout(()=>{if(S.mode==="loading"){S.why="The store database didn't answer within 10 seconds. Check your internet connection.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render()}},10000);
-  try{[db,userApi]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")])}catch(e){db=null}
-  if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
-  try{S.uid=await userApi?.id()}catch(e){}
-  try{S.admin=!!(await userApi?.canEdit())}catch(e){}
-  try{const me=await(window.obMe?window.obMe():obApi("me"));S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
-  S.adminKnown=true;if(route().name.startsWith("admin"))render();
-  if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
-  try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
+function shopSubs(timer){
   db.collection("products").onSnapshot(snap=>{if(snap.empty&&snap.metadata.fromCache)return;clearTimeout(timer);S.mode="live";S.loaded.products=true;S.products=docsToArr(snap);render()},
     err=>{clearTimeout(timer);S.why="The store database refused the connection ("+(err&&err.code||"unknown")+"). Please refresh the page.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;render()});
   db.collection("coupons").onSnapshot(snap=>{S.coupons=docsToArr(snap)},()=>{});
@@ -3933,13 +3924,32 @@ async function initDb(){
   db.collection("pages").onSnapshot(snap=>{S.pages=docsToArr(snap);chrome();const r=route().name;if(r==="page"||r.startsWith("admin"))render()},()=>{});
   db.doc("config/store").onSnapshot(d=>{S.settings={...DEFAULT_SETTINGS,...(d.exists?d.data():{})};chrome()},()=>{});
   db.collection("reviews").onSnapshot(snap=>{const r={};snap.docs.forEach(d=>{const items=(d.data()||{}).items||{};for(const pid in items){(r[pid]=r[pid]||[]).push({...items[pid],uid:d.id})}});S.reviews=r;if(route().name==="product")render();else if($("reviewsSec")){const t=document.createElement("div");t.innerHTML=reviewsSection(homeCfg());if(t.firstElementChild)$("reviewsSec").replaceWith(t.firstElementChild)}},()=>{});
+}
+/* big photos are made smaller before the upload: at most 1600 pixels. JPG, or PNG when the background is clear (Facebook's product feed does not take every WebP) */
+async function picFit(f){if(!f||!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<150000)return f;const u=URL.createObjectURL(f);
+  try{const im=new Image();im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,1600/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+    const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);let clear=false;if(f.type!=="image/jpeg"){const d=g.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i]<250){clear=true;break}}
+    const b=await new Promise(z=>c.toBlob(z,clear?"image/png":"image/jpeg",.86));return b&&b.size<f.size*.95?new File([b],f.name.replace(/\.[^.]+$/,"")+(clear?".png":".jpg"),{type:b.type}):f}catch(e){return f}finally{URL.revokeObjectURL(u)}}
+async function initDb(){
+  const timer=setTimeout(()=>{if(S.mode==="loading"){S.why="The store database didn't answer within 10 seconds. Check your internet connection.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render()}},10000);
+  try{[db,userApi]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")])}catch(e){db=null}
+  if(!db){clearTimeout(timer);S.why="The store database isn't answering. Please refresh the page in a minute.";S.mode="demo";S.products=S.catalog.length?S.catalog:DEMO;S.coupons=DEMO_COUPONS;render();return}
+  // what every visitor sees starts at once when the page brought it along (index.php ob_boot); the sign-in check runs beside it
+  const who=()=>/^(admin|checkout|cart|done|account|track|wishlist)/.test(route().name),early=!!window.OB_BOOT&&!who();/* these pages need to know the visitor first */if(early)shopSubs(timer);
+  try{S.uid=await userApi?.id()}catch(e){}
+  try{S.admin=!!(await userApi?.canEdit())}catch(e){}
+  try{const me=await(window.obMe?window.obMe():obApi("me"));S.user=me.user||null;S.otp=me.otp||{};if(me.admin){S.perms=me.perms||null;S.invPerms=me.invPerms||null;S.owner=!!me.owner}}catch(e){try{S.user=userApi?.info?await userApi.info():null}catch(e2){S.user=null}}
+  S.adminKnown=true;if(route().name.startsWith("admin"))render();
+  if(S.user&&!S.profile.name){S.profile={...S.profile,name:S.user.name||"",phone:S.user.phone||"",email:S.user.email||""}}
+  try{const w=await userApi?.can("data.write");if(w===false&&!S.admin)S.canWrite=false}catch(e){}
+  if(!early)shopSubs(timer);else if((S.user||S.admin||who())&&S.mode==="live")render();
   if(S.uid){
     db.doc("orders/"+S.uid).onSnapshot(d=>{S.myOrders=d.exists?((d.data()||{}).list||[]):[];const r=route().name;if(["account","track","done"].includes(r))render()},()=>{});
   }
   if(S.admin){
     db.collection("orders").onSnapshot(snap=>{S.allOrders=snap.docs.flatMap(d=>((d.data()||{}).list||[]).map(o=>({...o,_doc:d.id})));S.loaded.orders=true;if(route().name.startsWith("admin"))render()},()=>{if(S.loaded.orders)return;S.loaded.orders=true;if(route().name.startsWith("admin"))render()});
     db.collection("messages").onSnapshot(snap=>{S.messages=snap.docs.flatMap(d=>((d.data()||{}).list||[]).map(m=>({...m,_doc:d.id})));if(route().name.startsWith("admin"))render()},()=>{});
-    try{assetsApi=await window.claude.use("assets")}catch(e){}
+    try{const as=await window.claude.use("assets");assetsApi=as&&{upload:async f=>as.upload(await picFit(f))}}catch(e){}
   }
 }
 
@@ -4184,7 +4194,7 @@ function promoBanner(H,ps){const pr=H.promo;if(pr.on===false)return "";
    <span class="pz-snow" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--l:${((i*6.7+3)%98).toFixed(1)}%;--dl:${(-(i%6)*1.4).toFixed(1)}s;--t:${(7+(i%4)*1.6).toFixed(1)}s;--z:${3+(i%3)*2}px"></i>`).join("")}</span>
    <div class="pz-l"><span class="pz-eye">❄ ${esc(pr.eyebrow||"K-Beauty")}</span><h3>${esc(title)}</h3><p class="pz-big">${esc(big)}</p><p class="pz-txt">${esc(pr.text||"Limited time only!")}</p><span class="pz-btn">${esc(pr.btn||"Shop the sale")} ${IC.arrow}</span></div>
    <span class="pz-perf" aria-hidden="true"></span>
-   <div class="pz-r">${okImg(pr.img)?`<img class="pz-img" src="/_blob/${pr.img}" alt="">`:`<div class="pz-fan">${pics.map((p,i)=>{const k=i-(pics.length-1)/2;return `<span class="pz-card" style="--k:${k};--a:${Math.abs(k)};z-index:${10-Math.round(Math.abs(k)*2)}">${eager(imgOf(p))}${off(p)?`<b>-${off(p)}%</b>`:""}</span>`}).join("")}</div>`}
+   <div class="pz-r">${okImg(pr.img)?`<img class="pz-img" src="/_blob/${pr.img}.webp" alt="">`:`<div class="pz-fan">${pics.map((p,i)=>{const k=i-(pics.length-1)/2;return `<span class="pz-card" style="--k:${k};--a:${Math.abs(k)};z-index:${10-Math.round(Math.abs(k)*2)}">${eager(imgOf(p))}${off(p)?`<b>-${off(p)}%</b>`:""}</span>`}).join("")}</div>`}
     <span class="pz-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="pzRing" d="M60 60m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text textLength="290" lengthAdjust="spacing"><textPath href="#pzRing" textLength="290" lengthAdjust="spacing">${esc(ring)}</textPath></text></svg><span><small>Up to</small><b>${maxOff}%</b><small>off</small></span></span></div>
   </a></section>`}
 const QUIZ=[
@@ -4780,9 +4790,9 @@ function catArches(){const all0=catItems(),items=all0.filter(x=>x.c!=="Offers").
      return `<a class="acp ${isOff?"off":""} ${k===oi?"on":""}" href="${href}" data-acc="${k}" style="--k:${k}">
       <span class="acp-bg"></span><span class="acp-num num">${pad2(k+1)}</span>
       <span class="acp-v"><span class="acp-ico">${ICONS[x.c]||IC.tag}</span><b>${esc(name)}</b></span>
-      <span class="acp-thumb">${x.img?`<img src="/_blob/${x.img}" alt="">`:pics[0]?eager(imgOf(pics[0])):""}</span>
+      <span class="acp-thumb">${x.img?`<img src="/_blob/${x.img}.webp" alt="">`:pics[0]?eager(imgOf(pics[0])):""}</span>
       <span class="acp-open"><span class="acp-txt"><small>${all.length} products${isOff?` · up to ${maxOff}% off`:from&&isFinite(from)?` · from ${fmt(from)}`:""}</small><b>${esc(name)}</b></span>
-       <span class="acp-ps">${x.img?`<span class="acp-cimg"><img src="/_blob/${x.img}" alt="${esc(name)}"></span>`:pics.map((p,i)=>`<span class="acp-p p${i}">${eager(imgOf(p))}</span>`).join("")}</span>
+       <span class="acp-ps">${x.img?`<span class="acp-cimg"><img src="/_blob/${x.img}.webp" alt="${esc(name)}"></span>`:pics.map((p,i)=>`<span class="acp-p p${i}">${eager(imgOf(p))}</span>`).join("")}</span>
        <span class="acp-go">Shop ${esc(name)} ${IC.arrow}</span></span></a>`}).join("")}</div></section>`}
 function catShowcase(){const items=catItems();if(!items.length)return "";
   const i=(S.catI||0)%items.length,x=items[i],[g1,g2]=CAT_GRAD[x.c]||["#FDE7EC","#F7C6D2"],fg=(CATCOL[x.c]||["","#E5436A"])[1];
@@ -5438,7 +5448,7 @@ function customSlides(H){const sl=H.slides.filter(okSlide);if(!sl.length)return 
   return sl.map((x,i)=>`<div class="slide cslide" style="--sbg:${hex(x.bg||"#FDE7EC")}" ${i?"hidden":""}>
    <div class="htext">${x.eyebrow?`<span class="htag">${esc(x.eyebrow)}</span>`:""}<h1 class="hero-title">${esc(x.title||"")}</h1>${x.sub?`<p>${esc(x.sub)}</p>`:""}
     ${x.btn?`<div class="row"><a class="btn" href="${esc(safeLink(x.link))}" ${/^https/.test(x.link||"")?'target="_blank" rel="noopener"':""}>${esc(x.btn)}</a></div>`:""}</div>
-   ${okImg(x.img)?`<div class="slideimg"><img src="/_blob/${x.img}" alt="${esc(x.title||"")}"></div>`:`<div></div>`}</div>`).join("")}
+   ${okImg(x.img)?`<div class="slideimg"><img src="/_blob/${x.img}.webp" alt="${esc(x.title||"")}"></div>`:`<div></div>`}</div>`).join("")}
 function chatButtons(x){const st=S.settings,wa=String(st.whatsapp||"").replace(/\D/g,""),ms=String(st.messenger||"").replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com|messenger\.com\/t)\//,"").replace(/[^A-Za-z0-9._-]/g,"");
   const msg=`${st.waGreeting||"Hi! I want to order:"} ${fullName(x)} – ${fmt(x.p)}`;
   const a=[];if(st.waOrder!==false&&wa)a.push(`<a class="btn chatbtn wa-c" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Order on WhatsApp</a>`);
@@ -5475,7 +5485,7 @@ V.page=a=>{const pg=S.pages.find(p=>p.id===a);
   if(!pg)return `<div class="wrap"><div class="panel" style="margin-top:24px"><h2>Page not found</h2><p class="muted"><a class="link" href="#home">Back to home</a></p></div></div>`;
   const list=(pg.ids||[]).map(id=>P(id)).filter(p=>p&&inShop(p));
   return `<div class="wrap"><div class="crumbs"><a href="#home">${t("home")}</a> / ${esc(pg.title)}</div>
-   <div class="pagehero ${okImg(pg.img)?"img":""}">${okImg(pg.img)?`<img src="/_blob/${pg.img}" alt="">`:""}<div><h1 class="pagetitle" style="margin:0">${esc(pg.title)}</h1>${pg.intro?`<p class="muted">${esc(pg.intro)}</p>`:""}</div></div>
+   <div class="pagehero ${okImg(pg.img)?"img":""}">${okImg(pg.img)?`<img src="/_blob/${pg.img}.webp" alt="">`:""}<div><h1 class="pagetitle" style="margin:0">${esc(pg.title)}</h1>${pg.intro?`<p class="muted">${esc(pg.intro)}</p>`:""}</div></div>
    ${pg.body?`<div class="prose" style="margin:18px 0">${String(pg.body).split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
    ${list.length?`<section class="s">${gridHtml(list)}</section>`:""}</div>`};
 async function savePage(){const d=S.pd;if(!d)return;if(!db||S.mode!=="live"){toast("The store database isn't connected here");return}
@@ -5618,8 +5628,8 @@ function mediaList(){const M=mdState();
 function mediaDraw(){const el=$("mdList");if(el)el.innerHTML=mediaList();const b=$("mdBusy");if(b)b.textContent=mdState().busy}
 /* uploads one after another; returns the ids that were saved */
 async function mediaUpload(files){const M=mdState(),ids=[],bad=[];if(!files.length||M.busy)return ids;if(!assetsApi){toast("Photo upload isn't available in this view");return ids}
-  for(let i=0;i<files.length;i++){const f=files[i];M.busy=`Uploading ${i+1} of ${files.length}…`;mediaDraw();mpDraw();
-    try{if(M.maxMb&&f.size>M.maxMb*1048576)throw new Error(`bigger than ${M.maxMb} MB`);ids.push((await assetsApi.upload(f)).id)}catch(e){bad.push(`${f.name}: ${e.message||"failed"}`)}}
+  for(let i=0;i<files.length;i++){let f=files[i];M.busy=`Uploading ${i+1} of ${files.length}…`;mediaDraw();mpDraw();
+    try{f=await picFit(f);if(M.maxMb&&f.size>M.maxMb*1048576)throw new Error(`bigger than ${M.maxMb} MB`);ids.push((await assetsApi.upload(f)).id)}catch(e){bad.push(`${f.name}: ${e.message||"failed"}`)}}
   M.busy="";await mediaLoad();
   toast(bad.length?`${ids.length} uploaded, ${bad.length} not. ${bad[0]}`:`${ids.length} picture${ids.length===1?"":"s"} uploaded`);return ids}
 async function mediaAct(a,d){const M=mdState();
@@ -6815,7 +6825,9 @@ function incDraft(){clearTimeout(incDraft.t);incDraft.t=setTimeout(()=>{if(S.mod
   const district=$("coDistrict").value,tt=totals(district);if(!tt.lines.length)return;
   const body={name:$("coName").value.trim(),phone:ph,email:$("coEmail").value.trim(),addr:$("coAddr").value.trim(),district,note:($("coNote")?.value||"").trim(),items:tt.lines.map(l=>({id:l.p.id,n:fullName(l.p),p:num(l.p.p),q:l.q,shade:l.shade||""})),total:tt.total};
   const sig=JSON.stringify(body);if(sig===incDraft.last)return;incDraft.last=sig;obApi("draft",body).catch(()=>{})},1500)}
-async function placeOrder(){clearTimeout(incDraft.t);
+let _placing=false;/* a double tap must not order twice */
+async function placeOrder(){if(_placing)return;_placing=true;try{await placeOrder1()}finally{_placing=false}}
+async function placeOrder1(){clearTimeout(incDraft.t);if(!S.uid&&userApi)try{S.uid=await userApi.id()}catch(e){}
   if(busy)return;
   const district=$("coDistrict").value,pay=document.querySelector('input[name="pay"]:checked').value,tt=totals(district);
   if(!tt.lines.length)return;

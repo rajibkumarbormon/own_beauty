@@ -51,6 +51,15 @@ function ob_del(string $col, string $id): void {
   if ($col === 'products' && strlen($id) <= 61) ob_meta_set('gp_' . $id, (string) ob_now());   // deleted on purpose: data-import.php will not add it again
 }
 
+/** One collection as the shop page gets it: its version and every document. The version is read first, so it is never newer than the rows. */
+function ob_col_out(string $c): array {
+  $v = ob_meta_get('v_' . $c) ?? '0';
+  $s = ob_pdo()->prepare('SELECT id, data FROM ob_docs WHERE col=? ORDER BY id'); $s->execute([$c]);
+  $rows = []; foreach ($s as $r) $rows[] = ['id' => $r['id'], 'data' => json_decode($r['data'], true) ?: new stdClass()];
+  return ['v' => $v, 'docs' => $rows];
+}
+function ob_doc_out(?array $d): array { return ['v' => $d === null ? 'none' : md5(json_encode($d)), 'exists' => $d !== null, 'data' => $d ?? new stdClass()]; }
+
 function ob_session(): void {
   if (session_status() === PHP_SESSION_ACTIVE) return;
   $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');

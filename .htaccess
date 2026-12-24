@@ -15,7 +15,7 @@ RewriteCond %{HTTP_HOST} ^ownbeauty\.com\.bd$ [NC]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^(.*)$ https://ownbeauty.com.bd/$1 [R=301,L]
-RewriteRule ^_blob/([a-f0-9]{32})$ api.php?a=blob&id=$1 [L,QSA]
+RewriteRule ^_blob/([a-f0-9]{32})(?:\.webp)?$ api.php?a=blob&id=$1 [L,QSA]
 # Wholesale sync lives in the inventory folder: old webhook addresses keep working
 RewriteRule ^wholesale\.php$ inventory/wholesale.php [L,QSA]
 # Never serve hidden files (.env, .git ...) except the SSL check folder
@@ -62,7 +62,7 @@ ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
 # Style and app code files are named by their content, so they never change: keep them for a year
-<FilesMatch "^app-[a-f0-9]{10}\.(css|js)$">
+<FilesMatch "^(app|list)-[a-f0-9]{10}\.(css|js)$">
   <IfModule mod_headers.c>
   Header set Cache-Control "public, max-age=31536000, immutable"
   </IfModule>

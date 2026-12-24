@@ -21,7 +21,7 @@ try {
     if (!preg_match('/^[a-f0-9]{32}$/', $id)) { http_response_code(404); exit; }
     foreach (['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'] as $ext => $type) {
       $f = __DIR__ . "/uploads/$id.$ext";
-      if (is_file($f)) { header("Content-Type: $type"); header('Cache-Control: public, max-age=31536000, immutable'); header('X-Content-Type-Options: nosniff'); readfile($f); exit; }
+      if (is_file($f)) { header("Content-Type: $type"); header('Cache-Control: public, max-age=31536000, s-maxage=86400, immutable'); header('X-Content-Type-Options: nosniff'); readfile($f); exit; }
     }
     http_response_code(404); exit;
   }
@@ -344,6 +344,18 @@ try {
   }
   session_write_close();
 
+  if ($a === 'poll') {                // open pages ask in one request which of their lists changed: [["col","products",version], ...] => numbers of the changed ones
+    $ch = [];
+    foreach (array_slice(array_values((array)($in['s'] ?? [])), 0, 20) as $i => $x) {
+      [$kind, $key, $v] = [(string)($x[0] ?? ''), (string)($x[1] ?? ''), (string)($x[2] ?? '')];
+      if ($kind === 'col') $ok = in_array($key, OB_COLS, true) && (!in_array($key, OB_PRIVATE, true) || $admin);
+      else { [$c, $id] = ob_path($key); $ok = !in_array($c, OB_PRIVATE, true) || $admin || $id === $uid; }
+      // anything not allowed counts as changed: the page then asks for it the usual way and gets the usual answer
+      if (!$ok || $v !== ($kind === 'col' ? (ob_meta_get('v_' . $key) ?? '0') : ob_doc_out(ob_get($c, $id))['v'])) $ch[] = $i;
+    }
+    ob_json(['ch' => $ch]);
+  }
+
   if ($a === 'col') {
     $c = $_GET['c'] ?? '';
     if (!in_array($c, OB_COLS, true)) ob_json(['error' => 'bad collection'], 400);
@@ -351,10 +363,7 @@ try {
     if (in_array($c, OB_PRIVATE, true) && !$can(...($c === 'orders' ? ['orders', 'dashboard'] : $colPerm($c)))) $deny();
     $v = ob_meta_get('v_' . $c) ?? '0';
     if (($_GET['v'] ?? '') === $v) ob_json(['same' => true, 'v' => $v]);
-    $s = ob_pdo()->prepare('SELECT id, data FROM ob_docs WHERE col=? ORDER BY id'); $s->execute([$c]);
-    $rows = [];
-    foreach ($s as $r) $rows[] = ['id' => $r['id'], 'data' => json_decode($r['data'], true) ?: new stdClass()];
-    ob_json(['v' => $v, 'docs' => $rows]);
+    ob_json(ob_col_out($c));
   }
 
   if ($a === 'doc') {
@@ -362,9 +371,9 @@ try {
     if (in_array($c, OB_PRIVATE, true) && !$admin && $id !== $uid) ob_json(['error' => 'permission-denied'], 403);
     if (in_array($c, OB_PRIVATE, true) && $admin && $id !== $uid && !$can(...($c === 'orders' ? ['orders', 'dashboard'] : $colPerm($c)))) $deny();
     $d = ob_get($c, $id);
-    $sig = $d === null ? 'none' : md5(json_encode($d));
-    if (($_GET['v'] ?? '') === $sig) ob_json(['same' => true, 'v' => $sig]);
-    ob_json(['v' => $sig, 'exists' => $d !== null, 'data' => $d ?? new stdClass()]);
+    $o = ob_doc_out($d);
+    if (($_GET['v'] ?? '') === $o['v']) ob_json(['same' => true, 'v' => $o['v']]);
+    ob_json($o);
   }
 
   if ($a === 'set' || $a === 'update' || $a === 'delete') {
