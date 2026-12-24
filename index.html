@@ -638,11 +638,10 @@ section.s{padding-block:22px}
 .bz-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:30px;margin-bottom:36px}
 .bz-shelf{display:flex;flex-direction:column;align-items:center;min-width:0;text-decoration:none;color:var(--ink)}
 .bz-stand{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;padding:22px 8% 0;background:linear-gradient(#FFF7F9,#FCE3EA);border-bottom:12px solid #A8235A;box-shadow:0 12px 14px -10px #A8235A66}
-.bz-stand{isolation:isolate}.bz-stand i{mix-blend-mode:multiply;flex:0 1 38%;min-width:0;margin:0 -3%;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.bz-stand i:nth-child(2){flex-basis:46%;z-index:1}.bz-stand img{display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:bottom}
+.bz-sign{display:grid;place-items:center;width:100%;max-width:270px;height:124px;padding:22px 30px;border-radius:10px 10px 0 0;background:#fff;box-shadow:0 -2px 18px -6px #A8235A40;transition:padding .2s}.bz-sign img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .bz-shelf:first-child .bz-stand,.bz-shelf:nth-child(4) .bz-stand{border-radius:22px 0 0 4px}.bz-shelf:nth-child(3n) .bz-stand{border-radius:0 22px 4px 0}
-.bz-shelf:hover .bz-stand i:nth-child(1){transform:translateX(-7%)}.bz-shelf:hover .bz-stand i:nth-child(3){transform:translateX(7%)}
-.bz-tag{position:relative;z-index:2;display:flex;align-items:center;gap:14px;max-width:88%;margin-top:-20px;padding:10px 16px;border-radius:6px;background:#fff;color:#2B1824;box-shadow:0 8px 18px -8px #2B182466}
-.bz-tag img{flex:none;width:92px;height:38px;object-fit:contain}.bz-tag>span{min-width:0;display:grid}.bz-tag b{font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bz-tag small{color:#7A6571;font-size:12.5px}
+.bz-shelf:hover .bz-sign{padding:18px 24px}
+.bz-tag{display:grid;justify-items:center;max-width:88%;margin-top:14px;text-align:center}.bz-tag b{font-size:16px;line-height:1.3}.bz-tag small{color:var(--muted);font-size:13px}
 .bz-shelf:focus-visible,.bz-tile:focus-visible{outline:3px solid #E5436A;outline-offset:3px}
 .bz-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 14px}.bz-cats::-webkit-scrollbar{display:none}
 .bz-cats button{flex:none;border:0;border-radius:99px;padding:9px 16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}.bz-cats button[aria-pressed=true]{background:#A8235A;color:#fff;box-shadow:none}
@@ -653,14 +652,14 @@ section.s{padding-block:22px}
 .bz-sec h2{position:sticky;top:180px;align-self:start;margin:0;font-size:60px;line-height:1;font-weight:700;color:#E5436A}.bz-sec#br-0-9 h2{font-size:34px}
 .bz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:20px 14px}
 .bz-tile{display:grid;align-content:start;min-width:0;text-decoration:none;color:var(--ink);content-visibility:auto;contain-intrinsic-size:160px 160px}
-.bz-plate{display:grid;place-items:center;height:104px;margin-bottom:9px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #F1DCE4;transition:box-shadow .2s}.bz-plate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.bz-plate.pic{padding:6px}.bz-plate svg{height:90px;width:auto}
+.bz-plate{display:grid;place-items:center;height:104px;margin-bottom:9px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #F1DCE4;transition:box-shadow .2s}.bz-plate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}.bz-word{font:600 22px/1.15 var(--serif,Georgia,serif);color:#241019;text-align:center;overflow-wrap:anywhere}.bz-word.long{font-size:16px}
 .bz-tile:hover .bz-plate{box-shadow:inset 0 0 0 2.5px #E5436A}.bz-tile b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.bz-tile small{color:var(--muted);font-size:13px}
 .bz-none{padding:48px 0;text-align:center}.bz-none p{margin:0 0 6px}.bz-none .btn{margin-top:10px}
 @media (max-width:760px){.bz-find{flex:1 1 100%}.bz-head{margin-bottom:20px}
  .bz-shelves{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 22px;padding:0 16px 14px;scrollbar-width:none}.bz-shelves::-webkit-scrollbar{display:none}.bz-shelf{flex:0 0 76%;scroll-snap-align:center}
  .bz-shelf .bz-stand{border-radius:0!important}.bz-shelf:first-child .bz-stand{border-radius:22px 0 0 4px!important}.bz-shelf:last-child .bz-stand{border-radius:0 22px 4px 0!important}
  .bz-sec{grid-template-columns:1fr;gap:12px;padding:18px 0;scroll-margin-top:130px}.bz-sec h2{position:static;font-size:40px}.bz-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}.bz-plate{height:80px;padding:10px}.bz-tile b{font-size:13.5px}.bz-tile small{font-size:12px}}
-@media (prefers-reduced-motion:reduce){.bz-shelf:hover .bz-stand i{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.bz-sign{transition:none}}
 .abr-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 76px}.abr-row:last-child{border:0}.abr-row .md-choose{margin:0}
 .abr-pic{display:grid;place-items:center;height:54px;padding:6px;border-radius:10px;background:#fff;color:#7A6571;box-shadow:inset 0 0 0 1px var(--line)}.abr-pic img{width:100%;height:42px;object-fit:contain}.abr-n{display:grid;min-width:0}
 @media (max-width:600px){.abr-row{grid-template-columns:84px minmax(0,1fr)}.abr-row>.row{grid-column:1/-1}}
@@ -4679,10 +4678,9 @@ const brLetter=b=>{const c=b.normalize("NFD").replace(/^[^A-Za-z0-9]+/,"").charA
 function brandList(){const m={};shopProducts().forEach(p=>{if(!p.b)return;const x=m[p.b]||(m[p.b]={b:p.b,ps:[],cats:new Set()});x.ps.push(p);x.cats.add(p.c)});
   return Object.values(m).map(x=>({...x,n:collapse(x.ps).length})).sort((a,b)=>brKey(a.b).localeCompare(brKey(b.b)))}
 /* the brand's best sellers with a photo; products that are in stock come first */
-const brandPics=(x,n)=>x.ps.filter(hasPic).sort((a,b)=>(num(b.stock)>0)-(num(a.stock)>0)||num(b.sold)-num(a.sold)).filter((p,i,L)=>L.findIndex(q=>q.img===p.img)===i).slice(0,n);
 const brCount=n=>`${n} product${n===1?"":"s"}`;
-function brandTile(x){const lg=brandLogo(x.b),pic=lg?null:brandPics(x,1)[0];
-  return `<a class="bz-tile" href="#brand-${slug(x.b)}"><span class="bz-plate ${lg?"":"pic"}">${lg?`<img src="${lg}" alt="${esc(x.b)} logo" loading="lazy">`:pic?imgOf0(pic):""}</span><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></a>`}
+const brandMark=b=>{const lg=brandLogo(b);return lg?`<img src="${lg}" alt="${esc(b)} logo" loading="lazy">`:`<em class="bz-word${b.length>14?" long":""}" aria-hidden="true">${esc(b)}</em>`};
+function brandTile(x){return `<a class="bz-tile" href="#brand-${slug(x.b)}"><span class="bz-plate">${brandMark(x.b)}</span><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></a>`}
 function brandAZ(){const F=S.brf,q=brKey(F.q),L=S._brl.filter(x=>(!q||brKey(x.b).includes(q))&&(!F.cat||x.cats.has(F.cat)));
   if(!L.length)return `<div class="bz-none"><p><b>No brand matches${F.q?` “${esc(F.q)}”`:""}.</b></p><p class="muted">Check the spelling, or show every brand again.</p><button class="btn sm" type="button" data-brall>Show all brands</button></div>`;
   const G={};L.forEach(x=>(G[brLetter(x.b)]=G[brLetter(x.b)]||[]).push(x));const all=["0-9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
@@ -4690,11 +4688,11 @@ function brandAZ(){const F=S.brf,q=brKey(F.q),L=S._brl.filter(x=>(!q||brKey(x.b)
    ${all.filter(l=>G[l]).map(l=>`<section class="bz-sec" id="br-${l}" aria-label="Brands: ${l}"><h2>${l}</h2><div class="bz-grid">${G[l].map(brandTile).join("")}</div></section>`).join("")}`}
 function brandDraw(){const el=$("brAZ");if(!el)return;el.innerHTML=brandAZ();const on=!!(S.brf.q.trim()||S.brf.cat);$("brTop").hidden=on;document.querySelectorAll("[data-brcat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.brcat===S.brf.cat))}
 V.brands=()=>{const F=S.brf||(S.brf={q:"",cat:""}),L=S._brl=brandList(),on=!!(F.q.trim()||F.cat);
-  const top=[...L].filter(x=>brandPics(x,3).length===3).sort((a,b)=>(brandLogo(b.b)?1:0)-(brandLogo(a.b)?1:0)||b.n-a.n).slice(0,6).sort((a,b)=>b.n-a.n);
+  const top=L.filter(x=>brandLogo(x.b)).sort((a,b)=>b.n-a.n).slice(0,6);
   return `<div class="wrap bz"><div class="crumbs"><a href="#home">${t("home")}</a> / Brands</div>
    <div class="bz-head"><div><h1 class="pagetitle">Shop by brand</h1><p>${L.length?`${L.length} brands on our shelves, every one of them original.`:""}</p></div>
     <label class="bz-find">${IC.search||""}<input id="brQ" type="search" placeholder="Find a brand, e.g. Anua" aria-label="Find a brand" value="${esc(F.q)}" autocomplete="off"></label></div>
-   <div id="brTop" ${on?"hidden":""}>${top.length>2?`<div class="bz-shelves">${top.map(x=>`<a class="bz-shelf" href="#brand-${slug(x.b)}"><span class="bz-stand">${brandPics(x,3).map(p=>`<i>${imgOf0(p)}</i>`).join("")}</span><span class="bz-tag">${brandLogo(x.b)?`<img src="${brandLogo(x.b)}" alt="">`:""}<span><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></span></span></a>`).join("")}</div>`:""}</div>
+   <div id="brTop" ${on?"hidden":""}>${top.length>2?`<div class="bz-shelves">${top.map(x=>`<a class="bz-shelf" href="#brand-${slug(x.b)}"><span class="bz-stand"><span class="bz-sign">${brandMark(x.b)}</span></span><span class="bz-tag"><b>${esc(x.b)}</b><small>${brCount(x.n)}</small></span></a>`).join("")}</div>`:""}</div>
    <div class="bz-cats" role="group" aria-label="Show brands that sell">${["",...CATS.filter(c=>L.some(x=>x.cats.has(c)))].map(c=>`<button type="button" data-brcat="${esc(c)}" aria-pressed="${F.cat===c}">${c?esc(catName(c)):"All brands"}</button>`).join("")}</div>
    <div id="brAZ">${brandAZ()}</div></div>`};
 document.addEventListener("input",e=>{if(e.target.id==="brQ"){S.brf.q=e.target.value;brandDraw()}});
