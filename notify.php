@@ -47,12 +47,48 @@ function ob_http(string $method, string $url, $body = null, array $headers = [],
 function ob_sms_number(string $p, bool $with88 = true): string { $p = ob_norm_phone($p); return $p ? ($with88 ? '88' . $p : $p) : ''; }
 
 const OB_SMS_TYPE = ['test' => 1, 'otp' => 1, 'order' => 1, 'status' => 1, 'paid' => 1, 'review' => 1, 'admin' => 1, 'custom' => 1];
+/** SMS history: its own table, so nothing drops out by itself. gone = 0: in the history; else the time it was cleared (kept under "Cleared" until deleted for ever). */
+function ob_sms_table(): void {
+  static $done = false; if ($done) return; $done = true;
+  if (ob_meta_get('sms_tab') !== null) return;
+  $my = ob_driver() === 'mysql';
+  ob_pdo()->exec('CREATE TABLE IF NOT EXISTS ob_sms (id ' . ($my ? 'BIGINT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ', t BIGINT NOT NULL, phone VARCHAR(30) NOT NULL, msg TEXT NOT NULL, ok TINYINT NOT NULL, skip TINYINT NOT NULL,'
+    . ' info TEXT NOT NULL, type VARCHAR(20) NOT NULL, ref VARCHAR(60) NOT NULL, w INT NULL, gone BIGINT NOT NULL DEFAULT 0' . ($my ? ', KEY g (gone, id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ')'));
+  // the first one here moves the old list over; a second visitor at the same moment finds the mark and does not
+  try { ob_pdo()->prepare('INSERT INTO ob_meta (k,v) VALUES (?,?)')->execute(['sms_tab', '1']); } catch (Throwable $e) { return; }
+  foreach (array_reverse(json_decode((string)ob_meta_get('sms_log'), true) ?: []) as $l) if (is_array($l)) ob_sms_row($l);
+}
+function ob_sms_row(array $l): void {
+  ob_pdo()->prepare('INSERT INTO ob_sms (t,phone,msg,ok,skip,info,type,ref,w) VALUES (?,?,?,?,?,?,?,?,?)')->execute([(int)($l['t'] ?? time()), mb_substr((string)($l['to'] ?? ''), 0, 30), (string)($l['msg'] ?? ''),
+    empty($l['ok']) ? 0 : 1, empty($l['skip']) ? 0 : 1, (string)($l['info'] ?? ''), mb_substr((string)($l['type'] ?? 'custom'), 0, 20), mb_substr((string)($l['ref'] ?? ''), 0, 60), isset($l['w']) ? (int)$l['w'] : null]);
+}
+/** The part of the history that is asked for, as SQL: box (now / old), f (all / ok / fail / skip), q (number, order or words), ids, max (nothing newer than what the page showed) */
+function ob_sms_where(array $in, bool $f = true): array {
+  $w = [($in['box'] ?? '') === 'old' ? 'gone>0' : 'gone=0']; $v = [];
+  if ($f && isset(OB_SMS_F[$in['f'] ?? ''])) $w[] = OB_SMS_F[$in['f']];
+  $q = trim(mb_substr((string)($in['q'] ?? ''), 0, 60));
+  if ($q !== '') { $w[] = "(phone LIKE ? ESCAPE '!' OR ref LIKE ? ESCAPE '!' OR msg LIKE ? ESCAPE '!')"; $x = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%'; array_push($v, $x, $x, $x); }
+  if (isset($in['ids'])) { $ids = array_slice(array_map('intval', (array)$in['ids']), 0, 500); $w[] = 'id IN (' . implode(',', $ids ?: [0]) . ')'; }
+  if (!empty($in['max'])) { $w[] = 'id<=?'; $v[] = (int)$in['max']; }
+  return [implode(' AND ', $w), $v];
+}
+const OB_SMS_F = ['ok' => 'ok=1', 'fail' => 'ok=0 AND skip=0', 'skip' => 'skip=1'];
+function ob_sms_rows(array $in = [], int $limit = 50, int $from = 0): array {
+  ob_sms_table(); [$w, $v] = ob_sms_where($in);
+  $s = ob_pdo()->prepare("SELECT * FROM ob_sms WHERE $w ORDER BY id DESC LIMIT $limit OFFSET $from"); $s->execute($v); $out = [];
+  foreach ($s as $r) $out[] = ['id' => (int)$r['id'], 't' => (int)$r['t'], 'to' => $r['phone'], 'msg' => $r['msg'], 'ok' => (bool)$r['ok'], 'skip' => (bool)$r['skip'], 'info' => $r['info'], 'type' => $r['type'], 'ref' => $r['ref'], 'gone' => (int)$r['gone']]
+    + ($r['w'] === null ? [] : ['w' => (int)$r['w']]);
+  return $out;
+}
+function ob_sms_counts(array $in = []): array {
+  ob_sms_table(); [$w, $v] = ob_sms_where($in, false);
+  $s = ob_pdo()->prepare("SELECT COUNT(*) a, COALESCE(SUM(ok),0) k, COALESCE(SUM(skip),0) s, COALESCE(MAX(id),0) m FROM ob_sms WHERE $w"); $s->execute($v); $r = $s->fetch();
+  return ['all' => (int)$r['a'], 'ok' => (int)$r['k'], 'skip' => (int)$r['s'], 'fail' => (int)$r['a'] - (int)$r['k'] - (int)$r['s'], 'max' => (int)$r['m']];
+}
 // every SMS (sent, failed or skipped) goes into the log shown in Admin → SMS → History; codes are never stored
 function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false, array $more = []): void {
   if ($type === 'otp') $msg = preg_replace('/\b\d{4,8}\b/', '••••••', $msg);
-  $log = json_decode((string)ob_meta_get('sms_log'), true) ?: [];
-  array_unshift($log, ['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped] + $more);
-  ob_meta_set('sms_log', json_encode(array_slice($log, 0, 400), JSON_UNESCAPED_UNICODE));
+  try { ob_sms_table(); ob_sms_row(['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped] + $more); } catch (Throwable $e) { error_log('Own Beauty BD SMS history: ' . $e->getMessage()); }   // the history must never stop the next SMS
   if ($ok) { $k = 'sms_n_' . date('Ym'); ob_meta_set($k, (string)((int)(ob_meta_get($k) ?? 0) + max(1, ob_sms_parts($msg)))); }
 }
 /** How many SMS a message uses: 160 letters (English) or 70 (Bangla/Unicode) per SMS, less when it is longer. */

@@ -369,7 +369,7 @@ try {
     usort($msgs, fn($a, $b) => strcmp($b['date'], $a['date']));
     $sms = false; $log = []; $month = 0;
     if (inv_shop_lib()) { $c = ob_sms_cfg(); $sms = !empty($c['on']) && ($c['key'] !== '' || $c['provider'] === 'custom');
-      $log = array_slice(json_decode((string)ob_meta_get('sms_log'), true) ?: [], 0, 300); $month = (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0); }
+      $log = ob_sms_rows([], 300); $month = (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0); }
     inv_json(['messages' => $msgs, 'sms' => $sms, 'log' => $log, 'month' => $month, 'statuses' => INV_ORDER_STATUSES, 'tpls' => json_decode((string)inv_meta_get('inv_sms_tpl'), true) ?: []]);
   }
   case 'msg_done': {   // mark a website message as answered (or not)

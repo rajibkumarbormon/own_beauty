@@ -204,7 +204,7 @@ try {
       'log' => json_decode((string)(ob_meta_get('up_log') ?? ''), true) ?: [], 'gateway' => ['provider' => $sms['provider'], 'hasKey' => ($sms['key'] ?? '') !== ''], 'test' => $test]);
   }
 
-  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smslogclear', 'trackcfg', 'capitest'], true)) {
+  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smshist', 'smsmove', 'smsdelete', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if (!$can(in_array($a, ['trackcfg', 'capitest'], true) ? 'settings' : 'sms')) $deny();
     if ($a === 'smscfg') {
@@ -225,7 +225,7 @@ try {
         ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
       }
       $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = ''; $pub['hasPass'] = $c['pass'] !== ''; $pub['pass'] = '';
-      ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => json_decode((string)ob_meta_get('sms_log'), true) ?: [],
+      ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => ob_sms_rows([], 50), 'total' => ob_sms_counts()['all'],
         'month' => (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0), 'lastMonth' => (int)(ob_meta_get('sms_n_' . date('Ym', strtotime('first day of last month'))) ?? 0)]);
     }
     if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty BD', null, true, 'test'); ob_json(['ok' => $ok, 'info' => $info]); }
@@ -236,7 +236,21 @@ try {
         [$ok, $info] = ob_sms_send($ph, $text, $c, true, 'custom', (string)($r['o'] ?? '')); $res[] = ['p' => $ph, 'ok' => $ok, 'info' => $info]; }
       ob_json(['ok' => true, 'results' => $res]);
     }
-    if ($a === 'smslogclear') { ob_meta_set('sms_log', '[]'); ob_json(['ok' => true]); }
+    // SMS history: "now" is the history, "old" is what was cleared. Clearing only moves; only cleared SMS can be deleted for ever.
+    if ($a === 'smshist') {
+      if (!empty($in['csv'])) ob_json(['rows' => ob_sms_rows($in, 20000)]);
+      $n = ob_sms_counts($in); $f = isset(OB_SMS_F[$in['f'] ?? '']) ? $in['f'] : 'all'; $last = max(0, (int)ceil($n[$f] / 50) - 1); $page = min($last, max(0, (int)($in['page'] ?? 0)));
+      ob_json(['rows' => ob_sms_rows($in, 50, $page * 50), 'n' => $n, 'page' => $page, 'pages' => $last + 1, 'now' => ob_sms_counts()['all'], 'old' => ob_sms_counts(['box' => 'old'])['all']]);
+    }
+    if ($a === 'smsmove' || $a === 'smsdelete') {
+      if (!$post) ob_json(['error' => 'bad request'], 400);
+      if (!isset($in['ids']) && empty($in['max'])) ob_json(['error' => 'Choose the SMS first.'], 422);
+      if ($a === 'smsdelete') $in['box'] = 'old';
+      ob_sms_table(); [$w, $v] = ob_sms_where($in);
+      if ($a === 'smsdelete') $s = ob_pdo()->prepare("DELETE FROM ob_sms WHERE $w");
+      else { $s = ob_pdo()->prepare("UPDATE ob_sms SET gone=? WHERE $w"); array_unshift($v, ($in['box'] ?? '') === 'old' ? 0 : time()); }
+      $s->execute($v); ob_json(['ok' => true, 'n' => $s->rowCount()]);
+    }
     if ($a === 'smsbalance') ob_json(['info' => ob_sms_balance(ob_sms_cfg())]);
     if ($a === 'trackcfg') {
       $c = ob_capi_cfg();

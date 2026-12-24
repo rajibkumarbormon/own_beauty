@@ -3138,6 +3138,7 @@ input.sw:checked{background:#E5436A}input.sw:checked::after{transform:translateX
 .smsprev{margin:0;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#EEF6FF;font-size:13px;line-height:1.5;color:#1F3B5A}.smsprev small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5B7A99;font-weight:700}
 .smsreset{font-size:12.5px;justify-self:start;padding:0}
 .smsmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.smsmodes label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font-size:13.5px;font-weight:600}.smsmodes label.on{box-shadow:inset 0 0 0 2px #E5436A;background:#FFF5F8}
+.smsbox{display:grid;gap:2px;text-align:left;border:0;padding:12px 14px;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}.smsbox b{font-size:14.5px}.smsbox small{font-size:12.5px;color:var(--muted)}.smsbox.on{box-shadow:inset 0 0 0 2px #E5436A;background:#FFF5F8}[data-theme="dark"] .smsbox.on{background:#3a1d2a}
 .smscount{margin:0;font-size:14px}.smscount b{font-size:20px;color:#E5436A}.smsquick{display:flex;gap:6px;flex-wrap:wrap}
 .smsrcp{display:grid;gap:4px;max-height:420px;overflow:auto}.smsrcp>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.smsrcp small{color:var(--muted);text-align:right}
 .okmsg{color:#2E7D4F;font-weight:600;margin:0}
@@ -5293,11 +5294,12 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};
   if(d.smstpl!==undefined&&S.smsD){S.smsD.tpl[d.smstpl]=t.value;S.smsDirty=true;const v=smsFill(t.value,SMS_SAMPLE),p=$("p_"+d.smstpl),m=$("m_"+d.smstpl);if(p)p.textContent=v;if(m)m.innerHTML=smsMeter(v);const sb=document.querySelector(".savebar .muted");if(sb)sb.textContent="You have changes that are not saved.";return}
   if(d.smsf!==undefined&&S.smsD){S.smsD[d.smsf]=t.value;S.smsDirty=true;return}
   if(d.smss!==undefined&&S.smsS){S.smsS[d.smss]=t.value;if(d.smss==="num"){S.smsS.name="";S.smsS.order=""}smsSendInfo();return}
-  if(t.id==="smsHQ"&&S.smsH){S.smsH.q=t.value;const pos=t.selectionStart;refresh();const n=$("smsHQ");if(n){n.focus();n.selectionStart=n.selectionEnd=pos}}});
+  if(t.id==="smsHQ"&&S.smsH){S.smsH.q=t.value;clearTimeout(S.smsH.t);S.smsH.t=setTimeout(()=>{Object.assign(S.smsH,{sel:{},ask:"",page:0});loadSmsHist()},300)}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   if(d.smssw!==undefined&&S.smsD){const k=d.smssw;if(k.startsWith("status."))S.smsD.status[k.slice(7)]=t.checked;else S.smsD[k]=t.checked;S.smsDirty=true;const c=t.closest(".smscard");if(c&&t.classList.contains("sw"))c.classList.toggle("off",!t.checked);
     if(k==="on"){const on=t.checked;t.disabled=true;obApi("smscfg",{setOn:on}).then(r=>{S.sms.cfg.on=r.cfg.on;S.smsD.on=r.cfg.on;toast(on?"Automatic SMS turned on":"Automatic SMS turned off. No automatic SMS will be sent.")}).catch(er=>{S.smsD.on=!on;toast(er.message||"Couldn't save")}).finally(()=>refresh())}return}
   if(d.smsf==="provider"&&S.smsD){S.smsD.provider=t.value;refresh();return}
+  if(d.smspick!==undefined&&S.smsH){const H=S.smsH;if(d.smspick==="all")H.r.rows.forEach(l=>H.sel[l.id]=t.checked);else H.sel[d.smspick]=t.checked;H.ask="";refresh();document.querySelector(`[data-smspick="${d.smspick}"]`)?.focus();return}
   if(d.smsmode!==undefined&&S.smsS){S.smsS.mode=d.smsmode;S.smsAsk=false;refresh();return}
   if(d.smss==="status"&&S.smsS){S.smsS.status=t.value;refresh()}});
 function oeRefreshTotals(){const E=S.oe,box=document.querySelector(".ogrid .osum");if(E&&box)box.outerHTML=orderTotalsHtml({...E,...oeTotals(E)})}
@@ -5731,7 +5733,7 @@ V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="pa
     <div class="${fails?"warn":""}"><small>Failed (last 50)</small><b class="num">${fails}</b><span><button type="button" class="link" data-smstab="history">See history</button></span></div>
     <div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div></div>
    ${!on?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Customers are not getting automatic SMS</b><p class="muted" style="margin:4px 0 0;font-size:13px">${!D.on?"The master switch is off.":"The API key is missing."} Open Gateway &amp; API, add your SMS company details and turn it on.</p></div><button class="btn" type="button" data-smstab="gateway">Open Gateway &amp; API</button></div>`:""}
-   <div class="smstabs">${tb("send","Send SMS")}${tb("history",`History (${log.length})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}${tb("down","Website down alert")}</div>${body(D,log)}`)};
+   <div class="smstabs">${tb("send","Send SMS")}${tb("history",`History (${S.sms.total||0})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}${tb("down","Website down alert")}</div>${body(D,log)}`)};
 const SMS_VARS={order:["name","order","total","due","status","courier","tracking","items","district","hotline","website"],otp:["code"],custom:["name","order","hotline","website"]};
 const SMS_SAMPLE={reviewlink:"ownbeauty.com.bd/account",name:"Rajib",order:"OB-261202-AB12",total:"2,950",due:"2,950",status:"Confirmed",courier:"Pathao",tracking:"PTH123456",items:"3",district:"Dhaka City",hotline:"01934-237130",website:"ownbeauty.com.bd",code:"482913",phone:"01712345678",shop:"Own Beauty BD"};
 const smsFill=(t,v)=>String(t||"").replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
@@ -5776,15 +5778,36 @@ function smsRecipients(){const F=S.smsS||{},seen=new Set(),out=[];const add=(p,n
   else if(F.mode==="paste")String(F.paste||"").split(/[\s,;]+/).forEach(x=>add(x));
   else liveOrders().filter(o=>F.mode==="all"||(o.status||"Pending")===F.status).sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(o=>add(o.phone,o.name,o.id));
   return out}
-function smsHistTab(D,log){const H=S.smsH||(S.smsH={f:"all",q:""}),q=H.q.trim().toLowerCase();
-  const L=log.filter(l=>(H.f==="all"||(H.f==="ok"&&l.ok)||(H.f==="fail"&&!l.ok&&!l.skip)||(H.f==="skip"&&l.skip))&&(!q||[l.to,l.ref,l.msg].join(" ").toLowerCase().includes(q)));
-  const TL={test:"Test",otp:"Code",order:"Order received",status:"Order status",paid:"Payment",review:"Review request",admin:"Alert to you",custom:"Your SMS"};
-  return `<div class="panel stack"><div class="row between" style="flex-wrap:wrap;gap:8px"><div class="otabs">${[["all","All"],["ok","Sent"],["fail","Failed"],["skip","Not sent"]].map(([k,l])=>`<button type="button" class="otab ${H.f===k?"on":""}" data-smshf="${k}"><span>${l}</span><b class="num">${log.filter(x=>k==="all"||(k==="ok"&&x.ok)||(k==="fail"&&!x.ok&&!x.skip)||(k==="skip"&&x.skip)).length}</b></button>`).join("")}</div>
-    <div class="row" style="gap:8px"><input class="in" id="smsHQ" value="${esc(H.q)}" placeholder="Search number or order" style="width:220px"><button class="btn ghost sm" type="button" data-act="smsReload">Refresh</button><button class="btn ghost sm" type="button" data-act="smsClear">Clear history</button></div></div>
-   <p class="muted" style="margin:0;font-size:13px">Time is when our website gave the SMS to the SMS company. If the phone got it much later, the wait was at the SMS company or the mobile network: tell them the number and this time.</p>
-   <div class="tablewrap"><table class="smshist"><thead><tr><th>Time</th><th>To</th><th>Type</th><th>Message</th><th>Result</th></tr></thead><tbody>
-   ${L.slice(0,200).map(l=>`<tr class="${l.ok?"ok":l.skip?"skip":"no"}"><td><small>${new Date(l.t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</small></td><td><b>${esc(l.to||"—")}</b>${l.ref?`<br><small class="muted">${esc(l.ref)}</small>`:""}</td><td><small>${esc(TL[l.type]||"SMS")}</small></td><td><small>${esc(l.msg)}</small></td>
-    <td>${l.ok?`<span class="sres ok">✓ Sent</span>${l.w!=null?`<br><small class="${l.w>8000?"smsmeter warn":"muted"}">to the SMS company in ${(l.w/1000).toFixed(1)} s</small>`:""}`:l.skip?`<span class="sres skip">Not sent</span><br><small>${esc(l.info)}</small>`:`<span class="sres no">✕ Failed</span><br><small>${esc(l.info)}</small>`}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">No SMS here yet.</td></tr>`}</tbody></table></div></div>`}
+/* SMS history: "now" is the history, "old" holds what was cleared (nothing is lost until it is deleted for ever) */
+const smsHQ=()=>{const H=S.smsH;return {box:H.box,f:H.f,q:H.q.trim()}};
+async function loadSmsHist(){const H=S.smsH,k=++H.k;try{const r=await obApi("smshist",{...smsHQ(),page:H.page});if(k!==H.k)return;H.r=r;H.page=r.page;H.err="";if(S.sms&&!S.sms.err)S.sms.total=r.now}catch(e){if(k!==H.k)return;H.err=e.message||"Couldn't load the history"}
+  if(route().name==="admin-sms"){const n=$("smsHQ"),on=n&&document.activeElement===n,pos=on?n.selectionStart:0;refresh();if(on){const m=$("smsHQ");if(m){m.focus();m.selectionStart=m.selectionEnd=pos}}}}
+function smsHistGo(x){Object.assign(S.smsH,{sel:{},ask:"",page:0},x||{});loadSmsHist();refresh()}
+/* what a button works on: the ticked SMS, or everything that the filter and search show */
+function smsHistWhat(){const H=S.smsH,ids=Object.keys(H.sel).filter(i=>H.sel[i]).map(Number);return ids.length?{n:ids.length,q:{box:H.box,ids}}:{n:H.r?H.r.n[H.f]:0,q:{...smsHQ(),max:H.r?H.r.n.max:0}}}
+async function smsHistDo(act){const H=S.smsH,w=smsHistWhat();if(H.busy||!w.n)return;H.busy=true;refresh();
+  try{const r=await obApi(act==="del"?"smsdelete":"smsmove",w.q);toast(act==="del"?`${r.n} SMS deleted for ever`:act==="back"?`${r.n} SMS put back in the history`:`${r.n} SMS cleared. Find them under Cleared.`);H.busy=false;smsHistGo({page:H.page})}catch(e){H.busy=false;H.ask="";toast(e.message||"Couldn't do that");refresh()}}
+async function smsHistCsv(){try{const r=await obApi("smshist",{...smsHQ(),csv:true}),c=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+  const t=[["Time","To","Order","Type","Message","Result","Details"],...r.rows.map(l=>[new Date(l.t*1000).toLocaleString("en-GB"),l.to,l.ref,SMS_TL[l.type]||"SMS",l.msg,l.ok?"Sent":l.skip?"Not sent":"Failed",l.info])].map(x=>x.map(c).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download=`sms-history-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){toast(e.message||"Couldn't download")}}
+const SMS_TL={test:"Test",otp:"Code",order:"Order received",status:"Order status",paid:"Payment",review:"Review request",admin:"Alert to you",custom:"Your SMS",vip:"VIP offer",winback:"Win-back offer"};
+function smsHistTab(){const H=S.smsH||(S.smsH={f:"all",q:"",box:"now",page:0,sel:{},ask:"",k:0});if(!H.r&&!H.err&&!H.k)loadSmsHist();
+  if(H.err&&!H.r)return `<div class="panel stack"><p class="aierr">${esc(H.err)}</p><button class="btn ghost sm" type="button" data-smsh="reload">Try again</button></div>`;
+  if(!H.r)return `<div class="panel"><p class="muted">Loading…</p></div>`;
+  const R=H.r,L=R.rows,old=H.box==="old",w=smsHistWhat(),tick=Object.values(H.sel).some(Boolean),dt=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const many=tick?`${w.n} chosen`:H.f!=="all"||H.q.trim()?`these ${w.n}`:`all ${w.n}`,dis=!w.n||H.busy?"disabled":"";
+  const ask={clear:[`Clear ${w.n} SMS from the history?`,`They move to Cleared. You can look at them there, or put them back.`,`Clear ${w.n} SMS`,"clear"],del:[`Delete ${w.n} SMS for ever?`,`They can't be brought back. Download them first if you may need them later.`,`Delete ${w.n} for ever`,"del"]}[H.ask];
+  return `<div class="panel stack"><div class="smsmodes" role="group" aria-label="Which SMS">${[["now","History",R.now,"SMS from the shop"],["old","Cleared",R.old,"Kept here until you delete them for ever"]].map(([k,l,n,h])=>`<button type="button" class="smsbox ${H.box===k?"on":""}" aria-pressed="${H.box===k}" data-smsbox="${k}"><b>${l} <span class="num">${n}</span></b><small>${h}</small></button>`).join("")}</div>
+   <div class="row between" style="flex-wrap:wrap;gap:8px"><div class="otabs">${[["all","All"],["ok","Sent"],["fail","Failed"],["skip","Not sent"]].map(([k,l])=>`<button type="button" class="otab ${H.f===k?"on":""}" data-smshf="${k}"><span>${l}</span><b class="num">${R.n[k]}</b></button>`).join("")}</div>
+    <input class="in" id="smsHQ" value="${esc(H.q)}" placeholder="Search number, order or words" aria-label="Search the SMS history" style="width:260px;max-width:100%"></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${old?`<button class="btn ghost sm" type="button" data-smsh="back" ${dis}>Put back ${many}</button><button class="btn ghost danger sm" type="button" data-smsh="askdel" ${dis}>Delete ${many} for ever</button>`:`<button class="btn ghost sm" type="button" data-smsh="askclear" ${dis}>Clear ${many}</button>`}
+    <button class="btn ghost sm" type="button" data-smsh="csv" ${R.n[H.f]?"":"disabled"}>Download (Excel)</button><button class="btn ghost sm" type="button" data-smsh="reload">Refresh</button></div>
+   ${ask?`<div class="panel nopic-del" role="alertdialog" aria-label="${ask[0]}"><div><b>${ask[0]}</b><p class="muted" style="margin:4px 0 0;font-size:13px">${ask[1]}</p></div><div class="row" style="gap:8px"><button class="btn ghost sm" type="button" data-smsh="no">Cancel</button><button class="btn sm ${H.ask==="del"?"danger":""}" type="button" data-smsh="${ask[3]}" ${dis}>${H.busy?"Working…":ask[2]}</button></div></div>`:""}
+   ${old?"":`<p class="muted" style="margin:0;font-size:13px">Time is when our website gave the SMS to the SMS company. If the phone got it much later, the wait was at the SMS company or the mobile network: tell them the number and this time.</p>`}
+   <div class="tablewrap"><table class="smshist"><thead><tr><th><input type="checkbox" data-smspick="all" aria-label="Choose all on this page" ${L.length&&L.every(l=>H.sel[l.id])?"checked":""}></th><th>Time</th><th>To</th><th>Type</th><th>Message</th><th>Result</th></tr></thead><tbody>
+   ${L.map(l=>`<tr class="${l.ok?"ok":l.skip?"skip":"no"}"><td><input type="checkbox" data-smspick="${l.id}" aria-label="Choose this SMS" ${H.sel[l.id]?"checked":""}></td><td><small>${dt(l.t)}${old?`<br><span class="muted">cleared ${dt(l.gone)}</span>`:""}</small></td><td><b>${esc(l.to||"—")}</b>${l.ref?`<br><small class="muted">${esc(l.ref)}</small>`:""}</td><td><small>${esc(SMS_TL[l.type]||"SMS")}</small></td><td><small>${esc(l.msg)}</small></td>
+    <td>${l.ok?`<span class="sres ok">✓ Sent</span>${l.w!=null?`<br><small class="${l.w>8000?"smsmeter warn":"muted"}">to the SMS company in ${(l.w/1000).toFixed(1)} s</small>`:""}`:l.skip?`<span class="sres skip">Not sent</span><br><small>${esc(l.info)}</small>`:`<span class="sres no">✕ Failed</span><br><small>${esc(l.info)}</small>`}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">${H.q.trim()||H.f!=="all"?"No SMS match this search or filter.":old?"Nothing here. SMS that you clear from the history come here.":"No SMS here yet."}</td></tr>`}</tbody></table></div>
+   ${R.pages>1?`<div class="row" style="gap:10px;justify-content:center"><button class="btn ghost sm" type="button" data-smspage="${R.page-1}" ${R.page?"":"disabled"}>Newer</button><small class="num">Page ${R.page+1} of ${R.pages}</small><button class="btn ghost sm" type="button" data-smspage="${R.page+1}" ${R.page+1<R.pages?"":"disabled"}>Older</button></div>`:""}</div>`}
 /* Website down alert: an outside check opens uptime.php every hour; when the site was unreachable and comes back, an SMS goes out */
 async function loadUp(x){try{const r=await obApi("upinfo",x||{});if(r&&r.error)throw new Error(r.error);S.up=r;if(x&&x.test)S.upTest=r.test;if(x&&x.save)toast("Saved")}catch(e){if(x)toast(e.message);else S.up={err:e.message}}S.upBusy="";if(route().name==="admin-sms")refresh()}
 function smsDownTab(){const U=S.up;if(!U){loadUp();return `<div class="panel"><p class="muted">Loading…</p></div>`}
@@ -6582,7 +6605,7 @@ document.addEventListener("click",async e=>{
   else if(d.act==="smsSave")smsSave();
   else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
   else if(d.act==="smsBal"){S.smsOut="Checking balance…";S.smsBal="checking…";refresh();try{const b=(await obApi("smsbalance",{})).info;S.smsOut="Balance: "+b;S.smsBal=String(b).slice(0,40)}catch(e){S.smsOut="✕ "+e.message;S.smsBal="—"}refresh()}
-  else if(d.smstab){S.smsTab=d.smstab;if(d.smstab==="down")S.up=null;refresh()}
+  else if(d.smstab){S.smsTab=d.smstab;if(d.smstab==="down")S.up=null;if(d.smstab==="history"&&S.smsH)smsHistGo();else refresh()}
   else if(d.upa){if(S.upBusy)return;const x=d.upa==="test"?{test:1}:{save:1,on:$("upOn").checked,numbers:$("upNums").value};S.upBusy=d.upa;refresh();loadUp(x)}
   else if(d.smsvar){const [k,v]=d.smsvar.split("|");const ta=document.querySelector(`[data-smstpl="${k}"]`);if(ta){smsInsert(ta,"{"+v+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
   else if(d.smsvarsend){const ta=document.querySelector('[data-smss="msg"]');if(ta){smsInsert(ta,"{"+d.smsvarsend+"}");ta.dispatchEvent(new Event("input",{bubbles:true}))}}
@@ -6591,9 +6614,10 @@ document.addEventListener("click",async e=>{
   else if(d.act==="smsSendAsk"){S.smsAsk=true;refresh()}
   else if(d.act==="smsSendNo"){S.smsAsk=false;refresh()}
   else if(d.act==="smsSendGo"){smsSendRun()}
-  else if(d.smshf){S.smsH.f=d.smshf;refresh()}
-  else if(d.act==="smsReload"){S.sms=null;loadSms()}
-  else if(d.act==="smsClear"){if(confirm("Clear the whole SMS history?")){try{await obApi("smslogclear",{});S.sms=null;loadSms()}catch(e){toast(e.message)}}}
+  else if(d.smshf)smsHistGo({f:d.smshf});
+  else if(d.smsbox)smsHistGo({box:d.smsbox,f:"all"});
+  else if(d.smspage!==undefined)smsHistGo({page:+d.smspage});
+  else if(d.smsh){const H=S.smsH,k=d.smsh;if(k==="askclear"||k==="askdel"){H.ask=k.slice(3);refresh()}else if(k==="no"){H.ask="";refresh()}else if(k==="reload"){H.err="";smsHistGo()}else if(k==="csv")smsHistCsv();else smsHistDo(k)}
   else if(d.act==="oSms"){const o=oFind(S.ov);if(o){S.smsS={mode:"one",num:o.phone||"",name:o.name||"",order:o.id,status:"Pending",paste:"",msg:""};S.smsTab="send";S.smsDone=null;go("admin-sms")}}
   else if(d.act==="trkSave")trkSave();
   else if(d.act==="capiTest"){try{const r=await obApi("capitest",{});toast(r.ok?"Test event received by Meta":"Not received: "+String(r.info).slice(0,120))}catch(e){toast(e.message)}S.trk=null;loadTrack()}
