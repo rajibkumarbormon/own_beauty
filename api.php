@@ -204,7 +204,7 @@ try {
       'log' => json_decode((string)(ob_meta_get('up_log') ?? ''), true) ?: [], 'gateway' => ['provider' => $sms['provider'], 'hasKey' => ($sms['key'] ?? '') !== ''], 'test' => $test]);
   }
 
-  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smssend', 'smshist', 'smsmove', 'smsdelete', 'trackcfg', 'capitest'], true)) {
+  if (in_array($a, ['smscfg', 'smstest', 'smsbalance', 'smsbalset', 'smssend', 'smshist', 'smsmove', 'smsdelete', 'trackcfg', 'capitest'], true)) {
     if (!$admin) ob_json(['error' => 'permission-denied'], 403);
     if (!$can(in_array($a, ['trackcfg', 'capitest'], true) ? 'settings' : 'sms')) $deny();
     if ($a === 'smscfg') {
@@ -225,7 +225,7 @@ try {
         ob_meta_set('sms_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
       }
       $pub = $c; $pub['hasKey'] = $c['key'] !== ''; $pub['keyHint'] = $c['key'] ? str_repeat('•', 6) . substr($c['key'], -4) : ''; $pub['key'] = ''; $pub['hasPass'] = $c['pass'] !== ''; $pub['pass'] = '';
-      ob_json(['cfg' => $pub, 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => ob_sms_rows([], 50), 'total' => ob_sms_counts()['all'],
+      ob_json(['cfg' => $pub, 'bal' => ob_sms_own_balance(), 'defaults' => OB_SMS_DEFAULT['tpl'], 'log' => ob_sms_rows([], 50), 'total' => ob_sms_counts()['all'],
         'month' => (int)(ob_meta_get('sms_n_' . date('Ym')) ?? 0), 'lastMonth' => (int)(ob_meta_get('sms_n_' . date('Ym', strtotime('first day of last month'))) ?? 0)]);
     }
     if ($a === 'smstest') { [$ok, $info] = ob_sms_send($str('phone', 30), $str('message', 480) ?: 'Test SMS from Own Beauty BD', null, true, 'test'); ob_json(['ok' => $ok, 'info' => $info]); }
@@ -250,6 +250,13 @@ try {
       if ($a === 'smsdelete') $s = ob_pdo()->prepare("DELETE FROM ob_sms WHERE $w");
       else { $s = ob_pdo()->prepare("UPDATE ob_sms SET gone=? WHERE $w"); array_unshift($v, ($in['box'] ?? '') === 'old' ? 0 : time()); }
       $s->execute($v); ob_json(['ok' => true, 'n' => $s->rowCount()]);
+    }
+    if ($a === 'smsbalset') {   // the balance seen in the SMS company's panel, written down by the shop
+      if (!$post) ob_json(['error' => 'bad request'], 400);
+      if (!is_numeric($in['amt'] ?? null)) ob_json(['error' => 'Write the balance as a number, 0 or more.'], 422);
+      $err = ob_sms_own_balance_set((string)($in['unit'] ?? ''), (float)$in['amt'], (float)($in['rate'] ?? 0), (int)($in['low'] ?? 50));
+      if ($err !== '') ob_json(['error' => $err], 422);
+      ob_json(['bal' => ob_sms_own_balance()]);
     }
     if ($a === 'smsbalance') ob_json(['info' => ob_sms_balance(ob_sms_cfg())]);
     if ($a === 'trackcfg') {

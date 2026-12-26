@@ -87,9 +87,25 @@ function ob_sms_counts(array $in = []): array {
 }
 // every SMS (sent, failed or skipped) goes into the log shown in Admin → SMS → History; codes are never stored
 function ob_sms_log(string $to, string $msg, bool $ok, string $info, string $type = 'custom', string $ref = '', bool $skipped = false, array $more = []): void {
+  $parts = max(1, ob_sms_parts($msg));   // counted before the code is hidden: the dots would make it a Bangla SMS
   if ($type === 'otp') $msg = preg_replace('/\b\d{4,8}\b/', '••••••', $msg);
   try { ob_sms_table(); ob_sms_row(['t' => time(), 'to' => $to, 'msg' => mb_substr($msg, 0, 480), 'ok' => $ok, 'info' => mb_substr($info, 0, 200), 'type' => $type, 'ref' => mb_substr($ref, 0, 40), 'skip' => $skipped] + $more); } catch (Throwable $e) { error_log('Own Beauty BD SMS history: ' . $e->getMessage()); }   // the history must never stop the next SMS
-  if ($ok) { $k = 'sms_n_' . date('Ym'); ob_meta_set($k, (string)((int)(ob_meta_get($k) ?? 0) + max(1, ob_sms_parts($msg)))); }
+  if ($ok) { $k = 'sms_n_' . date('Ym'); ob_meta_set($k, (string)((int)(ob_meta_get($k) ?? 0) + $parts));
+    try { ob_pdo()->prepare("UPDATE ob_meta SET v=v+? WHERE k='sms_used'")->execute([$parts]); } catch (Throwable $e) {} }   // our own balance count; added in the database, so two SMS at once both count
+}
+/** Our own count of the SMS balance, for an SMS company without a balance check (Barta): the balance the shop wrote down, less every SMS sent since. null = not set yet. */
+function ob_sms_own_balance(): ?array {
+  $b = json_decode((string)ob_meta_get('sms_bal'), true); if (!is_array($b)) return null;
+  $used = (int)(ob_meta_get('sms_used') ?? 0); $tk = $b['unit'] === 'tk';
+  $left = max(0, round($b['amt'] - $used * ($tk ? $b['rate'] : 1), 2)); $sms = $tk ? (int)floor(round($left / $b['rate'], 6)) : (int)$left;
+  return $b + ['used' => $used, 'left' => $left, 'sms' => $sms, 'isLow' => $sms <= $b['low']];
+}
+function ob_sms_own_balance_set(string $unit, float $amt, float $rate, int $low): string {
+  $tk = $unit === 'tk';
+  if (!is_finite($amt) || $amt < 0 || $amt > 1e8) return 'Write the balance as a number, 0 or more.';
+  if ($tk && (!is_finite($rate) || $rate < 0.01 || $rate > 100)) return 'Write the price of one SMS in taka, for example 0.50.';
+  ob_meta_set('sms_bal', json_encode(['unit' => $tk ? 'tk' : 'sms', 'amt' => $tk ? round($amt, 2) : floor($amt), 'rate' => $tk ? round($rate, 4) : 0, 'low' => max(0, min(1000000, $low)), 't' => time()]));
+  ob_meta_set('sms_used', '0'); return '';
 }
 /** How many SMS a message uses: 160 letters (English) or 70 (Bangla/Unicode) per SMS, less when it is longer. */
 function ob_sms_parts(string $m): int { $u = preg_match('/[^\x00-\x7F]/', $m); $n = mb_strlen($m); return $u ? ($n <= 70 ? 1 : (int)ceil($n / 67)) : ($n <= 160 ? 1 : (int)ceil($n / 153)); }
@@ -142,7 +158,7 @@ function ob_sms_balance(array $c): string {
     case 'bulksmsbd': $r = ob_http('GET', 'http://bulksmsbd.net/api/getBalanceApi?api_key=' . rawurlencode($c['key'])); break;
     case 'smsnetbd': $r = ob_http('GET', 'https://api.sms.net.bd/user/balance/?api_key=' . rawurlencode($c['key'])); break;
     case 'greenweb': $r = ob_http('GET', 'https://api.greenweb.com.bd/g_api.php?token=' . rawurlencode($c['key']) . '&balance'); break;
-    case 'barta': return 'Barta has no balance check here. See your balance in the Barta panel.';
+    case 'barta': return 'Barta has no balance check. Set the balance in the Balance box; the shop counts it down.';
     default: return 'Balance check is not available for a custom gateway.';
   }
   return $r['err'] ?: trim(strip_tags($r['body'])) ?: ('HTTP ' . $r['code']);

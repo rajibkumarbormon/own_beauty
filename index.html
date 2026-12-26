@@ -5714,6 +5714,18 @@ V["admin-users"]=()=>{if(!S.users){loadUsers();return adminShell("users",`<div c
     <div class="ulist">${list.slice(0,200).map(row).join("")||`<p class="muted">No customer accounts yet.</p>`}</div></div>`:""}`)};
 const SMS_PROV={barta:["Barta Gateway (Digicon)","Needs the API key, username, password and approved masking (Sender ID) that Barta gave you."],bulksmsbd:["BulkSMSBD (bulksmsbd.net)","Needs your API key and an approved Sender ID from bulksmsbd.net → API settings."],smsnetbd:["Alpha SMS (sms.net.bd)","Needs your API key from sms.net.bd. Sender ID is optional."],greenweb:["Greenweb (greenweb.com.bd)","Needs your token from greenweb.com.bd. No sender ID needed."],custom:["Any other gateway (custom URL)","Write the provider's send link and use {number}, {number88}, {message}, {apikey} and {sender} where they go."]};
 async function loadSms(){try{const r=await obApi("smscfg",{});S.sms=r}catch(e){S.sms={err:e.message}}if(route().name==="admin-sms")refresh()}
+// Barta and custom gateways have no balance check: the shop writes the balance down once and it is counted down here
+const smsOwnBal=()=>["barta","custom"].includes(S.sms.cfg.provider);
+const smsBalNum=(b,v)=>b.unit==="tk"?"৳"+num(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):num(v).toLocaleString("en-IN")+" SMS";
+function smsBalCard(){
+  if(!smsOwnBal())return `<div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div>`;
+  const b=S.sms.bal;if(!b)return `<div><small>Balance</small><b>Not set</b><span><button type="button" class="link" data-act="smsBalEdit">Set balance</button></span></div>`;
+  return `<div class="${b.isLow?"warn":""}"><small>Balance (approx.)${b.isLow?" · low":""}</small><b class="num">${smsBalNum(b,b.left)}</b><span>${b.unit==="tk"?`about ${b.sms.toLocaleString("en-IN")} SMS · `:""}<button type="button" class="link" data-act="smsBalEdit">Update</button></span></div>`}
+function smsBalForm(){if(!S.smsBalOpen||!smsOwnBal())return "";const b=S.sms.bal||{unit:"tk",rate:"",low:50};
+  return `<form class="panel stack" id="smsBalForm"><h3 style="margin:0">SMS balance</h3><p class="muted" style="margin:0;font-size:14px">Your SMS company has no balance check for websites. Look at the balance in their panel and write it here, now and after every recharge. The shop takes away every SMS it sends.${S.sms.bal?` Last set: ${smsBalNum(b,b.amt)} on ${new Date(b.t*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}, ${num(b.used).toLocaleString("en-IN")} SMS used since.`:""}</p>
+   <div class="grid2"><label class="f">Balance now<input class="in" id="sbAmt" type="number" min="0" step="any" required inputmode="decimal"></label><label class="f">The balance is in<select class="in" id="sbUnit"><option value="tk" ${b.unit==="tk"?"selected":""}>Taka (৳)</option><option value="sms" ${b.unit==="sms"?"selected":""}>Number of SMS</option></select></label></div>
+   <div class="grid2"><label class="f">Price of one SMS (৳) <span class="h">only for a balance in taka</span><input class="in" id="sbRate" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 0.50" value="${b.rate||""}"></label><label class="f">Warn me when this many SMS are left<input class="in" id="sbLow" type="number" min="0" step="1" value="${num(b.low)}"></label></div>
+   <div class="row"><button class="btn" type="submit">Save balance</button><button class="btn ghost" type="button" data-act="smsBalEdit">Cancel</button></div></form>`}
 V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="panel"><p class="muted">Loading…</p></div>`)}
   if(S.sms.err)return adminShell("sms",`<div class="panel"><p class="aierr">${esc(S.sms.err)}</p><p class="muted">This page works on your own hosting only.</p></div>`);
   const D=S.smsD||(S.smsD=JSON.parse(JSON.stringify(S.sms.cfg))),log=S.sms.log||[],tab=S.smsTab||"send";
@@ -5723,7 +5735,7 @@ V["admin-sms"]=()=>{if(!S.sms){loadSms();return adminShell("sms",`<div class="pa
   return adminShell("sms",`<div class="smskpi"><div class="${on?"ok":"no"}"><small>Automatic SMS</small><b>${on?"On":"Off"}</b><span>${esc((SMS_PROV[D.provider]||["Custom"])[0])}</span></div>
     <div><small>Sent this month</small><b class="num">${S.sms.month||0}</b><span>last month ${S.sms.lastMonth||0}</span></div>
     <div class="${fails?"warn":""}"><small>Failed (last 50)</small><b class="num">${fails}</b><span><button type="button" class="link" data-smstab="history">See history</button></span></div>
-    <div><small>Balance</small><b class="num" style="font-size:15px">${esc(S.smsBal||"—")}</b><span><button type="button" class="link" data-act="smsBal">Check now</button></span></div></div>
+    ${smsBalCard()}</div>${smsBalForm()}
    ${!on?`<div class="panel nopic-del" style="border-color:#F7C9A8;background:#FFF8F1"><div><b>Customers are not getting automatic SMS</b><p class="muted" style="margin:4px 0 0;font-size:13px">${!D.on?"The master switch is off.":"The API key is missing."} Open Gateway &amp; API, add your SMS company details and turn it on.</p></div><button class="btn" type="button" data-smstab="gateway">Open Gateway &amp; API</button></div>`:""}
    <div class="smstabs">${tb("send","Send SMS")}${tb("history",`History (${S.sms.total||0})`)}${tb("auto","Automatic SMS")}${tb("gateway","Gateway &amp; API")}${tb("down","Website down alert")}</div>${body(D,log)}`)};
 const SMS_VARS={order:["name","order","total","due","status","courier","tracking","items","district","hotline","website"],otp:["code"],custom:["name","order","hotline","website"]};
@@ -5836,7 +5848,7 @@ function smsGatewayTab(D){const c=S.sms.cfg,pv=SMS_PROV[D.provider]||SMS_PROV.cu
      <button class="btn" type="button" data-act="smsSave" style="justify-self:start">Save SMS settings</button></div></div>
    <div class="panel stack"><h3 style="margin:0">Send a test SMS</h3><label class="f">Mobile number<input class="in" id="smsTo" inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(S.smsTo||"")}"></label>
      <label class="f">Message<textarea class="in" id="smsMsg" rows="2">Test SMS from Own Beauty BD</textarea></label>
-     <div class="row"><button class="btn" type="button" data-act="smsTest">Send test</button><button class="btn ghost" type="button" data-act="smsBal">Check balance</button></div>
+     <div class="row"><button class="btn" type="button" data-act="smsTest">Send test</button>${smsOwnBal()?"":`<button class="btn ghost" type="button" data-act="smsBal">Check balance</button>`}</div>
      <pre class="diag">${esc(S.smsOut||"Save your settings first, then send a test.")}</pre></div></div>`}
 function smsCollect(){const c=JSON.parse(JSON.stringify(S.smsD||S.sms.cfg));return c}
 async function smsSave(){try{const r=await obApi("smscfg",{save:1,cfg:smsCollect()});S.sms=r;S.smsD=null;S.smsDirty=false;toast("SMS settings saved");refresh()}catch(e){toast(e.message)}}
@@ -6596,6 +6608,7 @@ document.addEventListener("click",async e=>{
   else if(d.upass){const pw=prompt("New password for this account (customers 6+ characters, admins 10+):");if(!pw)return;try{await obApi("userpass",{id:+d.upass,password:pw});toast("Password changed. Tell them the new password.")}catch(e){toast(e.message)}}
   else if(d.act==="smsSave")smsSave();
   else if(d.act==="smsTest"){const ph=$("smsTo").value,msg=$("smsMsg").value;S.smsTo=ph;S.smsOut="Sending…";refresh();try{const r=await obApi("smstest",{phone:ph,message:msg});S.smsOut=(r.ok?"✓ Sent\n":"✕ Not sent\n")+r.info}catch(e){S.smsOut="✕ "+e.message}S.sms=null;await loadSms()}
+  else if(d.act==="smsBalEdit"){S.smsBalOpen=!S.smsBalOpen;refresh();if(S.smsBalOpen){const i=$("sbAmt");i&&i.focus()}}
   else if(d.act==="smsBal"){S.smsOut="Checking balance…";S.smsBal="checking…";refresh();try{const b=(await obApi("smsbalance",{})).info;S.smsOut="Balance: "+b;S.smsBal=String(b).slice(0,40)}catch(e){S.smsOut="✕ "+e.message;S.smsBal="—"}refresh()}
   else if(d.smstab){S.smsTab=d.smstab;if(d.smstab==="down")S.up=null;if(d.smstab==="history"&&S.smsH)smsHistGo();else refresh()}
   else if(d.upa){if(S.upBusy)return;const x=d.upa==="test"?{test:1}:{save:1,on:$("upOn").checked,numbers:$("upNums").value};S.upBusy=d.upa;refresh();loadUp(x)}
@@ -6824,6 +6837,7 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="registerForm")authCall("register",{name:$("rgName").value.trim(),phone:$("rgPhone").value.trim(),email:$("rgEmail").value.trim(),password:$("rgPw").value,code:$("rgCode")?.value.trim()||""});
   else if(f.id==="resetForm")authCall("otpreset",{phone:$("rsPhone").value.trim(),code:$("rsCode").value.trim(),password:$("rsPw").value});
   else if(f.id==="accForm"){try{const r=await obApi("profile",{name:$("acName").value.trim(),email:$("acEmail").value.trim(),password:$("acPw").value,newPassword:$("acPw2").value});S.user=r.user;S.users=null;toast("Saved");refresh()}catch(e){toast(e.message)}}
+  else if(f.id==="smsBalForm"){try{const r=await obApi("smsbalset",{amt:$("sbAmt").value,unit:$("sbUnit").value,rate:$("sbRate").value,low:$("sbLow").value});S.sms.bal=r.bal;S.smsBalOpen=false;toast("SMS balance saved");refresh()}catch(e){toast(e.message)}}
   else if(f.id==="admAddForm"){try{await obApi("useradd",{name:$("auName").value.trim(),email:$("auEmail").value.trim(),password:$("auPw").value,...permRead("new")});toast("Admin added");f.reset();loadUsers()}catch(e){toast(e.message)}}
   else if(f.id==="contactForm")sendMessage({name:$("ctName").value.trim(),phone:$("ctPhone").value.trim(),text:$("ctMsg").value.trim()},f);
   else if(f.id==="newsForm")sendMessage({name:"Newsletter sign-up",phone:$("newsPhone").value.trim(),text:"Wants offer updates."},f);
