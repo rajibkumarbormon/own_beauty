@@ -9,7 +9,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 //   data/delete-products.json ids to remove
 //   data/store-settings.json  store settings merged in once
 //   data/track-settings.json  tracking IDs (ga4, pixel, clarity …) set once; other tracking settings are kept
-//   data/price-adjust.json    {"id":"…","add":45,"regular":true} adds taka to every product's price, once per id (regular: also the old price of offers)
+//   data/price-adjust.json    {"id":"…","add":45,"regular":true} adds taka to every product's price, once per id (regular: also the old price of offers; offers: only products that have an offer)
 //   data/home-seo.json        home page Google title and description (seoTitle, seoDesc)
 // Each file is applied once; it is applied again only if the file changes in GitHub.
 // Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
@@ -102,6 +102,7 @@ if (is_array($adj) && preg_match('/^[a-z0-9-]{1,40}$/', (string)($adj['id'] ?? '
     $id = (string) $id; $one->execute(['products', $id]); $doc = json_decode((string) $one->fetchColumn(), true); $one->closeCursor();
     $p = (float)($doc['p'] ?? 0); $o = (float)($doc['o'] ?? 0); $np = $p + $adj['add'];
     if (!is_array($doc) || $p <= 0 || $np <= 0) continue;
+    if (!empty($adj['offers']) && $o <= $p) continue;   // only products with an offer price
     $doc['p'] = $np == (int) $np ? (int) $np : round($np, 2);
     if ($o > 0) { $no = $o > $p && empty($adj['regular']) ? max($o, $np) : $o + $adj['add']; $doc['o'] = $no == (int) $no ? (int) $no : round($no, 2); }
     ob_put('products', $id, $doc); $changed++;
