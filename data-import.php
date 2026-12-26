@@ -9,6 +9,7 @@ if (!defined('OB')) { http_response_code(404); exit; }
 //   data/delete-products.json ids to remove
 //   data/store-settings.json  store settings merged in once
 //   data/track-settings.json  tracking IDs (ga4, pixel, clarity …) set once; other tracking settings are kept
+//   data/price-adjust.json    {"id":"…","add":45,"regular":true} adds taka to every product's price, once per id (regular: also the old price of offers)
 //   data/home-seo.json        home page Google title and description (seoTitle, seoDesc)
 // Each file is applied once; it is applied again only if the file changes in GitHub.
 // Stock and "sold" of a product that already exists in the shop are kept, unless the file says "forceStock": true.
@@ -88,6 +89,26 @@ if ($catalog && !empty($catalog[1]['replace']) && is_array($catalog[1]['ids'] ??
   $q = $pdo->prepare('SELECT id FROM ob_docs WHERE col=?'); $q->execute(['products']);
   foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $id) if (!isset($keep[(string) $id])) { ob_del('products', (string) $id); $removed++; }
   ob_meta_set('imp_catalog', md5($catalog[0]));
+}
+// one price change for every product (data/price-adjust.json), on top of the prices the shop has right now
+$adj = json_decode((string) $z->getFromName(preg_replace('#/.*$#s', '', (string) $z->getNameIndex(0)) . '/data/price-adjust.json'), true);
+if (is_array($adj) && preg_match('/^[a-z0-9-]{1,40}$/', (string)($adj['id'] ?? '')) && is_numeric($adj['add'] ?? null) && $adj['add'] != 0 && ob_meta_get('padj_' . $adj['id']) === null) {
+  // a plain INSERT: if two updates run at the same time, the second one stops here and nothing is added twice
+  $pdo->prepare('INSERT INTO ob_meta (k,v) VALUES (?,?)')->execute(['padj_' . $adj['id'], date('c')]);
+  $lock = ob_driver() === 'mysql' ? ' FOR UPDATE' : '';   // the newest row, so an order placed during the update keeps its stock change
+  $one = $pdo->prepare('SELECT data FROM ob_docs WHERE col=? AND id=?' . $lock);
+  $q = $pdo->prepare('SELECT id FROM ob_docs WHERE col=?'); $q->execute(['products']);
+  foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    $id = (string) $id; $one->execute(['products', $id]); $doc = json_decode((string) $one->fetchColumn(), true); $one->closeCursor();
+    $p = (float)($doc['p'] ?? 0); $o = (float)($doc['o'] ?? 0); $np = $p + $adj['add'];
+    if (!is_array($doc) || $p <= 0 || $np <= 0) continue;
+    $doc['p'] = $np == (int) $np ? (int) $np : round($np, 2);
+    if ($o > 0) { $no = $o > $p && empty($adj['regular']) ? max($o, $np) : $o + $adj['add']; $doc['o'] = $no == (int) $no ? (int) $no : round($no, 2); }
+    ob_put('products', $id, $doc); $changed++;
+    if (strlen($id) <= 61) {   // later data files must not put the old prices back
+      $ed = json_decode((string)(ob_meta_get('pe_' . $id) ?? ''), true) ?: []; $ed['p'] = 1; $ed['o'] = 1; ob_meta_set('pe_' . $id, json_encode($ed));
+    }
+  }
 }
 $pdo->commit();
 } catch (Throwable $e) { $pdo->rollBack(); fail('Could not load the product data: ' . $e->getMessage()); }
