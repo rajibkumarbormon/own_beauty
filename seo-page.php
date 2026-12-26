@@ -18,7 +18,7 @@ if ($seg !== '' && strtolower($seg) !== $seg && strtolower($kind) !== 'page') {
 $SITE = 'Own Beauty BD';
 // store settings from Admin, with the same fallbacks as DEFAULT_SETTINGS in index.html
 $S = $st + ['hotline' => '01934-237130', 'whatsapp' => '8801934237130', 'email' => 'ownbeautybd@gmail.com', 'facebook' => 'facebook.com/ownbeautybd', 'instagram' => 'instagram.com/ownbeauty.com.bd',
-  'tiktok' => '', 'youtube' => '', 'messenger' => '', 'address' => '', 'inside' => 70, 'sub' => 100, 'outside' => 130, 'freeOver' => 2000];
+  'tiktok' => '', 'youtube' => '', 'messenger' => '', 'address' => '', 'inside' => 70, 'sub' => 100, 'outside' => 130];
 $S_addr = trim((string)$S['address']); if (stripos($S_addr, 'House 00') !== false) $S_addr = '';   // the untouched sample address is not a real one
 $home_title = trim((string)($st['seoTitle'] ?? '')) ?: 'Own Beauty BD – Original Korean Skincare & Makeup in Bangladesh';
 $home_desc = trim((string)($st['seoDesc'] ?? '')) ?: 'Shop 100% original Korean & global skincare, makeup and hair care in Bangladesh – COSRX, Anua, CeraVe, medicube & more. Cash on delivery all over BD.';
@@ -43,12 +43,12 @@ $INFO_DESC = [
   'about' => 'About Own Beauty BD: a Bangladeshi beauty and skincare shop selling 100% original Korean and global products from brands and authorised importers.',
   'contact' => 'Contact Own Beauty BD: hotline, WhatsApp, email and office address. Ask us about products, orders or building a skincare routine.',
   'faq' => 'Answers about original products, delivery time and charges, bKash and Nagad payment, cash on delivery, coupons and choosing skincare at Own Beauty BD.',
-  'delivery' => 'Own Beauty BD delivery charges and time inside Dhaka, Dhaka suburbs and outside Dhaka. Free delivery on big orders. Cash on delivery all over Bangladesh.',
+  'delivery' => 'Own Beauty BD delivery charges and time inside Dhaka, Dhaka suburbs and outside Dhaka. Cash on delivery all over Bangladesh.',
   'returns' => 'Own Beauty BD return and refund policy: what to do if an item arrives damaged, leaking or wrong, and when sealed products can be returned.',
   'terms' => 'Terms and conditions of shopping at Own Beauty BD: prices in BDT, order cancellation, offers and coupons.',
   'privacy' => 'Own Beauty BD privacy policy: what customer details we collect, why we collect them and who we share them with.'];
 $INFO_BODY = function (string $k) use ($S, $S_addr, $fm): string {
-  $in = $S['inside'] ?? 70; $sb = $S['sub'] ?? 100; $out = $S['outside'] ?? 130; $free = $S['freeOver'] ?? 2000;
+  $in = $S['inside'] ?? 70; $sb = $S['sub'] ?? 100; $out = $S['outside'] ?? 130;
   switch ($k) {
     case 'about': return '<p>Own Beauty BD is a Bangladeshi beauty and skincare shop. We started because finding genuine products online was hard, and fakes were everywhere.</p><p>Every product we sell comes from the brand or an authorised importer, with batch numbers we can trace. We choose formulas that work in our climate: light sunscreens for humid summers, rich barrier creams for dry winters.</p><p>Our team is happy to help you build a routine. Call us, message us on WhatsApp, or drop by our Dhanmondi office.</p>';
     case 'contact':
@@ -58,13 +58,13 @@ $INFO_BODY = function (string $k) use ($S, $S_addr, $fm): string {
     case 'faq':
       $qa = [['Are your products original?', 'Yes. We buy only from brands and authorised importers. If you ever receive a product you believe is not authentic, we refund you in full.'],
         ['How long does delivery take?', 'Inside Dhaka 24–48 hours. Dhaka suburbs 2–3 days. Outside Dhaka 2–4 days.'],
-        ['How much is delivery?', 'Inside Dhaka ' . $fm($in) . ', suburbs ' . $fm($sb) . ', outside Dhaka ' . $fm($out) . '. Free on orders over ' . $fm($free) . '.'],
+        ['How much is delivery?', 'Inside Dhaka ' . $fm($in) . ', suburbs ' . $fm($sb) . ', outside Dhaka ' . $fm($out) . '.'],
         ['Can I pay with bKash or Nagad?', 'Yes. Choose bKash or Nagad at checkout, send money to our number, and enter the transaction ID. Cash on delivery is also available.'],
         ['Can I check the parcel before paying?', 'Yes, you can check the outer packaging and item count in front of the delivery person.'],
         ['How do I use a coupon?', 'Enter the code in your bag or at checkout and press Apply. One coupon per order.'],
         ['How do I know which product suits my skin?', "Use 'Shop by skin concern' on the home page, or message us on WhatsApp with a photo and we'll suggest a routine."]];
       $o = ''; foreach ($qa as [$q, $a]) $o .= '<h2>' . seo_e($q) . '</h2><p>' . seo_e($a) . '</p>'; return $o;
-    case 'delivery': return '<table><thead><tr><th>Area</th><th>Charge</th><th>Time</th></tr></thead><tbody><tr><td>Inside Dhaka city</td><td>' . $fm($in) . '</td><td>24–48 hours</td></tr><tr><td>Dhaka suburbs (Gazipur, Narayanganj, Savar, Keraniganj, Tongi)</td><td>' . $fm($sb) . '</td><td>2–3 days</td></tr><tr><td>Outside Dhaka</td><td>' . $fm($out) . '</td><td>2–4 days</td></tr></tbody></table><p>Orders over ' . $fm($free) . ' ship free anywhere in Bangladesh. Orders placed after 6pm are processed the next day. We deliver through trusted courier partners.</p>';
+    case 'delivery': return '<table><thead><tr><th>Area</th><th>Charge</th><th>Time</th></tr></thead><tbody><tr><td>Inside Dhaka city</td><td>' . $fm($in) . '</td><td>24–48 hours</td></tr><tr><td>Dhaka suburbs (Gazipur, Narayanganj, Savar, Keraniganj, Tongi)</td><td>' . $fm($sb) . '</td><td>2–3 days</td></tr><tr><td>Outside Dhaka</td><td>' . $fm($out) . '</td><td>2–4 days</td></tr></tbody></table><p>Orders placed after 6pm are processed the next day. We deliver through trusted courier partners.</p>';
     case 'returns': return '<p>We want you to be happy with every order.</p><ul><li>If an item arrives damaged, leaking or wrong, tell us within <b>3 days</b> with a photo or video of the unboxing. We\'ll send a replacement at no cost.</li><li>Unopened, sealed products can be returned within 7 days. Delivery charges are not refunded.</li><li>For hygiene reasons we cannot accept returns of opened makeup or skincare unless it is faulty.</li><li>Refunds go to your bKash or Nagad within 3–5 working days after we receive the item.</li></ul>';
     case 'privacy': return '<p>We collect your name, phone number and address only to deliver your orders and contact you about them.</p><ul><li>We never sell or share your details with anyone except the courier delivering your parcel.</li><li>Payment transaction IDs are used only to verify your payment.</li><li>You can ask us to delete your details at any time by contacting us.</li></ul>';
     case 'terms': return '<ul><li>Prices are in Bangladeshi Taka (৳) and include VAT.</li><li>We may cancel an order if a product goes out of stock or the price was listed in error. We\'ll refund any advance payment in full.</li><li>Offers and coupons cannot be combined unless stated.</li><li>Product images are for illustration. Packaging may vary by batch.</li></ul>';
@@ -171,10 +171,10 @@ if ($seg === '') {
     $kind = $BN['sub'][seo_sub_of($p)] ?? $BN['cat'][$p['c'] ?? ''] ?? 'বিউটি প্রোডাক্ট'; $con = $BN['concern'][$p['k'] ?? ''] ?? ''; $orgBn = $BN['origin'][$org] ?? '';
     $ki = []; if (preg_match('/Key ingredients:\s*([^.]+)/', (string)($p['ing'] ?? ''), $km)) foreach (explode(',', $km[1]) as $g) { $g = trim((string)preg_replace('/\s*\(.*?\)/', '', trim($g))); if ($g !== '' && !isset($ki[strtolower($g)])) $ki[strtolower($g)] = ucfirst($g); }
     $ki = array_slice(array_values($ki), 0, 3);
-    $sIn = $st['inside'] ?? 70; $sSub = $st['sub'] ?? 100; $sOut = $st['outside'] ?? 130; $sFree = $st['freeOver'] ?? 2000;
+    $sIn = $st['inside'] ?? 70; $sSub = $st['sub'] ?? 100; $sOut = $st['outside'] ?? 130;
     $bnTxt = $pn . ' একটি অরিজিনাল ' . $kind . ($orgBn !== '' ? ', যা ' . $orgBn . ' তৈরি' : '') . '।' . ($b !== '' ? ' ব্র্যান্ড: ' . $b . '।' : '') . ($con !== '' ? ' এটি বিশেষ করে ' . $con . '-এর জন্য ভালো।' : '') . ($ki ? ' মূল উপাদান: ' . implode(', ', $ki) . '।' : '')
       . ' Own Beauty BD-তে বাংলাদেশে এর দাম ৳' . $bd($pp) . ($poff ? ' (আগের দাম ৳' . $bd($po) . ', ' . $bd($poff) . '% ছাড়)' : '') . '। ' . ($instock ? 'এখন স্টকে আছে।' : 'এই মুহূর্তে স্টকে নেই।')
-      . ' ঢাকার ভেতরে ডেলিভারি চার্জ ৳' . $bd($sIn) . ' (২৪–৪৮ ঘণ্টা), ঢাকার বাইরে ৳' . $bd($sOut) . ' (২–৪ দিন); ৳' . $bd($sFree) . '-এর বেশি অর্ডারে ডেলিভারি ফ্রি। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদেও পেমেন্ট করা যায়। প্রতিটি প্রোডাক্ট ১০০% অরিজিনাল ও সিল করা।';
+      . ' ঢাকার ভেতরে ডেলিভারি চার্জ ৳' . $bd($sIn) . ' (২৪–৪৮ ঘণ্টা), ঢাকার বাইরে ৳' . $bd($sOut) . ' (২–৪ দিন)। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদেও পেমেন্ট করা যায়। প্রতিটি প্রোডাক্ট ১০০% অরিজিনাল ও সিল করা।';
     $CL = ['Acne' => 'Acne & Breakouts', 'Dark spots' => 'Dark Spots & Pigmentation', 'Dry skin' => 'Dry & Dehydrated', 'Oily skin' => 'Oily Skin & Pores', 'Sensitive' => 'Sensitive Skin', 'Hair fall' => 'Hair Fall & Scalp'];
     $steps = array_map(fn($v) => preg_match('/[.!?]$/', $v) ? $v : $v . '.', array_slice(array_values(array_filter(array_map('trim', preg_split('/(?<=\.)\s+(?=[A-Z])|\s*[•\n]+\s*/u', (string)($p['use'] ?? '')) ?: []), 'strlen')), 0, 2));
     $qa = array_values(array_filter([
@@ -182,7 +182,7 @@ if ($seg === '') {
       ['What is the price of ' . $pn . ' in Bangladesh?', $pn . ' costs ৳' . $en($pp) . ' at Own Beauty BD' . ($poff ? ', down from ৳' . $en($po) . ' (you save ' . $poff . '%)' : '') . '. The price includes VAT' . ($instock ? ' and it is in stock now.' : ', and it is out of stock right now.')],
       isset($CL[$p['k'] ?? '']) ? ['Who is it best for?', 'It is best for ' . strtolower($CL[$p['k']]) . '. Not sure it suits your skin? Message us on WhatsApp and we will help you choose.'] : null,
       $steps ? ['How do I use it?', implode(' ', $steps)] : null,
-      ['How fast is delivery and what does it cost?', 'Inside Dhaka ৳' . $en($sIn) . ' (24–48 hours), Dhaka suburbs ৳' . $en($sSub) . ' (2–3 days), outside Dhaka ৳' . $en($sOut) . ' (2–4 days). Delivery is free on orders over ৳' . $en($sFree) . ', and you can pay cash on delivery.'],
+      ['How fast is delivery and what does it cost?', 'Inside Dhaka ৳' . $en($sIn) . ' (24–48 hours), Dhaka suburbs ৳' . $en($sSub) . ' (2–3 days), outside Dhaka ৳' . $en($sOut) . ' (2–4 days). You can pay cash on delivery.'],
       $org !== '' ? ['Where is it made?', 'This product is made in ' . $org . '.'] : null,
       ['বাংলাদেশে ' . $pn . ' এর দাম কত?', 'Own Beauty BD-তে ' . $pn . ' এর দাম ৳' . $bd($pp) . '। সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন।']]));
     $seo['body'] .= '<section lang="bn"><h2>বাংলায় সংক্ষেপে</h2><p>' . seo_e($bnTxt) . '</p></section><h2>Questions about this product</h2>';

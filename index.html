@@ -335,8 +335,6 @@ section.s{padding-block:24px}
 .sum{display:grid;gap:8px}
 .sum .r{display:flex;justify-content:space-between;gap:10px}
 .sum .total{font-family:var(--display);font-weight:700;font-size:20px;border-top:1px solid var(--line);padding-top:10px}
-.free-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
-.free-bar i{display:block;height:100%;background:var(--sage)}
 .paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .payopt{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
 .payopt:has(input:checked){border-color:var(--berry);background:var(--blush)}
@@ -3673,7 +3671,6 @@ a.nd-cat.hot{color:#E5436A;font-weight:600}
 <div class="promobar"><div class="wrap">
   <span class="pbi"><i class="si" data-ic="spark"></i><b id="announce">Winter Glow Fest</b></span>
   <span class="pbi hide-sm"><i class="si" data-ic="tag"></i>Up to 40% off on bestsellers</span>
-  <span class="pbi hide-md" hidden><i class="si" data-ic="truck"></i><span id="freeTop">Free delivery on orders over ৳2,000</span></span>
   <span class="pbi hide-md"><i class="si" data-ic="shield"></i>100% Authentic Guaranteed</span>
   <span class="pbr"><a class="pbl hide-sm" href="#track">Track order</a><button type="button" id="langBtn">বাংলা</button><a class="pb-btn" href="#offers">Shop the sale →</a></span>
   <span id="hotlineTop" hidden></span>
@@ -3763,7 +3760,7 @@ const OBAD=["Cancelled","Returning","Returned"];
 const stc=s=>String(s||"Pending").replace(/\s+/g,"");
 const ostepIdx=s=>({Pending:0,"On Hold":0,Confirmed:1,Packaging:1,Shipped:2,Delivered:3})[s]??0;
 const DISTRICTS={inside:["Dhaka City"],sub:["Gazipur","Narayanganj","Savar","Keraniganj","Tongi"],outside:["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dinajpur","Faridpur","Feni","Gaibandha","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"]};
-const DEFAULT_SETTINGS={seoTitle:"",seoDesc:"",hotline:"01934-237130",whatsapp:"8801934237130",email:"ownbeautybd@gmail.com",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,freeOver:2000,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"instagram.com/ownbeauty.com.bd",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty BD! I want to order:",announcement:"Free delivery on orders over ৳2,000 · Cash on Delivery all over Bangladesh"};
+const DEFAULT_SETTINGS={seoTitle:"",seoDesc:"",hotline:"01934-237130",whatsapp:"8801934237130",email:"ownbeautybd@gmail.com",facebook:"facebook.com/ownbeautybd",address:"House 00, Road 00, Dhanmondi, Dhaka 1209",inside:70,sub:100,outside:130,bkash:"01700-000000",nagad:"01700-000000",messenger:"",instagram:"instagram.com/ownbeauty.com.bd",tiktok:"",youtube:"",showWa:true,showMessenger:true,waOrder:true,waGreeting:"Hi Own Beauty BD! I want to order:",announcement:"Cash on Delivery all over Bangladesh"};
 const DEMO=[
  {id:"p1",n:"Rice Water Brightening Cleanser 150ml",b:"Seoul Dew",c:"Skincare",k:"Dark spots",p:950,o:1250,stock:40,col:"#F4E3C3",cap:"#B8862E",sh:"tube",flash:true,sold:212,d:"A low-pH gel cleanser with fermented rice water that lifts sunscreen and dust without leaving skin tight.",use:"Massage onto damp skin morning and night, then rinse.",ing:"Rice water, glycerin, niacinamide, centella extract."},
  {id:"p2",n:"Niacinamide 10% + Zinc Serum 30ml",b:"Lab Pure",c:"Skincare",k:"Acne",p:780,o:990,stock:55,col:"#E5EEF2",cap:"#3F6E80",sh:"dropper",flash:true,sold:540,d:"Controls oil, calms breakouts and visibly reduces large pores.",use:"Apply 3–4 drops after cleansing, before moisturiser.",ing:"Niacinamide 10%, zinc PCA 1%, hyaluronic acid."},
@@ -3966,7 +3963,6 @@ function totals(district){
   const st=S.settings;let ship=district?num(st[zoneOf(district)]):num(st.inside);
   let disc=0,cp=S.coupon;
   if(cp){if(sub<num(cp.min)){cp=null}else disc=cp.type==="percent"?Math.round(sub*num(cp.value)/100):cp.type==="ship"?ship:num(cp.value)}
-  if(sub>=num(st.freeOver))ship=0;
   disc=Math.min(disc,sub+ship);
   return {lines,sub,ship,disc,total:sub+ship-disc,cp};
 }
@@ -4045,7 +4041,6 @@ function chrome(){
   const soc=[["facebook",st.facebook],["instagram",st.instagram],["tiktok",st.tiktok],["youtube",st.youtube]].filter(([k,v])=>v);
   const href=v=>{v=String(v).trim();return /^https:\/\//.test(v)?v:"https://"+v.replace(/^\/+/,"")};
   $("socials").innerHTML=soc.map(([k,v])=>`<a href="${esc(href(v))}" target="_blank" rel="noopener" aria-label="${k}">${IC[k]}</a>`).join("");
-  $("freeTop").textContent="Free delivery on orders over "+fmt(st.freeOver);
   const wa=String(st.whatsapp).replace(/\D/g,"");$("waBtn").href="https://wa.me/"+wa;$("waBtn").hidden=st.showWa===false||!wa;
   const msPage=v=>String(v||"").trim().replace(/^https?:\/\//,"").replace(/^(www\.|web\.|m\.)/,"").replace(/^(m\.me|facebook\.com|fb\.com|messenger\.com\/t)\//,"").replace(/[/?#].*$/,"").replace(/[^A-Za-z0-9._-]/g,"");
   const ms=msPage(st.messenger)||(/facebook\.com|fb\.com/.test(String(st.facebook||""))?msPage(st.facebook):"");
@@ -4185,7 +4180,7 @@ function defaultHero(ps){const sp=shopProducts(),brands=new Set(sp.map(p=>p.b)).
     <p>${SX("hero","sub")}</p>
     <div class="h3-cta"><a class="btn" href="${esc(safeLink(SXraw("hero","btnLink")))}">${SX("hero","btn")} ${IC.arrow}</a><button class="h3-quiz" type="button" data-jump="quiz"><span>${IC.spark}</span>${SX("hero","btn2")}<small>${SX("hero","btn2sub")}</small></button></div>
     <div class="h3-stats"><div><b class="num">${collapse(sp).length}+</b><small>Products</small></div><div><b class="num">${brands}+</b><small>Brands</small></div><div><b>100%</b><small>Authentic</small></div><div><b>COD</b><small>All Bangladesh</small></div></div>
-    <p class="h3-note">${IC.truck} Free delivery over ${fmt(S.settings.freeOver)} · bKash, Nagad &amp; cash on delivery</p></div>
+    <p class="h3-note">${IC.truck} bKash, Nagad &amp; cash on delivery</p></div>
    <div class="h3-vis">${heroStage()}</div></div>`;
 }
 function promoBanner(H,ps){const pr=H.promo;if(pr.on===false)return "";
@@ -5068,7 +5063,7 @@ V.product=id=>{
       <button class="pd-wish" type="button" data-wish="${esc(x.id)}" aria-pressed="${S.wish.includes(x.id)}" aria-label="Save to wishlist">${S.wish.includes(x.id)?IC.heartF:IC.heart}</button></div>
      <button class="btn ghost pd-now" type="button" data-buynow="${esc(x.id)}">${t("buyNow")} ${IC.arrow}</button>
      ${chatButtons(x)}`}</div>
-    <div class="pd-del">${IC.truck}<span>Delivery: Dhaka <b>${fmt(S.settings.inside)}</b> · Outside Dhaka <b>${fmt(S.settings.outside)}</b> · <b>Free</b> over ${fmt(S.settings.freeOver)}</span></div>
+    <div class="pd-del">${IC.truck}<span>Delivery: Dhaka <b>${fmt(S.settings.inside)}</b> · Outside Dhaka <b>${fmt(S.settings.outside)}</b></span></div>
     <div class="pd-help">${IC.headset}<span>Not sure if it suits your skin? Call <b>${esc(S.settings.hotline)}</b>${wa?` or <a class="link" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I want to ask about: "+x.n)}" target="_blank" rel="noopener">ask on WhatsApp</a>`:""}.</span></div>
    </div></div>
   <section class="s pd-tabs"><div class="pd-tabbar" role="tablist">${[["desc","Description",IC.leaf],["use","How to use",IC.spark],["ing","Ingredients",IC.shield]].map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${pd.tab===k}">${i}${l}</button>`).join("")}</div><div class="pd-tabbody">${(k=>["desc","use","ing"].map(t=>`<div data-pane="${t}"${t===k?"":" hidden"}>${tabBody[t]}</div>`).join(""))(tabBody[pd.tab]?pd.tab:"desc")}</div></section>
@@ -5084,13 +5079,13 @@ function pdMore(x,keyIngs){
   const kind=(BN.sub||{})[subOf(x)]||(BN.cat||{})[x.c]||"বিউটি প্রোডাক্ট",con=(BN.concern||{})[x.k]||"",ki=keyIngs.slice(0,3).map(cap);
   const bn=`${n} একটি অরিজিনাল ${kind}${orgBn?`, যা ${orgBn} তৈরি`:""}।${b?` ব্র্যান্ড: ${b}।`:""}${con?` এটি বিশেষ করে ${con}-এর জন্য ভালো।`:""}${ki.length?` মূল উপাদান: ${ki.join(", ")}।`:""}`
    +` Own Beauty BD-তে বাংলাদেশে এর দাম ৳${bnNum(p)}${o>p?` (আগের দাম ৳${bnNum(o)}, ${bnNum(off(x))}% ছাড়)`:""}। ${inS?"এখন স্টকে আছে।":"এই মুহূর্তে স্টকে নেই।"}`
-   +` ঢাকার ভেতরে ডেলিভারি চার্জ ৳${bnNum(st.inside)} (২৪–৪৮ ঘণ্টা), ঢাকার বাইরে ৳${bnNum(st.outside)} (২–৪ দিন); ৳${bnNum(st.freeOver)}-এর বেশি অর্ডারে ডেলিভারি ফ্রি। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদেও পেমেন্ট করা যায়। প্রতিটি প্রোডাক্ট ১০০% অরিজিনাল ও সিল করা।`;
+   +` ঢাকার ভেতরে ডেলিভারি চার্জ ৳${bnNum(st.inside)} (২৪–৪৮ ঘণ্টা), ঢাকার বাইরে ৳${bnNum(st.outside)} (২–৪ দিন)। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদেও পেমেন্ট করা যায়। প্রতিটি প্রোডাক্ট ১০০% অরিজিনাল ও সিল করা।`;
   const steps=String(x.use||"").split(/(?<=\.)\s+(?=[A-Z])|\s*[•\n]+\s*/).map(v=>v.trim()).filter(Boolean).slice(0,2).map(v=>/[.!?]$/.test(v)?v:v+".");
   const qa=[[`Is this ${n} original?`,`Yes. Own Beauty BD sources ${b||"its"} products only from the brand or authorised importers, and every pack arrives sealed. If you ever believe an item is not authentic, we refund you in full.`],
    [`What is the price of ${n} in Bangladesh?`,`${n} costs ৳${p.toLocaleString("en-IN")} at Own Beauty BD${o>p?`, down from ৳${o.toLocaleString("en-IN")} (you save ${off(x)}%)`:""}. The price includes VAT${inS?" and it is in stock now.":", and it is out of stock right now."}`],
    x.k&&CONCERN_LABEL[x.k]?["Who is it best for?",`It is best for ${CONCERN_LABEL[x.k].toLowerCase()}. Not sure it suits your skin? Message us on WhatsApp and we will help you choose.`]:null,
    steps.length?["How do I use it?",steps.join(" ")]:null,
-   ["How fast is delivery and what does it cost?",`Inside Dhaka ৳${num(st.inside).toLocaleString("en-IN")} (24–48 hours), Dhaka suburbs ৳${num(st.sub).toLocaleString("en-IN")} (2–3 days), outside Dhaka ৳${num(st.outside).toLocaleString("en-IN")} (2–4 days). Delivery is free on orders over ৳${num(st.freeOver).toLocaleString("en-IN")}, and you can pay cash on delivery.`],
+   ["How fast is delivery and what does it cost?",`Inside Dhaka ৳${num(st.inside).toLocaleString("en-IN")} (24–48 hours), Dhaka suburbs ৳${num(st.sub).toLocaleString("en-IN")} (2–3 days), outside Dhaka ৳${num(st.outside).toLocaleString("en-IN")} (2–4 days). You can pay cash on delivery.`],
    org?["Where is it made?",`This product is made in ${org}.`]:null,
    [`বাংলাদেশে ${n} এর দাম কত?`,`Own Beauty BD-তে ${n} এর দাম ৳${bnNum(p)}। সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন।`]].filter(Boolean);
   return `<section class="s pd-more2"><div class="pd-bn" lang="bn"><h2>বাংলায় সংক্ষেপে</h2><p>${esc(bn)}</p></div><div class="pd-faq"><h2>Questions about this product</h2>${qa.map(([q,a],i)=>`<details${i?"":" open"}><summary>${esc(q)}</summary><p${/[ঀ-৿]/.test(q)?' lang="bn"':""}>${esc(a)}</p></details>`).join("")}</div></section>`;
@@ -5103,8 +5098,6 @@ function linesHtml(lines,compact){
     <div class="qty"><button type="button" data-cq="${i}" data-d="-1" aria-label="Decrease">−</button><span class="num">${l.q}</span><button type="button" data-cq="${i}" data-d="1" aria-label="Increase">+</button> <button class="rm" type="button" data-crm="${i}">Remove</button></div></div>
    <b class="num">${fmt(num(l.p.p)*l.q)}</b></div>`).join("");
 }
-function freeBar(sub){const fo=num(S.settings.freeOver);const pct=Math.min(100,sub/fo*100);
-  return `<div class="free-bar"><i style="width:${pct}%"></i></div><small class="muted">${sub>=fo?"You've unlocked free delivery.":`Add ${fmt(fo-sub)} more for free delivery.`}</small>`}
 
 V.cart=()=>{
   const tt=totals();
@@ -5113,7 +5106,6 @@ V.cart=()=>{
    <div class="panel">${linesHtml(tt.lines)}</div>
    <div class="panel sum"><h3>Order summary</h3>
     <div class="r"><span>${t("subtotal")}</span><b class="num">${fmt(tt.sub)}</b></div>
-    ${freeBar(tt.sub)}
     ${couponBox(tt)}
     <div class="r total"><span>${t("total")}</span><span class="num">${fmt(tt.sub-tt.disc)}</span></div>
     <small class="muted">Delivery charge is added at checkout.</small>
@@ -5314,7 +5306,7 @@ document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset&&t.dataset.osel!==undefined){const F=S.of;F.sel=F.sel||{};if(t.dataset.osel==="__page"){const per=oF().per,L=ordersFiltered().slice((F.page-1)*per,F.page*per);L.forEach(o=>{if(t.checked)F.sel[oKey(o)]=1;else delete F.sel[oKey(o)]})}else{if(t.checked)F.sel[t.dataset.osel]=1;else delete F.sel[t.dataset.osel]}refresh();return}
   if(t.dataset&&t.dataset.obulkst!==undefined&&t.value){const L=ordersFiltered().filter(o=>S.of.sel[oKey(o)]),st=t.value;if(!confirm(`Set ${L.length} orders to ${st}? Customers get the ${st} SMS if it is turned on.`)){t.value="";return}
     for(const o of L)await setOrderStatus(o._doc,o.id,st);S.of.sel={};toast(`${L.length} orders set to ${st}`);refresh();return}
-  if(t.dataset&&t.dataset.oef==="district"&&S.oe){const E=S.oe,sub=oeTotals(E).sub;E.ship=sub>=num(S.settings.freeOver)?0:num(S.settings[zoneOf(t.value)]);refresh();return}
+  if(t.dataset&&t.dataset.oef==="district"&&S.oe){S.oe.ship=num(S.settings[zoneOf(t.value)]);refresh();return}
   if(t.matches&&t.matches("[data-opaid]")){const o=oFind(S.ov);if(o){try{await saveOrder(o,x=>{x.paid=t.checked},t.checked?"Payment received":"Payment marked unpaid");toast("Saved");refresh()}catch(err){toast("Couldn't save")}}}});
 document.addEventListener("input",e=>{if(e.target.id!=="fbQ")return;S.fbq=e.target.value;const q=S.fbq.toLowerCase();document.querySelectorAll(".fb-list label").forEach(l=>l.hidden=!!q&&!l.dataset.bn.includes(q))});
 /* ---------- product page review section ---------- */
@@ -5345,8 +5337,8 @@ const PAGES={
  about:["About us",()=>`<p>Own Beauty BD is a Bangladeshi beauty and skincare shop. We started because finding genuine products online was hard, and fakes were everywhere.</p><p>Every product we sell comes from the brand or an authorised importer, with batch numbers we can trace. We choose formulas that work in our climate: light sunscreens for humid summers, rich barrier creams for dry winters.</p><p>Our team is happy to help you build a routine. Call us, message us on WhatsApp, or drop by our Dhanmondi office.</p>`],
  contact:["Contact us",()=>`<div class="grid2" style="align-items:start"><div class="stack"><p><b>Hotline</b><br>${esc(S.settings.hotline)} (10am–10pm, every day)</p><p><b>WhatsApp</b><br>+${esc(S.settings.whatsapp)}</p><p><b>Email</b><br>${esc(S.settings.email)}</p><p><b>Office</b><br>${esc(S.settings.address)}</p></div>
    <form class="panel stack" id="contactForm"><h3>Send us a message</h3><label class="f">Name<input class="in" id="ctName" required></label><label class="f">Mobile<input class="in" id="ctPhone" required inputmode="tel"></label><label class="f">Message<textarea class="in" id="ctMsg" rows="4" required maxlength="1000"></textarea></label><button class="btn" type="submit">Send message</button></form></div>`],
- faq:["Frequently asked questions",()=>[["Are your products original?","Yes. We buy only from brands and authorised importers. If you ever receive a product you believe is not authentic, we refund you in full."],["How long does delivery take?","Inside Dhaka 24–48 hours. Dhaka suburbs 2–3 days. Outside Dhaka 2–4 days."],["How much is delivery?",`Inside Dhaka ${fmt(S.settings.inside)}, suburbs ${fmt(S.settings.sub)}, outside Dhaka ${fmt(S.settings.outside)}. Free on orders over ${fmt(S.settings.freeOver)}.`],["Can I pay with bKash or Nagad?","Yes. Choose bKash or Nagad at checkout, send money to our number, and enter the transaction ID. Cash on delivery is also available."],["Can I check the parcel before paying?","Yes, you can check the outer packaging and item count in front of the delivery person."],["How do I use a coupon?","Enter the code in your bag or at checkout and press Apply. One coupon per order."],["How do I know which product suits my skin?","Use 'Shop by skin concern' on the home page, or message us on WhatsApp with a photo and we'll suggest a routine."]].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")],
- delivery:["Delivery information",()=>`<table><thead><tr><th>Area</th><th>Charge</th><th>Time</th></tr></thead><tbody><tr><td>Inside Dhaka city</td><td class="n">${fmt(S.settings.inside)}</td><td>24–48 hours</td></tr><tr><td>Dhaka suburbs (Gazipur, Narayanganj, Savar, Keraniganj, Tongi)</td><td class="n">${fmt(S.settings.sub)}</td><td>2–3 days</td></tr><tr><td>Outside Dhaka</td><td class="n">${fmt(S.settings.outside)}</td><td>2–4 days</td></tr></tbody></table><p>Orders over ${fmt(S.settings.freeOver)} ship free anywhere in Bangladesh. Orders placed after 6pm are processed the next day. We deliver through trusted courier partners.</p>`],
+ faq:["Frequently asked questions",()=>[["Are your products original?","Yes. We buy only from brands and authorised importers. If you ever receive a product you believe is not authentic, we refund you in full."],["How long does delivery take?","Inside Dhaka 24–48 hours. Dhaka suburbs 2–3 days. Outside Dhaka 2–4 days."],["How much is delivery?",`Inside Dhaka ${fmt(S.settings.inside)}, suburbs ${fmt(S.settings.sub)}, outside Dhaka ${fmt(S.settings.outside)}.`],["Can I pay with bKash or Nagad?","Yes. Choose bKash or Nagad at checkout, send money to our number, and enter the transaction ID. Cash on delivery is also available."],["Can I check the parcel before paying?","Yes, you can check the outer packaging and item count in front of the delivery person."],["How do I use a coupon?","Enter the code in your bag or at checkout and press Apply. One coupon per order."],["How do I know which product suits my skin?","Use 'Shop by skin concern' on the home page, or message us on WhatsApp with a photo and we'll suggest a routine."]].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")],
+ delivery:["Delivery information",()=>`<table><thead><tr><th>Area</th><th>Charge</th><th>Time</th></tr></thead><tbody><tr><td>Inside Dhaka city</td><td class="n">${fmt(S.settings.inside)}</td><td>24–48 hours</td></tr><tr><td>Dhaka suburbs (Gazipur, Narayanganj, Savar, Keraniganj, Tongi)</td><td class="n">${fmt(S.settings.sub)}</td><td>2–3 days</td></tr><tr><td>Outside Dhaka</td><td class="n">${fmt(S.settings.outside)}</td><td>2–4 days</td></tr></tbody></table><p>Orders placed after 6pm are processed the next day. We deliver through trusted courier partners.</p>`],
  returns:["Return & refund policy",()=>`<p>We want you to be happy with every order.</p><ul><li>If an item arrives damaged, leaking or wrong, tell us within <b>3 days</b> with a photo or video of the unboxing. We'll send a replacement at no cost.</li><li>Unopened, sealed products can be returned within 7 days. Delivery charges are not refunded.</li><li>For hygiene reasons we cannot accept returns of opened makeup or skincare unless it is faulty.</li><li>Refunds go to your bKash or Nagad within 3–5 working days after we receive the item.</li></ul>`],
  privacy:["Privacy policy",()=>`<p>We collect your name, phone number and address only to deliver your orders and contact you about them.</p><ul><li>We never sell or share your details with anyone except the courier delivering your parcel.</li><li>Payment transaction IDs are used only to verify your payment.</li><li>You can ask us to delete your details at any time by contacting us.</li></ul>`],
  terms:["Terms & conditions",()=>`<ul><li>Prices are in Bangladeshi Taka (৳) and include VAT.</li><li>We may cancel an order if a product goes out of stock or the price was listed in error. We'll refund any advance payment in full.</li><li>Offers and coupons cannot be combined unless stated.</li><li>Product images are for illustration. Packaging may vary by batch.</li></ul>`]
@@ -6412,7 +6404,7 @@ V["admin-messages"]=()=>adminShell("messages",`<div class="stack">${S.messages.l
 V["admin-store"]=()=>{const s=S.settings,f=(k,l,type="text")=>`<label class="f">${l}<input class="in" id="st_${k}" type="${type}" value="${esc(s[k])}"></label>`;
   return adminShell("store",`<form class="panel stack" id="storeForm"><h3>Store settings</h3>${f("announcement","Top announcement")}
    <div class="grid2">${f("hotline","Hotline")}${f("whatsapp","WhatsApp (with 880)")}${f("email","Email")}${f("facebook","Facebook page (link)")}${f("instagram","Instagram (link)")}${f("tiktok","TikTok (link)")}${f("youtube","YouTube (link)")}</div>${f("address","Address")}
-   <h3>Delivery charges (৳)</h3><div class="grid2">${f("inside","Inside Dhaka","number")}${f("sub","Dhaka suburbs","number")}${f("outside","Outside Dhaka","number")}${f("freeOver","Free delivery over","number")}</div>
+   <h3>Delivery charges (৳)</h3><div class="grid2">${f("inside","Inside Dhaka","number")}${f("sub","Dhaka suburbs","number")}${f("outside","Outside Dhaka","number")}</div>
    <h3>Payment numbers</h3><div class="grid2">${f("bkash","bKash merchant number")}${f("nagad","Nagad number")}</div>
    <h3>Google search (home page)</h3><p class="muted" style="font-size:14px;margin:0">How the home page looks in Google. Products, categories and pages have their own SEO boxes. Sitemap for Google Search Console: <b>${esc(location.origin)}/sitemap.xml</b></p>
    ${f("seoTitle","Home page SEO title (about 60 letters)")}${f("seoDesc","Home page meta description (about 155 letters)")}
@@ -6481,7 +6473,7 @@ $("tabCart").addEventListener("click",()=>{if(typeof openCart==="function")openC
 function renderMini(){
   const tt=totals();
   $("miniLines").innerHTML=tt.lines.length?linesHtml(tt.lines):`<p class="empty">${t("empty")}</p>`;
-  $("miniSum").innerHTML=tt.lines.length?`<div class="sum"><div class="r"><span>${t("subtotal")}</span><b class="num">${fmt(tt.sub)}</b></div>${freeBar(tt.sub)}<a class="btn" href="#checkout">${t("checkout")}</a><a class="btn ghost" href="#cart">${t("viewBag")}</a></div>`:`<a class="btn" href="#shop">${t("shopNow")}</a>`;
+  $("miniSum").innerHTML=tt.lines.length?`<div class="sum"><div class="r"><span>${t("subtotal")}</span><b class="num">${fmt(tt.sub)}</b></div><a class="btn" href="#checkout">${t("checkout")}</a><a class="btn ghost" href="#cart">${t("viewBag")}</a></div>`:`<a class="btn" href="#shop">${t("shopNow")}</a>`;
 }
 function openCart(){renderMini();$("drawer").classList.add("open");$("scrim").hidden=false;$("closeCart").focus()}
 function closeCart(){$("drawer").classList.remove("open");$("scrim").hidden=true}

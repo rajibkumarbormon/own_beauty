@@ -763,7 +763,7 @@ document.addEventListener("click", async e => {
   else if (d.oeq && S.oe) { const [n, dl] = d.oeq.split("|").map(Number), it = S.oe.items[n]; if (it) { it.q = Math.max(1, num(it.q) + dl); rerender(); } }
   else if (d.oerm !== undefined && S.oe) { S.oe.items.splice(+d.oerm, 1); rerender(); }
   else if (d.oeadd && S.oe) { const p = S.byId[d.oeadd], ex = S.oe.items.find(i => i.id === p.id); if (ex) ex.q = num(ex.q) + 1; else S.oe.items.push({ id: p.id, n: p.n, p: vals(p).sale, q: 1, shade: "" });
-    S.oe.q = ""; if (S.oe._k === "new") { const sub = oeTotals(S.oe).sub; if (S.ostore.freeOver > 0 && sub >= S.ostore.freeOver) S.oe.ship = 0; } await rerender(); const n = $("[data-oeq-search]"); n && n.focus(); }
+    S.oe.q = ""; await rerender(); const n = $("[data-oeq-search]"); n && n.focus(); }
   else if (d.oesave !== undefined) oeSave();
   else if (d.oecancel !== undefined) S.oe = null;
 });
@@ -781,7 +781,7 @@ document.addEventListener("change", async e => {
     rerender(); }
   else if (d.opaid) { if (await oOp(d.opaid, "paid", { paid: t.checked }, t.checked ? "Payment received" : "Marked unpaid")) afterOrders(); }
   else if (d.oef && S.oe) { S.oe[d.oef] = t.value;
-    if (d.oef === "district" && S.oe._k === "new") { const sub = oeTotals(S.oe).sub; S.oe.ship = S.ostore.freeOver > 0 && sub >= S.ostore.freeOver ? 0 : num(S.ostore[zoneOf(t.value)]); rerender(); } }
+    if (d.oef === "district" && S.oe._k === "new") { S.oe.ship = num(S.ostore[zoneOf(t.value)]); rerender(); } }
 });
 document.addEventListener("input", e => {
   const t = e.target, d = t.dataset || {};

@@ -157,7 +157,7 @@ try {
         'history' => array_values(array_map(fn($h) => ['s' => (string)($h['s'] ?? ''), 'at' => (string)($h['at'] ?? ''), 'by' => (string)($h['by'] ?? '')], (array)($o['history'] ?? [])))];
     }
     $st = inv_doc('config', 'store') ?? [];
-    $store = ['inside' => (float)($st['inside'] ?? 70), 'sub' => (float)($st['sub'] ?? 100), 'outside' => (float)($st['outside'] ?? 130), 'freeOver' => (float)($st['freeOver'] ?? 0),
+    $store = ['inside' => (float)($st['inside'] ?? 70), 'sub' => (float)($st['sub'] ?? 100), 'outside' => (float)($st['outside'] ?? 130),
       'hotline' => (string)($st['hotline'] ?? ''), 'email' => (string)($st['email'] ?? ''), 'address' => (string)($st['address'] ?? '')];
     $sms = false; if (inv_shop_lib()) { $sc = ob_sms_cfg(); $sms = !empty($sc['on']) && ($sc['key'] !== '' || $sc['provider'] === 'custom'); }
     inv_json(['orders' => $out, 'statuses' => INV_ORDER_STATUSES, 'store' => $store, 'sms' => $sms]);
